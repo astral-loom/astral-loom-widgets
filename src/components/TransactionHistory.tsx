@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Horizon } from '@stellar/stellar-sdk';
+import React, { useEffect, useRef, useState } from 'react';
+import { Horizon, StrKey } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName } from '../network';
 import './TransactionHistory.css';
 
@@ -10,164 +10,272 @@ export interface TransactionHistoryProps {
   network?: NetworkName;
   /** Optional custom Horizon URL, overrides the network preset */
   horizonUrl?: string;
-  /** Number of transactions to fetch (default 10) */
+  /** Number of operations to fetch per page (default 10) */
   limit?: number;
+  /** Optional extra CSS class */
+  className?: string;
 }
 
 interface ProcessedPayment {
   id: string;
   date: string;
   type: string;
+  direction: 'in' | 'out' | 'neutral';
   amount: string;
   asset: string;
-  from: string;
-  to: string;
+  counterparty: string;
 }
 
-export const TransactionHistory: React.FC<TransactionHistoryProps> = ({ 
-  publicKey, 
+interface RawOperationRecord {
+  id: string;
+  created_at: string;
+  type: string;
+  source_account: string;
+  to?: string;
+  from?: string;
+  amount?: string;
+  asset_type?: string;
+  asset_code?: string;
+  starting_balance?: string;
+  funder?: string;
+  account?: string;
+}
+
+interface OperationsPage {
+  records: RawOperationRecord[];
+  next?: () => Promise<OperationsPage>;
+}
+
+function truncateKey(key: string): string {
+  if (key.length <= 12) return key;
+  return `${key.slice(0, 4)}...${key.slice(-4)}`;
+}
+
+function processOperations(records: RawOperationRecord[], publicKey: string): ProcessedPayment[] {
+  return records.map((op) => {
+    const date = new Date(op.created_at).toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+    let type = op.type;
+    let direction: 'in' | 'out' | 'neutral' = 'neutral';
+    let amount = '-';
+    let asset = '-';
+    let counterparty = '-';
+
+    if (
+      op.type === 'payment' ||
+      op.type === 'path_payment_strict_receive' ||
+      op.type === 'path_payment_strict_send'
+    ) {
+      const isReceive = op.to === publicKey;
+      type = isReceive ? 'Receive' : 'Send';
+      direction = isReceive ? 'in' : 'out';
+      amount = op.amount ?? '-';
+      asset = op.asset_type === 'native' ? 'XLM' : (op.asset_code ?? '-');
+      counterparty = isReceive ? (op.from ?? op.source_account) : (op.to ?? '-');
+    } else if (op.type === 'create_account') {
+      const isFunder = op.funder === publicKey && op.account !== publicKey;
+      type = isFunder ? 'Account Funded' : 'Account Created';
+      direction = isFunder ? 'out' : 'in';
+      amount = op.starting_balance ?? '-';
+      asset = 'XLM';
+      counterparty = isFunder ? (op.account ?? '-') : (op.funder ?? op.source_account);
+    }
+
+    return {
+      id: op.id,
+      date,
+      type,
+      direction,
+      amount,
+      asset,
+      counterparty,
+    };
+  });
+}
+
+export const TransactionHistory: React.FC<TransactionHistoryProps> = ({
+  publicKey,
   network = 'testnet',
   horizonUrl,
-  limit = 10 
+  limit = 10,
+  className = '',
 }) => {
   const [payments, setPayments] = useState<ProcessedPayment[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const nextPageRef = useRef<(() => Promise<OperationsPage>) | null>(null);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
-    const isMounted = true;
-    
+    mountedRef.current = true;
+    let isCurrent = true;
+    nextPageRef.current = null;
+
+    if (!publicKey) {
+      setPayments([]);
+      setHasMore(false);
+      setError(null);
+      setLoading(false);
+      return () => {
+        isCurrent = false;
+      };
+    }
+
+    if (!StrKey.isValidEd25519PublicKey(publicKey)) {
+      setPayments([]);
+      setHasMore(false);
+      setError('Invalid Stellar public key.');
+      setLoading(false);
+      return () => {
+        isCurrent = false;
+      };
+    }
+
     const fetchHistory = async () => {
       try {
         setLoading(true);
-        const server = new Horizon.Server(
-          horizonUrl || NETWORK_PRESETS[network].horizonUrl
-        );
-        
-        // Fetch operations instead of raw transactions to easily see payments/transfers
-        const operations = await server.operations()
+        setError(null);
+        const server = new Horizon.Server(horizonUrl || NETWORK_PRESETS[network].horizonUrl);
+
+        const page = (await server
+          .operations()
           .forAccount(publicKey)
           .order('desc')
           .limit(limit)
-          .call();
+          .call()) as unknown as OperationsPage;
 
-        if (isMounted) {
-          const processed = operations.records.map((op: {
-            id: string;
-            created_at: string;
-            type: string;
-            source_account: string;
-            to?: string;
-            from?: string;
-            amount?: string;
-            asset_type?: string;
-            asset_code?: string;
-            starting_balance?: string;
-            funder?: string;
-            account?: string;
-          }) => {
-            const date = new Date(op.created_at).toLocaleDateString(undefined, {
-              year: 'numeric', month: 'short', day: 'numeric',
-              hour: '2-digit', minute: '2-digit'
-            });
-            
-            let type = op.type;
-            let amount = '-';
-            let asset = '-';
-            let from = op.source_account;
-            let to = '-';
-
-            if (op.type === 'payment' || op.type === 'path_payment_strict_receive' || op.type === 'path_payment_strict_send') {
-              type = op.to === publicKey ? 'Receive' : 'Send';
-              amount = op.amount ?? '-';
-              asset = op.asset_type === 'native' ? 'XLM' : (op.asset_code ?? '-');
-              from = op.from ?? op.source_account;
-              to = op.to ?? '-';
-            } else if (op.type === 'create_account') {
-              type = 'Account Created';
-              amount = op.starting_balance ?? '-';
-              asset = 'XLM';
-              from = op.funder ?? op.source_account;
-              to = op.account ?? '-';
-            }
-
-            return {
-              id: op.id,
-              date,
-              type,
-              amount,
-              asset,
-              from,
-              to
-            };
-          });
-          
-          setPayments(processed);
-          setError(null);
+        if (isCurrent) {
+          setPayments(processOperations(page.records, publicKey));
+          nextPageRef.current = typeof page.next === 'function' ? page.next.bind(page) : null;
+          setHasMore(page.records.length === limit && nextPageRef.current !== null);
         }
       } catch (err: unknown) {
-        if (isMounted) {
-          console.error(err);
+        if (isCurrent) {
           setError(err instanceof Error ? err.message : 'Failed to fetch transaction history');
         }
       } finally {
-        if (isMounted) {
+        if (isCurrent) {
           setLoading(false);
         }
       }
     };
 
-    if (publicKey) {
-      fetchHistory();
-    }
+    void fetchHistory();
+
+    return () => {
+      isCurrent = false;
+      mountedRef.current = false;
+    };
   }, [publicKey, network, horizonUrl, limit]);
 
+  const handleLoadMore = async () => {
+    if (!nextPageRef.current || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const nextPage = await nextPageRef.current();
+      if (!mountedRef.current) return;
+      const more = processOperations(nextPage.records, publicKey);
+      setPayments((prev) => [...prev, ...more]);
+      nextPageRef.current =
+        typeof nextPage.next === 'function' ? nextPage.next.bind(nextPage) : null;
+      setHasMore(nextPage.records.length === limit && nextPageRef.current !== null);
+    } catch (err: unknown) {
+      if (mountedRef.current) {
+        setError(err instanceof Error ? err.message : 'Failed to load more transactions');
+      }
+    } finally {
+      if (mountedRef.current) {
+        setLoadingMore(false);
+      }
+    }
+  };
+
   if (!publicKey) {
-    return <div className="loom-tx-history loom-empty">No public key provided</div>;
+    return (
+      <div className={`loom-tx-history loom-empty ${className}`.trim()}>No public key provided</div>
+    );
   }
 
   if (loading) {
-    return <div className="loom-tx-history loom-loading">Loading transaction history...</div>;
+    return (
+      <div
+        className={`loom-tx-history loom-loading ${className}`.trim()}
+        role="status"
+        aria-busy="true"
+      >
+        Loading transaction history...
+      </div>
+    );
   }
 
   if (error) {
-    return <div className="loom-tx-history loom-error">Error: {error}</div>;
+    return (
+      <div className={`loom-tx-history loom-error ${className}`.trim()} role="alert">
+        Error: {error}
+      </div>
+    );
   }
 
   return (
-    <div className="loom-tx-history">
+    <div className={`loom-tx-history ${className}`.trim()}>
       <h3>Recent Transactions</h3>
       {payments.length === 0 ? (
         <p className="loom-empty">No recent transactions found.</p>
       ) : (
-        <table className="loom-tx-table">
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Type</th>
-              <th>Asset</th>
-              <th>Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            {payments.map(payment => (
-              <tr key={payment.id} data-testid="tx-row">
-                <td>{payment.date}</td>
-                <td>
-                  <span className={`loom-badge loom-badge-${payment.type.toLowerCase().replace(' ', '-')}`}>
-                    {payment.type}
-                  </span>
-                </td>
-                <td>{payment.asset}</td>
-                <td className={payment.type === 'Receive' || payment.type === 'Account Created' ? 'loom-text-success' : ''}>
-                  {payment.type === 'Receive' || payment.type === 'Account Created' ? '+' : ''}
-                  {payment.type === 'Send' ? '-' : ''}
-                  {payment.amount}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <>
+          <div className="loom-tx-table-wrap">
+            <table className="loom-tx-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Counterparty</th>
+                  <th>Asset</th>
+                  <th>Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {payments.map((payment) => (
+                  <tr key={payment.id} data-testid="tx-row">
+                    <td>{payment.date}</td>
+                    <td>
+                      <span
+                        className={`loom-badge loom-badge-${payment.type.toLowerCase().replace(/\s+/g, '-')}`}
+                      >
+                        {payment.type}
+                      </span>
+                    </td>
+                    <td title={payment.counterparty}>{truncateKey(payment.counterparty)}</td>
+                    <td>{payment.asset}</td>
+                    <td className={payment.direction === 'in' ? 'loom-text-success' : ''}>
+                      {payment.direction === 'in' ? '+' : ''}
+                      {payment.direction === 'out' ? '-' : ''}
+                      {payment.amount}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {hasMore && (
+            <button
+              type="button"
+              className="loom-load-more-btn"
+              onClick={handleLoadMore}
+              disabled={loadingMore}
+            >
+              {loadingMore ? 'Loading...' : 'Load More'}
+            </button>
+          )}
+        </>
       )}
     </div>
   );

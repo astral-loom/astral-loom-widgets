@@ -1,4 +1,4 @@
-export type NetworkName = 'testnet' | 'mainnet';
+export type NetworkName = 'testnet' | 'mainnet' | 'futurenet';
 
 export interface NetworkPreset {
   horizonUrl: string;
@@ -6,8 +6,6 @@ export interface NetworkPreset {
   networkPassphrase: string;
 }
 
-// Passphrases mirror Networks.TESTNET / Networks.PUBLIC from the SDK; kept as
-// literals so this module stays dependency-free and easy to test.
 export const NETWORK_PRESETS: Record<NetworkName, NetworkPreset> = {
   testnet: {
     horizonUrl: 'https://horizon-testnet.stellar.org',
@@ -16,12 +14,18 @@ export const NETWORK_PRESETS: Record<NetworkName, NetworkPreset> = {
   },
   mainnet: {
     horizonUrl: 'https://horizon.stellar.org',
-    rpcUrl: 'https://mainnet.stellar.googleapis.com',
+    rpcUrl: 'https://mainnet.sorobanrpc.com',
     networkPassphrase: 'Public Global Stellar Network ; September 2015',
+  },
+  futurenet: {
+    horizonUrl: 'https://horizon-futurenet.stellar.org',
+    rpcUrl: 'https://rpc-futurenet.stellar.org',
+    networkPassphrase: 'Test SDF Future Network ; October 2022',
   },
 };
 
-// Soroban simulation only needs a well-formed source account, so it uses the
-// community "infinite sequence" address instead of a real funded account.
-export const SIMULATION_SOURCE_ACCOUNT =
-  'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN';
+/**
+ * Standard Stellar zero/null Ed25519 public key used as a placeholder source
+ * account for read-only Soroban transaction simulations.
+ */
+export const SIMULATION_SOURCE_ACCOUNT = 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';

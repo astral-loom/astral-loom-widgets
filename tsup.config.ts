@@ -7,6 +7,5 @@ export default defineConfig({
   splitting: false,
   sourcemap: true,
   clean: true,
-  external: ['react', 'react-dom'],
-  exclude: ['src/stories/**', 'src/**/__tests__/**', '**/*.test.*', '**/*.stories.*'],
+  external: ['react', 'react-dom', '@stellar/stellar-sdk'],
 });

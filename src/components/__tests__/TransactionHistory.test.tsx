@@ -1,48 +1,24 @@
-import React from 'react';
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
-import { TransactionHistory } from '../TransactionHistory';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { Keypair } from '@stellar/stellar-sdk';
 
-const PUBLIC_KEY = 'G_TEST_PUBLIC_KEY';
+const state = vi.hoisted(() => ({
+  callMock: vi.fn(),
+}));
 
-// Mock the Stellar SDK so no Horizon request leaves the test runner.
-// vi.mock is hoisted above the const below, so the key is repeated as a literal.
-vi.mock('@stellar/stellar-sdk', () => {
-  const publicKey = 'G_TEST_PUBLIC_KEY';
-  const records = [
-    {
-      id: 'op1',
-      created_at: '2023-01-01T12:00:00Z',
-      type: 'payment',
-      source_account: 'G_SOURCE_ACCOUNT',
-      to: 'G_DEST_ACCOUNT',
-      amount: '10.0',
-      asset_type: 'native',
-    },
-    {
-      id: 'op2',
-      created_at: '2023-01-02T12:00:00Z',
-      type: 'payment',
-      source_account: 'G_SOURCE_ACCOUNT2',
-      to: publicKey,
-      from: 'G_DEST_ACCOUNT2',
-      amount: '5.0',
-      asset_type: 'credit_alphanum4',
-      asset_code: 'USD',
-      asset_issuer: 'G_ISSUER',
-    },
-  ];
-
+vi.mock('@stellar/stellar-sdk', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@stellar/stellar-sdk')>();
   return {
+    ...actual,
     Horizon: {
-      Server: class {
-        constructor(_serverUrl: string) {}
+      ...actual.Horizon,
+      Server: class MockHorizonServer {
         operations() {
           return {
-            forAccount: (_account: string) => ({
-              order: (_order: string) => ({
-                limit: (limit: number) => ({
-                  call: () => Promise.resolve({ records: records.slice(0, limit) }),
+            forAccount: () => ({
+              order: () => ({
+                limit: () => ({
+                  call: state.callMock,
                 }),
               }),
             }),
@@ -53,36 +29,147 @@ vi.mock('@stellar/stellar-sdk', () => {
   };
 });
 
+import { TransactionHistory } from '../TransactionHistory';
+
+const myKey = Keypair.random().publicKey();
+const otherKey = Keypair.random().publicKey();
+
 describe('TransactionHistory', () => {
-  it('renders the loading state before data arrives', () => {
-    render(<TransactionHistory publicKey={PUBLIC_KEY} />);
-    expect(screen.getByText(/loading transaction history/i)).toBeTruthy();
+  beforeEach(() => {
+    vi.clearAllMocks();
   });
 
-  it('shows a hint when no public key is provided', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('handles missing and invalid public keys without hitting Horizon', () => {
     render(<TransactionHistory publicKey="" />);
-    expect(screen.getByText(/no public key provided/i)).toBeTruthy();
+    expect(screen.getByText('No public key provided')).toBeTruthy();
+    expect(state.callMock).not.toHaveBeenCalled();
+
+    cleanup();
+    render(<TransactionHistory publicKey="NOT_VALID" />);
+    expect(screen.getByRole('alert').textContent).toContain('Invalid Stellar public key');
+    expect(state.callMock).not.toHaveBeenCalled();
   });
 
-  it('displays received and sent payments', async () => {
-    render(<TransactionHistory publicKey={PUBLIC_KEY} limit={2} />);
-
-    await waitFor(() => {
-      expect(screen.getAllByTestId('tx-row').length).toBe(2);
+  it('distinguishes Receive, Send, Account Created (+), and Account Funded (-)', async () => {
+    state.callMock.mockResolvedValueOnce({
+      records: [
+        {
+          id: '1',
+          created_at: '2026-10-01T10:00:00Z',
+          type: 'payment',
+          source_account: otherKey,
+          from: otherKey,
+          to: myKey,
+          amount: '50.0000000',
+          asset_type: 'native',
+        },
+        {
+          id: '2',
+          created_at: '2026-10-01T11:00:00Z',
+          type: 'payment',
+          source_account: myKey,
+          from: myKey,
+          to: otherKey,
+          amount: '12.5000000',
+          asset_type: 'credit_alphanum4',
+          asset_code: 'USDC',
+        },
+        {
+          id: '3',
+          created_at: '2026-10-01T12:00:00Z',
+          type: 'create_account',
+          source_account: myKey,
+          funder: myKey,
+          account: otherKey,
+          starting_balance: '10.0000000',
+        },
+        {
+          id: '4',
+          created_at: '2026-10-01T13:00:00Z',
+          type: 'create_account',
+          source_account: otherKey,
+          funder: otherKey,
+          account: myKey,
+          starting_balance: '10000.0000000',
+        },
+      ],
     });
 
-    expect(screen.getByText('USD')).toBeTruthy();
-    expect(screen.getByText('+5.0')).toBeTruthy();
-    expect(screen.getByText('-10.0')).toBeTruthy();
-    expect(screen.getByText('Receive')).toBeTruthy();
-    expect(screen.getByText('Send')).toBeTruthy();
+    render(<TransactionHistory publicKey={myKey} limit={10} />);
+
+    const rows = await screen.findAllByTestId('tx-row');
+    expect(rows).toHaveLength(4);
+    expect(rows[0].textContent).toContain('Receive');
+    expect(rows[0].textContent).toContain('+50.0000000');
+    expect(rows[1].textContent).toContain('Send');
+    expect(rows[1].textContent).toContain('-12.5000000');
+    expect(rows[2].textContent).toContain('Account Funded');
+    expect(rows[2].textContent).toContain('-10.0000000');
+    expect(rows[3].textContent).toContain('Account Created');
+    expect(rows[3].textContent).toContain('+10000.0000000');
   });
 
-  it('fetches fewer rows when limit is smaller than the result set', async () => {
-    render(<TransactionHistory publicKey={PUBLIC_KEY} limit={1} />);
+  it('supports Load More cursor pagination from Horizon', async () => {
+    const nextMock = vi.fn().mockResolvedValueOnce({
+      records: [
+        {
+          id: 'page2-1',
+          created_at: '2026-10-01T09:00:00Z',
+          type: 'payment',
+          source_account: otherKey,
+          from: otherKey,
+          to: myKey,
+          amount: '7.0000000',
+          asset_type: 'native',
+        },
+      ],
+    });
+
+    state.callMock.mockResolvedValueOnce({
+      records: [
+        {
+          id: 'page1-1',
+          created_at: '2026-10-01T10:00:00Z',
+          type: 'payment',
+          source_account: otherKey,
+          from: otherKey,
+          to: myKey,
+          amount: '5.0000000',
+          asset_type: 'native',
+        },
+        {
+          id: 'page1-2',
+          created_at: '2026-10-01T10:01:00Z',
+          type: 'payment',
+          source_account: otherKey,
+          from: otherKey,
+          to: myKey,
+          amount: '6.0000000',
+          asset_type: 'native',
+        },
+      ],
+      next: nextMock,
+    });
+
+    render(<TransactionHistory publicKey={myKey} limit={2} />);
+
+    expect(await screen.findAllByTestId('tx-row')).toHaveLength(2);
+    const loadMoreBtn = screen.getByRole('button', { name: 'Load More' });
+    fireEvent.click(loadMoreBtn);
 
     await waitFor(() => {
-      expect(screen.getAllByTestId('tx-row').length).toBe(1);
+      expect(screen.getAllByTestId('tx-row')).toHaveLength(3);
     });
+    expect(nextMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders error alert when Horizon request fails', async () => {
+    state.callMock.mockRejectedValueOnce(new Error('Rate limited'));
+    render(<TransactionHistory publicKey={myKey} />);
+    expect((await screen.findByRole('alert')).textContent).toContain('Rate limited');
   });
 });

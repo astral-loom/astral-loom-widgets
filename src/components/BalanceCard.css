@@ -1,0 +1,113 @@
+.loom-balance-card {
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: var(--loom-radius, 10px);
+  padding: 16px;
+  max-width: 440px;
+  font-family: var(--loom-font, system-ui, sans-serif);
+  background-color: var(--loom-bg, #ffffff);
+  color: var(--loom-text, #1a202c);
+}
+
+.loom-balance-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.loom-balance-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.loom-network-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: var(--loom-surface, #f1f5f9);
+  border: 1px solid var(--loom-border, #e2e8f0);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-balance-key-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.loom-balance-key {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  color: var(--loom-text-muted, #64748b);
+  word-break: break-all;
+  flex: 1;
+}
+
+.loom-copy-btn {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  background: var(--loom-surface, #f8fafc);
+  color: var(--loom-text, #1a202c);
+  font-size: 0.75rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.loom-copy-btn:hover {
+  border-color: var(--loom-accent, #4f46e5);
+}
+
+.loom-balance-status {
+  color: var(--loom-text-muted, #64748b);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.loom-balance-error {
+  padding: 10px 12px;
+  background-color: var(--loom-danger-bg, #fee2e2);
+  color: var(--loom-danger, #b91c1c);
+  border-radius: 6px;
+  font-size: 0.875rem;
+}
+
+.loom-balance-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.loom-balance-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--loom-border, #e2e8f0);
+  gap: 12px;
+}
+
+.loom-balance-item:last-child {
+  border-bottom: none;
+}
+
+.loom-balance-asset {
+  display: flex;
+  flex-direction: column;
+}
+
+.loom-balance-issuer {
+  font-size: 0.75rem;
+  color: var(--loom-text-muted, #64748b);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.loom-balance-amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}

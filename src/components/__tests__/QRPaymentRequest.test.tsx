@@ -1,40 +1,60 @@
-import React from 'react';
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, afterEach } from 'vitest';
+import { render, screen, cleanup } from '@testing-library/react';
+import { Keypair } from '@stellar/stellar-sdk';
 import { QRPaymentRequest } from '../QRPaymentRequest';
 
-const VALID_DESTINATION = 'GBXWCJVZR57RNIROBIIJHN433XDZUJVG7JW2ASZIUILTLBRG5BZQRP4Q';
+const validDest = Keypair.random().publicKey();
+const validIssuer = Keypair.random().publicKey();
 
 describe('QRPaymentRequest', () => {
-  it('renders a QR code for a valid Stellar address', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('generates a valid SEP-0007 URI with MEMO_TEXT for native XLM', () => {
     const { container } = render(
-      <QRPaymentRequest destination={VALID_DESTINATION} amount="50.00" />,
+      <QRPaymentRequest destination={validDest} amount="25.5" memo="Order #42" />,
     );
 
-    expect(container.querySelector('svg')).toBeTruthy();
-    expect(screen.queryByRole('alert')).toBeNull();
-    expect(screen.getByText('50.00 XLM')).toBeTruthy();
+    const root = container.querySelector('.loom-qr-request');
+    const uri = root?.getAttribute('data-sep0007-uri') ?? '';
+    expect(uri).toContain(`web+stellar:pay?destination=${validDest}`);
+    expect(uri).toContain('amount=25.5');
+    expect(uri).toContain('memo_type=MEMO_TEXT');
+    expect(uri).not.toContain('asset_code=');
+    expect(container.querySelector('svg')).not.toBeNull();
   });
 
-  it('shows an accessible error and no QR code for an invalid address', () => {
-    const { container } = render(<QRPaymentRequest destination="not-a-valid-address" />);
+  it('includes both asset_code and asset_issuer for non-native assets', () => {
+    const { container } = render(
+      <QRPaymentRequest
+        destination={validDest}
+        amount="100"
+        assetCode="USDC"
+        assetIssuer={validIssuer}
+      />,
+    );
 
-    expect(screen.getByRole('alert')).toBeTruthy();
-    expect(screen.getByText(/invalid stellar address/i)).toBeTruthy();
-    expect(container.querySelector('svg')).toBeNull();
+    const uri = container.querySelector('.loom-qr-request')?.getAttribute('data-sep0007-uri') ?? '';
+    expect(uri).toContain('asset_code=USDC');
+    expect(uri).toContain(`asset_issuer=${validIssuer}`);
   });
 
-  it('shows an error and no QR code when the destination is empty', () => {
-    const { container } = render(<QRPaymentRequest destination="" />);
-
-    expect(screen.getByRole('alert')).toBeTruthy();
-    expect(container.querySelector('svg')).toBeNull();
+  it('rejects non-native asset without a valid assetIssuer', () => {
+    render(<QRPaymentRequest destination={validDest} amount="10" assetCode="USDC" />);
+    expect(screen.getByRole('alert').textContent).toContain('Invalid asset issuer');
   });
 
-  it('rejects an address of the right length with an invalid checksum', () => {
-    const { container } = render(<QRPaymentRequest destination={`G${'A'.repeat(55)}`} />);
+  it('rejects invalid destination, invalid amount, and memos exceeding 28 bytes', () => {
+    render(<QRPaymentRequest destination="BAD_KEY" />);
+    expect(screen.getByRole('alert').textContent).toContain('Invalid Stellar address');
 
-    expect(screen.getByRole('alert')).toBeTruthy();
-    expect(container.querySelector('svg')).toBeNull();
+    cleanup();
+    render(<QRPaymentRequest destination={validDest} amount="-5" />);
+    expect(screen.getByRole('alert').textContent).toContain('Invalid amount');
+
+    cleanup();
+    render(<QRPaymentRequest destination={validDest} memo={'a'.repeat(29)} />);
+    expect(screen.getByRole('alert').textContent).toContain('Invalid memo');
   });
 });

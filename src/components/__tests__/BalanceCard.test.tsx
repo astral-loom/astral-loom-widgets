@@ -1,12 +1,125 @@
-import React from 'react';
-import { describe, it, expect } from 'vitest';
-import { render } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { Keypair } from '@stellar/stellar-sdk';
+
+const state = vi.hoisted(() => ({
+  horizonUrl: '',
+  callMock: vi.fn(),
+}));
+
+vi.mock('@stellar/stellar-sdk', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@stellar/stellar-sdk')>();
+  return {
+    ...actual,
+    Horizon: {
+      ...actual.Horizon,
+      Server: class MockHorizonServer {
+        constructor(url: string) {
+          state.horizonUrl = url;
+        }
+        accounts() {
+          return {
+            accountId: () => ({
+              call: state.callMock,
+            }),
+          };
+        }
+      },
+    },
+  };
+});
+
 import { BalanceCard } from '../BalanceCard';
 
+const validKey = Keypair.random().publicKey();
+const validIssuer = Keypair.random().publicKey();
+
 describe('BalanceCard', () => {
-  it('renders correctly', () => {
-    const { getByText } = render(<BalanceCard publicKey="G123" />);
-    expect(getByText(/G123/)).toBeTruthy();
-    expect(getByText(/Loading balances.../)).toBeTruthy();
+  beforeEach(() => {
+    vi.clearAllMocks();
+    state.horizonUrl = '';
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('shows an accessible error when publicKey is empty or invalid without calling Horizon', () => {
+    render(<BalanceCard publicKey="" />);
+    expect(screen.getByRole('alert').textContent).toContain('No Stellar public key');
+    expect(state.callMock).not.toHaveBeenCalled();
+
+    cleanup();
+    render(<BalanceCard publicKey="INVALID_KEY" />);
+    expect(screen.getByRole('alert').textContent).toContain('Invalid Stellar public key');
+    expect(state.callMock).not.toHaveBeenCalled();
+  });
+
+  it('renders native, issued, and LP balances from Horizon', async () => {
+    state.callMock.mockResolvedValueOnce({
+      balances: [
+        { asset_type: 'native', balance: '100.5000000' },
+        {
+          asset_type: 'credit_alphanum4',
+          asset_code: 'USDC',
+          asset_issuer: validIssuer,
+          balance: '42.0000000',
+        },
+        {
+          asset_type: 'liquidity_pool_shares',
+          liquidity_pool_id: 'pool1234567890',
+          balance: '5.0000000',
+        },
+      ],
+    });
+
+    render(<BalanceCard publicKey={validKey} network="testnet" />);
+
+    expect(await screen.findByText('XLM')).toBeTruthy();
+    expect(screen.getByText('100.5000000')).toBeTruthy();
+    expect(screen.getByText('USDC')).toBeTruthy();
+    expect(screen.getByText('LP Shares')).toBeTruthy();
+    expect(state.horizonUrl).toBe('https://horizon-testnet.stellar.org');
+  });
+
+  it('copies the full public key to the clipboard when Copy is clicked', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+
+    state.callMock.mockResolvedValueOnce({ balances: [] });
+    render(<BalanceCard publicKey={validKey} />);
+
+    await screen.findByText('No balances found.');
+    fireEvent.click(screen.getByRole('button', { name: 'Copy public key' }));
+
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith(validKey);
+      expect(screen.getByText('Copied!')).toBeTruthy();
+    });
+  });
+
+  it('renders Horizon errors in an alert box and ignores late resolutions after unmount', async () => {
+    state.callMock.mockRejectedValueOnce(new Error('Horizon unavailable'));
+    render(<BalanceCard publicKey={validKey} network="mainnet" />);
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Horizon unavailable');
+    expect(state.horizonUrl).toBe('https://horizon.stellar.org');
+
+    cleanup();
+
+    let resolvePending!: (val: { balances: unknown[] }) => void;
+    state.callMock.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolvePending = resolve;
+      }),
+    );
+
+    const { unmount } = render(<BalanceCard publicKey={validKey} />);
+    unmount();
+    resolvePending({ balances: [{ asset_type: 'native', balance: '1' }] });
+    await Promise.resolve();
   });
 });

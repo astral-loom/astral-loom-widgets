@@ -1,71 +1,94 @@
 .loom-tx-history {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  padding: 1.5rem;
-  max-width: 800px;
-  width: 100%;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: var(--loom-radius, 10px);
+  padding: 16px;
+  background-color: var(--loom-bg, #ffffff);
+  color: var(--loom-text, #1a202c);
+  font-family: var(--loom-font, system-ui, sans-serif);
 }
 
 .loom-tx-history h3 {
-  margin-top: 0;
-  margin-bottom: 1rem;
-  color: #333;
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.loom-tx-table-wrap {
+  overflow-x: auto;
 }
 
 .loom-tx-table {
   width: 100%;
   border-collapse: collapse;
-  text-align: left;
+  font-size: 0.875rem;
 }
 
-.loom-tx-table th, .loom-tx-table td {
-  padding: 0.75rem;
-  border-bottom: 1px solid #eee;
+.loom-tx-table th,
+.loom-tx-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--loom-border, #e2e8f0);
+  white-space: nowrap;
 }
 
 .loom-tx-table th {
+  color: var(--loom-text-muted, #64748b);
   font-weight: 600;
-  color: #666;
-  background-color: #f9f9f9;
-}
-
-.loom-tx-table tbody tr:hover {
-  background-color: #f5f5f5;
+  font-size: 0.78rem;
+  text-transform: uppercase;
 }
 
 .loom-badge {
   display: inline-block;
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
-  font-size: 0.85em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
   font-weight: 600;
-  background: #eee;
-  color: #333;
+  background: var(--loom-surface, #f1f5f9);
+  color: var(--loom-text, #1a202c);
 }
 
-.loom-badge-receive, .loom-badge-account-created {
-  background: #e8f5e9;
-  color: #2e7d32;
-}
-
-.loom-badge-send {
-  background: #ffebee;
-  color: #c62828;
+.loom-badge-receive,
+.loom-badge-account-created {
+  background: var(--loom-success-bg, #dcfce7);
+  color: var(--loom-success, #15803d);
 }
 
 .loom-text-success {
-  color: #2e7d32;
-  font-weight: 500;
+  color: var(--loom-success, #15803d);
+  font-weight: 600;
 }
 
-.loom-loading, .loom-empty, .loom-error {
-  text-align: center;
-  padding: 2rem;
-  color: #666;
+.loom-empty,
+.loom-loading {
+  color: var(--loom-text-muted, #64748b);
+  font-size: 0.9rem;
 }
 
 .loom-error {
-  color: #c62828;
+  background: var(--loom-danger-bg, #fee2e2);
+  color: var(--loom-danger, #b91c1c);
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.loom-load-more-btn {
+  margin-top: 12px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  background: var(--loom-surface, #f8fafc);
+  color: var(--loom-text, #1a202c);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.loom-load-more-btn:hover:not(:disabled) {
+  border-color: var(--loom-accent, #4f46e5);
+}
+
+.loom-load-more-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }

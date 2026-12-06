@@ -6,44 +6,49 @@ import './QRPaymentRequest.css';
 export interface QRPaymentRequestProps {
   /**
    * The Stellar public key to receive the payment.
-   *
-   * Must be a valid Ed25519 public key: a 56-character, `G`-prefixed StrKey
-   * with a valid checksum. Invalid values, including an empty string, are
-   * rejected before a QR code is generated.
+   * Must be a valid 56-character `G`-prefixed Ed25519 StrKey.
    */
   destination: string;
-  /** The amount to request */
+  /** Optional positive decimal amount to request */
   amount?: string;
   /** The asset code (default: XLM) */
   assetCode?: string;
-  /** Optional memo for the transaction */
+  /** Required for non-native assets per SEP-0007 */
+  assetIssuer?: string;
+  /** Optional text memo (max 28 UTF-8 bytes) */
   memo?: string;
   /** Size of the QR code in pixels */
   size?: number;
+  /** Optional extra CSS class */
+  className?: string;
+}
+
+const MAX_MEMO_TEXT_BYTES = 28;
+
+function isValidAmount(amount: string): boolean {
+  if (!/^\d+(\.\d{1,7})?$/.test(amount.trim())) return false;
+  return Number(amount) > 0;
+}
+
+function getUtf8ByteLength(value: string): number {
+  return new TextEncoder().encode(value).length;
 }
 
 /**
- * Renders a SEP-0007 payment request as a scannable QR code.
- *
- * `destination` is validated with `StrKey.isValidEd25519PublicKey()` from
- * `@stellar/stellar-sdk` before the SEP-0007 URI is built. If validation fails
- * (for example, the value is empty, too short, does not start with `G`, or has
- * an invalid checksum), the component renders an accessible error message
- * instead of the QR code and payment details. This prevents users from scanning
- * a payment request that wallets cannot use.
+ * Renders a SEP-0007 (`web+stellar:pay`) payment request as a scannable QR code.
  */
 export const QRPaymentRequest: React.FC<QRPaymentRequestProps> = ({
   destination,
   amount,
   assetCode = 'XLM',
+  assetIssuer,
   memo,
   size = 200,
+  className = '',
 }) => {
-  const isValidDestination = StrKey.isValidEd25519PublicKey(destination);
-
-  if (!isValidDestination) {
+  if (!StrKey.isValidEd25519PublicKey(destination)) {
     return (
-      <div className="loom-qr-request loom-qr-request--error" role="alert">
+      <div className={`loom-qr-request loom-qr-request--error ${className}`.trim()} role="alert">
         <div className="loom-qr-error-title">Invalid Stellar address</div>
         <p className="loom-qr-error-message">
           The destination must be a valid Stellar public key: 56 characters starting with G, with a
@@ -53,24 +58,75 @@ export const QRPaymentRequest: React.FC<QRPaymentRequestProps> = ({
     );
   }
 
-  // Generate a standard SEP-0007 URI
-  // URI format: web+stellar:pay?destination=ACCOUNT_ID&amount=120.12&memo=skus&asset_code=USD&asset_issuer=ACCOUNT_ID
-  let uri = `web+stellar:pay?destination=${destination}`;
-  if (amount) uri += `&amount=${amount}`;
-  if (assetCode && assetCode !== 'XLM') uri += `&asset_code=${assetCode}`;
-  // Native XLM doesn't need an asset_issuer. If we supported custom assets fully here we'd need issuer.
-  if (memo) uri += `&memo=${encodeURIComponent(memo)}&memo_type=text`;
+  const normalizedAsset = assetCode.trim() || 'XLM';
+  const isNative = normalizedAsset.toUpperCase() === 'XLM' && !assetIssuer;
+
+  if (!isNative && (!assetIssuer || !StrKey.isValidEd25519PublicKey(assetIssuer))) {
+    return (
+      <div className={`loom-qr-request loom-qr-request--error ${className}`.trim()} role="alert">
+        <div className="loom-qr-error-title">Invalid asset issuer</div>
+        <p className="loom-qr-error-message">
+          Non-native SEP-0007 asset requests ({normalizedAsset}) require a valid Stellar{' '}
+          <code>assetIssuer</code> public key.
+        </p>
+      </div>
+    );
+  }
+
+  if (amount !== undefined && amount !== '' && !isValidAmount(amount)) {
+    return (
+      <div className={`loom-qr-request loom-qr-request--error ${className}`.trim()} role="alert">
+        <div className="loom-qr-error-title">Invalid amount</div>
+        <p className="loom-qr-error-message">
+          Amount must be a positive number with at most 7 decimal places.
+        </p>
+      </div>
+    );
+  }
+
+  if (memo && getUtf8ByteLength(memo) > MAX_MEMO_TEXT_BYTES) {
+    return (
+      <div className={`loom-qr-request loom-qr-request--error ${className}`.trim()} role="alert">
+        <div className="loom-qr-error-title">Invalid memo</div>
+        <p className="loom-qr-error-message">
+          Stellar text memos cannot exceed {MAX_MEMO_TEXT_BYTES} UTF-8 bytes.
+        </p>
+      </div>
+    );
+  }
+
+  const params = new URLSearchParams();
+  params.set('destination', destination);
+  if (amount) {
+    params.set('amount', amount.trim());
+  }
+  if (!isNative && assetIssuer) {
+    params.set('asset_code', normalizedAsset);
+    params.set('asset_issuer', assetIssuer);
+  }
+  if (memo) {
+    params.set('memo', memo);
+    params.set('memo_type', 'MEMO_TEXT');
+  }
+
+  const uri = `web+stellar:pay?${params.toString()}`;
 
   return (
-    <div className="loom-qr-request">
+    <div className={`loom-qr-request ${className}`.trim()} data-sep0007-uri={uri}>
       <div className="loom-qr-container">
-        <QRCodeSVG value={uri} size={size} level="M" includeMargin={true} />
+        <QRCodeSVG
+          value={uri}
+          size={size}
+          level="M"
+          includeMargin={true}
+          title={`Stellar payment request to ${destination}`}
+        />
       </div>
 
       <div className="loom-qr-details">
         {amount && (
           <div className="loom-qr-amount">
-            {amount} {assetCode}
+            {amount} {normalizedAsset}
           </div>
         )}
         <div className="loom-qr-dest-label">Destination</div>

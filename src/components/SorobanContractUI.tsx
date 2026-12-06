@@ -1,5 +1,15 @@
-import React, { useState } from 'react';
-import { rpc, Contract, Account, nativeToScVal, TransactionBuilder } from '@stellar/stellar-sdk';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import {
+  Account,
+  Address,
+  Contract,
+  StrKey,
+  TransactionBuilder,
+  nativeToScVal,
+  rpc,
+  scValToNative,
+  xdr,
+} from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName, SIMULATION_SOURCE_ACCOUNT } from '../network';
 import './SorobanContractUI.css';
 
@@ -7,12 +17,47 @@ export interface SorobanContractUIProps {
   contractId: string;
   network?: NetworkName;
   rpcUrl?: string;
+  className?: string;
+}
+
+function formatBigIntSafe(value: unknown): string {
+  return JSON.stringify(value, (_key, val) => (typeof val === 'bigint' ? val.toString() : val), 2);
+}
+
+function truncateContract(contractId: string): string {
+  if (contractId.length <= 20) return contractId;
+  return `${contractId.substring(0, 8)}...${contractId.substring(contractId.length - 8)}`;
+}
+
+function toScValArg(raw: unknown): xdr.ScVal {
+  if (typeof raw === 'string') {
+    const prefixMatch = raw.match(
+      /^(address|symbol|string|bool|u32|i32|u64|i64|u128|i128|void):(.*)$/,
+    );
+    if (prefixMatch) {
+      const [, type, val] = prefixMatch;
+      if (type === 'address') return new Address(val).toScVal();
+      if (type === 'void') return xdr.ScVal.scvVoid();
+      if (type === 'bool') return nativeToScVal(val === 'true', { type: 'bool' });
+      if (type === 'u32' || type === 'i32') return nativeToScVal(Number(val), { type });
+      if (type === 'u64' || type === 'i64' || type === 'u128' || type === 'i128') {
+        return nativeToScVal(BigInt(val), { type });
+      }
+      if (type === 'symbol') return nativeToScVal(val, { type: 'symbol' });
+      return nativeToScVal(val, { type: 'string' });
+    }
+    if (StrKey.isValidEd25519PublicKey(raw) || StrKey.isValidContract(raw)) {
+      return new Address(raw).toScVal();
+    }
+  }
+  return nativeToScVal(raw);
 }
 
 export const SorobanContractUI: React.FC<SorobanContractUIProps> = ({
   contractId,
   network = 'testnet',
   rpcUrl,
+  className = '',
 }) => {
   const [method, setMethod] = useState('');
   const [argsStr, setArgsStr] = useState('');
@@ -20,7 +65,24 @@ export const SorobanContractUI: React.FC<SorobanContractUIProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const simulateCall = async () => {
+  const methodInputId = useId();
+  const argsInputId = useId();
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const isValidContract = StrKey.isValidContract(contractId);
+
+  const simulateCall = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const trimmedMethod = method.trim();
+    if (!trimmedMethod || !isValidContract) return;
+
     setLoading(true);
     setError(null);
     setResult(null);
@@ -28,82 +90,114 @@ export const SorobanContractUI: React.FC<SorobanContractUIProps> = ({
     try {
       const preset = NETWORK_PRESETS[network];
       const server = new rpc.Server(rpcUrl ?? preset.rpcUrl);
-      
+
       let parsedArgs: unknown[] = [];
       if (argsStr.trim()) {
         try {
-          parsedArgs = JSON.parse(`[${argsStr}]`);
-        } catch (_e) {
-          throw new Error('Arguments must be valid JSON values separated by commas', { cause: _e });
+          parsedArgs = JSON.parse(`[${argsStr}]`) as unknown[];
+        } catch (parseErr) {
+          throw new Error('Arguments must be valid JSON values separated by commas', {
+            cause: parseErr,
+          });
         }
       }
-      
-      const scValArgs = parsedArgs.map(arg => nativeToScVal(arg));
+
+      const scValArgs = parsedArgs.map((arg) => toScValArg(arg));
       const contract = new Contract(contractId);
-      
+
       const account = new Account(SIMULATION_SOURCE_ACCOUNT, '0');
       const tx = new TransactionBuilder(account, {
         fee: '100',
         networkPassphrase: preset.networkPassphrase,
       })
-      .addOperation(contract.call(method, ...scValArgs))
-      .setTimeout(30)
-      .build();
+        .addOperation(contract.call(trimmedMethod, ...scValArgs))
+        .setTimeout(30)
+        .build();
 
       const simResult = await server.simulateTransaction(tx);
-      
+      if (!mountedRef.current) return;
+
       if (rpc.Api.isSimulationError(simResult)) {
         throw new Error(simResult.error);
       }
-      
+
+      if (rpc.Api.isSimulationRestore(simResult)) {
+        throw new Error(
+          `Contract state has expired and must be restored first (min restore fee: ${simResult.restorePreamble.minResourceFee} stroops).`,
+        );
+      }
+
       if (rpc.Api.isSimulationSuccess(simResult)) {
-        if (simResult.result && simResult.result.retval) {
-          // Attempt to decode retval
-          setResult('Simulation Success: ' + JSON.stringify(simResult.result.retval, null, 2));
+        if (simResult.result?.retval) {
+          const decoded = scValToNative(simResult.result.retval);
+          setResult(`Simulation Success:\n${formatBigIntSafe(decoded)}`);
         } else {
           setResult('Simulation Success: (no return value)');
         }
       } else {
         throw new Error('Simulation failed or is not ready');
       }
-
     } catch (err: unknown) {
-      setError((err as Error).message || String(err));
+      if (mountedRef.current) {
+        setError(err instanceof Error ? err.message : String(err));
+      }
     } finally {
-      setLoading(false);
+      if (mountedRef.current) {
+        setLoading(false);
+      }
     }
   };
 
+  if (!isValidContract) {
+    return (
+      <div className={`soroban-contract-ui loom-soroban-ui ${className}`.trim()} role="alert">
+        <h3>Invalid Soroban Contract ID</h3>
+        <p className="error-box">
+          Expected a valid 56-character C-prefixed Soroban contract StrKey.
+        </p>
+      </div>
+    );
+  }
+
   return (
-    <div className="soroban-contract-ui">
-      <h3>Soroban Contract: {contractId.substring(0, 8)}...{contractId.substring(contractId.length - 8)}</h3>
-      
+    <form
+      className={`soroban-contract-ui loom-soroban-ui ${className}`.trim()}
+      onSubmit={simulateCall}
+    >
+      <h3>Soroban Contract: {truncateContract(contractId)}</h3>
+
       <div className="form-group">
-        <label>Method Name</label>
-        <input 
-          type="text" 
-          value={method} 
-          onChange={e => setMethod(e.target.value)} 
-          placeholder="e.g. increment"
+        <label htmlFor={methodInputId}>Method Name</label>
+        <input
+          id={methodInputId}
+          type="text"
+          value={method}
+          onChange={(e) => setMethod(e.target.value)}
+          placeholder="e.g. balance"
         />
       </div>
 
       <div className="form-group">
-        <label>Arguments (comma separated JSON)</label>
-        <input 
-          type="text" 
-          value={argsStr} 
-          onChange={e => setArgsStr(e.target.value)} 
-          placeholder='e.g. 42, "hello", true'
+        <label htmlFor={argsInputId}>Arguments (comma-separated JSON or typed prefixes)</label>
+        <input
+          id={argsInputId}
+          type="text"
+          value={argsStr}
+          onChange={(e) => setArgsStr(e.target.value)}
+          placeholder='e.g. "address:G...", "i128:1000", 42'
         />
       </div>
 
-      <button onClick={simulateCall} disabled={loading || !method}>
+      <button type="submit" disabled={loading || !method.trim()}>
         {loading ? 'Simulating...' : 'Simulate Invocation'}
       </button>
 
-      {error && <div className="error-box">{error}</div>}
+      {error && (
+        <div className="error-box" role="alert">
+          {error}
+        </div>
+      )}
       {result && <pre className="result-box">{result}</pre>}
-    </div>
+    </form>
   );
 };

@@ -1,46 +1,40 @@
-import React from 'react';
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, afterEach } from 'vitest';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { Keypair } from '@stellar/stellar-sdk';
 import { AssetBadge } from '../AssetBadge';
 
-describe('AssetBadge', () => {
-  it('renders native XLM with default icon and Native label', () => {
-    render(<AssetBadge assetCode="XLM" />);
+const issuer = Keypair.random().publicKey();
 
+describe('AssetBadge', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('renders native XLM with inline SVG icon and Native label', () => {
+    render(<AssetBadge assetCode="XLM" />);
     expect(screen.getByText('XLM')).toBeTruthy();
     expect(screen.getByText('Native')).toBeTruthy();
-    const img = screen.getByRole('img');
-    expect(img.getAttribute('src')).toBe('https://cryptologos.cc/logos/stellar-xlm-logo.png');
-    expect(img.getAttribute('alt')).toBe('XLM');
+    expect(screen.getByRole('img', { name: 'Stellar XLM' })).toBeTruthy();
   });
 
-  it('renders custom asset with truncated issuer and fallback letter icon', () => {
-    const issuer = 'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN';
-    const { container } = render(<AssetBadge assetCode="USDC" issuer={issuer} />);
-
+  it('does NOT mark non-XLM asset without issuer as Native', () => {
+    render(<AssetBadge assetCode="USDC" />);
     expect(screen.getByText('USDC')).toBeTruthy();
-    expect(screen.getByText('GA5Z...KZVN')).toBeTruthy();
-    // No iconUrl provided, fallback letter shown
-    const fallback = container.querySelector('.loom-asset-icon-fallback');
-    expect(fallback).toBeTruthy();
-    expect(fallback?.textContent).toBe('U');
+    expect(screen.queryByText('Native')).toBeNull();
   });
 
-  it('renders custom asset with provided iconUrl', () => {
-    const issuer = 'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN';
-    const iconUrl = 'https://example.com/usdc.png';
-    render(<AssetBadge assetCode="USDC" issuer={issuer} iconUrl={iconUrl} />);
-
-    const img = screen.getByRole('img');
-    expect(img.getAttribute('src')).toBe(iconUrl);
-    expect(img.getAttribute('alt')).toBe('USDC');
+  it('does NOT mark spoofed issued XLM (with issuer) as Native', () => {
+    render(<AssetBadge assetCode="XLM" issuer={issuer} />);
+    expect(screen.queryByText('Native')).toBeNull();
+    expect(screen.getByText(`${issuer.slice(0, 4)}...${issuer.slice(-4)}`)).toBeTruthy();
   });
 
-  it('applies correct size classes', () => {
-    const { container: smContainer } = render(<AssetBadge assetCode="XLM" size="sm" />);
-    expect(smContainer.querySelector('.loom-asset-badge-sm')).toBeTruthy();
-
-    const { container: lgContainer } = render(<AssetBadge assetCode="XLM" size="lg" />);
-    expect(lgContainer.querySelector('.loom-asset-badge-lg')).toBeTruthy();
+  it('falls back to monogram icon when custom iconUrl fails to load', () => {
+    const { container } = render(
+      <AssetBadge assetCode="AQUA" issuer={issuer} iconUrl="https://broken.invalid/logo.png" />,
+    );
+    const img = screen.getByRole('img', { name: 'AQUA' });
+    fireEvent.error(img);
+    expect(container.querySelector('.loom-asset-icon-fallback')?.textContent).toBe('A');
   });
 });

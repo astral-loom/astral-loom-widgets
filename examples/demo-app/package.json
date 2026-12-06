@@ -1,7 +1,7 @@
 {
   "name": "demo-app",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,9 +9,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@stellar/stellar-sdk": "^17.4.0",
+    "astral-loom-widgets": "file:../..",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "astral-loom-widgets": "^0.1.0"
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
     "@types/react": "^18.3.3",

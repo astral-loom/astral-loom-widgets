@@ -1,62 +1,42 @@
-import { useState, useEffect } from 'react'
-import { BalanceCard } from 'astral-loom-widgets'
+import { useState } from 'react'
+import 'astral-loom-widgets/styles.css'
+import {
+  AssetBadge,
+  BalanceCard,
+  QRPaymentRequest,
+  SorobanContractUI,
+  TransactionHistory,
+} from 'astral-loom-widgets'
 import './App.css'
 
 const DEMO_PUBLIC_KEY = 'GDQSBJVACLYWVUCWIKHNEMWUOMCS5N44OBGKH4BFZKE53NDENXFAECST'
-
-interface Balance {
-  assetCode: string
-  balance: string
-}
+const DEMO_USDC_ISSUER = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5'
+const DEMO_CONTRACT_ID = 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC'
 
 function App() {
-  const [balances, setBalances] = useState<Balance[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    async function fetchBalances() {
-      try {
-        const res = await fetch(
-          `https://horizon-testnet.stellar.org/accounts/${DEMO_PUBLIC_KEY}`
-        )
-        if (!res.ok) throw new Error(`Horizon returned ${res.status}`)
-        const data = await res.json()
-
-        const parsed: Balance[] = data.balances.map(
-          (b: {
-            asset_type: string
-            asset_code?: string
-            balance: string
-          }) => ({
-            assetCode:
-              b.asset_type === 'native' ? 'XLM' : b.asset_code ?? '???',
-            balance: parseFloat(b.balance).toLocaleString(undefined, {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 7,
-            }),
-          })
-        )
-        setBalances(parsed)
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : 'Failed to load balances'
-        )
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchBalances()
-  }, [])
-
-  const shortKey = `${DEMO_PUBLIC_KEY.slice(0, 6)}...${DEMO_PUBLIC_KEY.slice(-4)}`
+  const [publicKey, setPublicKey] = useState(DEMO_PUBLIC_KEY)
+  const [darkTheme, setDarkTheme] = useState(true)
 
   return (
-    <div className="page">
+    <div className="page" data-loom-theme={darkTheme ? 'dark' : 'light'}>
       <header className="header">
         <div className="header-inner">
-          <span className="logo">Astral Loom</span>
+          <span className="logo">Astral Loom Widgets</span>
           <nav className="header-links">
+            <button
+              type="button"
+              onClick={() => setDarkTheme((prev) => !prev)}
+              style={{
+                background: 'transparent',
+                border: '1px solid currentColor',
+                color: 'inherit',
+                borderRadius: '6px',
+                padding: '4px 10px',
+                cursor: 'pointer',
+              }}
+            >
+              {darkTheme ? 'Light Mode' : 'Dark Mode'}
+            </button>
             <a
               href="https://github.com/astral-loom/astral-loom-widgets"
               target="_blank"
@@ -79,53 +59,58 @@ function App() {
         <section className="intro">
           <h1>Astral Loom Widgets</h1>
           <p>
-            A live demo of the <code>&lt;BalanceCard /&gt;</code> component,
-            fetching real balances from the Stellar testnet via the Horizon API.
+            Interactive live showcase of all five Stellar &amp; Soroban React
+            widgets querying Stellar Testnet directly.
           </p>
-          <p className="account-badge">
-            Demo account:{' '}
-            <code title={DEMO_PUBLIC_KEY}>{shortKey}</code>
-            <span className="network-tag">testnet</span>
-          </p>
-        </section>
-
-        <section className="card-container">
-          {loading && (
-            <div className="status-box">
-              <div className="spinner" />
-              <span>Loading balances from Horizon…</span>
-            </div>
-          )}
-
-          {error && (
-            <div className="status-box status-error">
-              <span className="error-icon">!</span>
-              <span>{error}</span>
-            </div>
-          )}
-
-          {!loading && !error && (
-            <BalanceCard
-              publicKey={DEMO_PUBLIC_KEY}
-              network="testnet"
-              balances={balances}
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center', marginTop: '12px' }}>
+            <AssetBadge assetCode="XLM" />
+            <AssetBadge assetCode="USDC" issuer={DEMO_USDC_ISSUER} />
+          </div>
+          <div style={{ marginTop: '16px' }}>
+            <input
+              type="text"
+              value={publicKey}
+              onChange={(e) => setPublicKey(e.target.value.trim())}
+              aria-label="Stellar Testnet Public Key"
+              style={{ width: '100%', maxWidth: '520px', padding: '8px 10px', borderRadius: '6px' }}
             />
-          )}
+          </div>
         </section>
 
-        <p className="disclaimer">
-          Testnet demo — no real funds involved.
-        </p>
+        <section
+          className="card-container"
+          style={{
+            display: 'grid',
+            gap: '20px',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+            width: '100%',
+            maxWidth: '1040px',
+            alignItems: 'start',
+          }}
+        >
+          <BalanceCard publicKey={publicKey} network="testnet" />
+          <QRPaymentRequest
+            destination={publicKey}
+            amount="25"
+            memo="Astral Loom Demo"
+          />
+          <SorobanContractUI
+            contractId={DEMO_CONTRACT_ID}
+            network="testnet"
+          />
+        </section>
+
+        <section style={{ width: '100%', maxWidth: '1040px', marginTop: '24px' }}>
+          <TransactionHistory publicKey={publicKey} network="testnet" limit={5} />
+        </section>
+
+        <p className="disclaimer">Testnet demo — no real funds involved.</p>
       </main>
 
       <footer className="footer">
         <p>
           Built with{' '}
-          <a
-            href="https://github.com/astral-loom"
-            target="_blank"
-            rel="noreferrer"
-          >
+          <a href="https://github.com/astral-loom" target="_blank" rel="noreferrer">
             Astral Loom
           </a>
         </p>

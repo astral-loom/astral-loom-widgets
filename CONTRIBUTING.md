@@ -1,6 +1,6 @@
-# Contributing to Astral Loom Kit
+# Contributing to Astral Loom Widgets
 
-We higly welcome contributions to Astral Loom Kit! Please follow these guidelines to help us maintain a high-quality codebase.
+We welcome contributions to `astral-loom-widgets`! Please follow these guidelines to help keep the component library accessible, themeable, and well-tested.
 
 ## Local Setup
 
@@ -10,35 +10,30 @@ We higly welcome contributions to Astral Loom Kit! Please follow these guideline
    cd astral-loom-widgets
    ```
 
-2. **Install dependencies:**
+2. **Install dependencies (Node.js >= 22.12):**
    ```bash
    npm install
    ```
 
-3. **Run tests:**
+3. **Run all verification checks:**
    ```bash
-   npm run test
-   ```
-
-4. **Build the project:**
-   ```bash
+   npm run lint
+   npm run format:check
+   npm run typecheck
+   npm test
    npm run build
    ```
 
-## Coding Conventions
+## Component Guidelines
 
-- **TypeScript:** Write all new code in TypeScript.
-- **Formatting:** We use Prettier for code formatting. Run `npm run format` to automatically format your code.
-- **Linting:** We use ESLint. Ensure your code passes the linter by running `npm run lint`.
-- **Small functions:** Keep functions small, focused, and well-typed.
+- **Styling:** Use external CSS files with `--loom-*` CSS custom properties (`src/styles/theme.css`) so components support light/dark themes and consumer customization.
+- **Lifecycle Safety:** Always guard asynchronous `useEffect` requests against unmounting and prop changes.
+- **Accessibility:** Associate `<label htmlFor>` with inputs, use `role="alert"` for error states, and `role="status"` for loading indicators.
+- **Testing:** Mock `@stellar/stellar-sdk` Horizon/RPC calls in unit tests (never make live network calls in tests) and ensure zero React `act(...)` warnings.
 
 ## Pull Request Guidelines
 
-1. **Create a branch** for your feature or bug fix: `git checkout -b feature/my-new-feature` or `git checkout -b fix/my-bug-fix`.
-2. **Write tests** for any new utilities or logic.
-3. **Ensure CI passes**, including tests, linting, and formatting checks.
-4. **Submit a Pull Request** with a clear description of the changes and the problem they solve.
-
-## Adding Wallet Adapters
-
-If you want to add a new wallet adapter (e.g., Albedo, xBull), please implement the `WalletAdapter` interface found in `src/wallets/adapters.ts` and export it from `src/wallets/index.ts`.
+1. Create a branch (`git checkout -b feat/my-widget` or `git checkout -b fix/my-bug`).
+2. Add or update unit tests in `src/components/__tests__/`.
+3. Verify `lint`, `format:check`, `typecheck`, `test`, and `build` all pass locally.
+4. Submit a Pull Request referencing any related issue (`Closes #<issue>`).
