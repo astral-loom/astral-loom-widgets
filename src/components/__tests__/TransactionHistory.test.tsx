@@ -172,4 +172,62 @@ describe('TransactionHistory', () => {
     render(<TransactionHistory publicKey={myKey} />);
     expect((await screen.findByRole('alert')).textContent).toContain('Rate limited');
   });
+
+  it('omits explorer links by default and renders network-specific Stellar Expert links when showExplorerLink is enabled', async () => {
+    const txHash = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
+    const sampleRecords = [
+      {
+        id: 'tx-1',
+        created_at: '2026-10-01T10:00:00Z',
+        type: 'payment',
+        source_account: otherKey,
+        from: otherKey,
+        to: myKey,
+        amount: '10.0000000',
+        asset_type: 'native',
+        transaction_hash: txHash,
+      },
+      {
+        id: 'tx-2',
+        created_at: '2026-10-01T11:00:00Z',
+        type: 'payment',
+        source_account: otherKey,
+        from: otherKey,
+        to: myKey,
+        amount: '5.0000000',
+        asset_type: 'native',
+      },
+    ];
+
+    state.callMock.mockResolvedValueOnce({ records: sampleRecords });
+    render(<TransactionHistory publicKey={myKey} />);
+    await screen.findAllByTestId('tx-row');
+    expect(screen.queryByRole('link')).toBeNull();
+    cleanup();
+
+    const networkCases = [
+      { network: 'testnet' as const, expectedPath: 'testnet' },
+      { network: 'mainnet' as const, expectedPath: 'public' },
+      { network: 'futurenet' as const, expectedPath: 'futurenet' },
+    ];
+
+    for (const { network, expectedPath } of networkCases) {
+      state.callMock.mockResolvedValueOnce({ records: sampleRecords });
+      render(<TransactionHistory publicKey={myKey} network={network} showExplorerLink />);
+
+      const links = await screen.findAllByRole('link', {
+        name: `View transaction ${txHash} on Stellar Expert`,
+      });
+      expect(links).toHaveLength(1);
+      expect(links[0].getAttribute('href')).toBe(
+        `https://stellar.expert/explorer/${expectedPath}/tx/${txHash}`,
+      );
+      expect(links[0].getAttribute('target')).toBe('_blank');
+      expect(links[0].getAttribute('rel')).toBe('noopener noreferrer');
+
+      const rows = screen.getAllByTestId('tx-row');
+      expect(rows[1].textContent).toContain('-');
+      cleanup();
+    }
+  });
 });

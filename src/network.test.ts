@@ -8,16 +8,19 @@ describe('Widgets network presets', () => {
       horizonUrl: 'https://horizon-testnet.stellar.org',
       rpcUrl: 'https://soroban-testnet.stellar.org',
       networkPassphrase: Networks.TESTNET,
+      explorerUrl: 'https://stellar.expert/explorer/testnet',
     });
     expect(NETWORK_PRESETS.mainnet).toEqual({
       horizonUrl: 'https://horizon.stellar.org',
       rpcUrl: 'https://mainnet.sorobanrpc.com',
       networkPassphrase: Networks.PUBLIC,
+      explorerUrl: 'https://stellar.expert/explorer/public',
     });
     expect(NETWORK_PRESETS.futurenet).toEqual({
       horizonUrl: 'https://horizon-futurenet.stellar.org',
       rpcUrl: 'https://rpc-futurenet.stellar.org',
       networkPassphrase: Networks.FUTURENET,
+      explorerUrl: 'https://stellar.expert/explorer/futurenet',
     });
     expect(SIMULATION_SOURCE_ACCOUNT).toBe(
       'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF',
