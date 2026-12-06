@@ -37,7 +37,7 @@ function getUtf8ByteLength(value: string): number {
 /**
  * Renders a SEP-0007 (`web+stellar:pay`) payment request as a scannable QR code.
  */
-export const QRPaymentRequest: React.FC<QRPaymentRequestProps> = ({
+export function QRPaymentRequest({
   destination,
   amount,
   assetCode = 'XLM',
@@ -45,7 +45,7 @@ export const QRPaymentRequest: React.FC<QRPaymentRequestProps> = ({
   memo,
   size = 200,
   className = '',
-}) => {
+}: QRPaymentRequestProps): React.ReactElement {
   if (!StrKey.isValidEd25519PublicKey(destination)) {
     return (
       <div className={`loom-qr-request loom-qr-request--error ${className}`.trim()} role="alert">
@@ -142,4 +142,4 @@ export const QRPaymentRequest: React.FC<QRPaymentRequestProps> = ({
       </div>
     </div>
   );
-};
+}

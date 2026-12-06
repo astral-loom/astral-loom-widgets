@@ -99,13 +99,13 @@ function processOperations(records: RawOperationRecord[], publicKey: string): Pr
   });
 }
 
-export const TransactionHistory: React.FC<TransactionHistoryProps> = ({
+export function TransactionHistory({
   publicKey,
   network = 'testnet',
   horizonUrl,
   limit = 10,
   className = '',
-}) => {
+}: TransactionHistoryProps): React.ReactElement {
   const [payments, setPayments] = useState<ProcessedPayment[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -279,4 +279,4 @@ export const TransactionHistory: React.FC<TransactionHistoryProps> = ({
       )}
     </div>
   );
-};
+}

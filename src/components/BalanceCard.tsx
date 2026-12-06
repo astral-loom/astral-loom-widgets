@@ -34,12 +34,12 @@ function truncateKey(key: string): string {
   return `${key.slice(0, 4)}...${key.slice(-4)}`;
 }
 
-export const BalanceCard: React.FC<BalanceCardProps> = ({
+export function BalanceCard({
   publicKey,
   network = 'testnet',
   horizonUrl,
   className = '',
-}) => {
+}: BalanceCardProps): React.ReactElement {
   const [balances, setBalances] = useState<Balance[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -170,4 +170,4 @@ export const BalanceCard: React.FC<BalanceCardProps> = ({
       )}
     </div>
   );
-};
+}

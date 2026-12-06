@@ -39,13 +39,13 @@ const NativeStellarIcon: React.FC = () => (
   </svg>
 );
 
-export const AssetBadge: React.FC<AssetBadgeProps> = ({
+export function AssetBadge({
   assetCode,
   issuer,
   iconUrl,
   size = 'md',
   className = '',
-}) => {
+}: AssetBadgeProps): React.ReactElement {
   const [imgFailed, setImgFailed] = useState(false);
 
   // Only native when NO issuer is specified AND the asset code is XLM
@@ -78,4 +78,4 @@ export const AssetBadge: React.FC<AssetBadgeProps> = ({
       </div>
     </div>
   );
-};
+}

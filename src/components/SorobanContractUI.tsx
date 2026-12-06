@@ -53,12 +53,12 @@ function toScValArg(raw: unknown): xdr.ScVal {
   return nativeToScVal(raw);
 }
 
-export const SorobanContractUI: React.FC<SorobanContractUIProps> = ({
+export function SorobanContractUI({
   contractId,
   network = 'testnet',
   rpcUrl,
   className = '',
-}) => {
+}: SorobanContractUIProps): React.ReactElement {
   const [method, setMethod] = useState('');
   const [argsStr, setArgsStr] = useState('');
   const [result, setResult] = useState<string | null>(null);
@@ -200,4 +200,4 @@ export const SorobanContractUI: React.FC<SorobanContractUIProps> = ({
       {result && <pre className="result-box">{result}</pre>}
     </form>
   );
-};
+}
