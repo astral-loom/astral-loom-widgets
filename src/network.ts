@@ -4,6 +4,7 @@ export interface NetworkPreset {
   horizonUrl: string;
   rpcUrl: string;
   networkPassphrase: string;
+  explorerUrl: string;
 }
 
 export const NETWORK_PRESETS: Record<NetworkName, NetworkPreset> = {
@@ -11,16 +12,19 @@ export const NETWORK_PRESETS: Record<NetworkName, NetworkPreset> = {
     horizonUrl: 'https://horizon-testnet.stellar.org',
     rpcUrl: 'https://soroban-testnet.stellar.org',
     networkPassphrase: 'Test SDF Network ; September 2015',
+    explorerUrl: 'https://stellar.expert/explorer/testnet',
   },
   mainnet: {
     horizonUrl: 'https://horizon.stellar.org',
     rpcUrl: 'https://mainnet.sorobanrpc.com',
     networkPassphrase: 'Public Global Stellar Network ; September 2015',
+    explorerUrl: 'https://stellar.expert/explorer/public',
   },
   futurenet: {
     horizonUrl: 'https://horizon-futurenet.stellar.org',
     rpcUrl: 'https://rpc-futurenet.stellar.org',
     networkPassphrase: 'Test SDF Future Network ; October 2022',
+    explorerUrl: 'https://stellar.expert/explorer/futurenet',
   },
 };
 

@@ -12,6 +12,8 @@ export interface TransactionHistoryProps {
   horizonUrl?: string;
   /** Number of operations to fetch per page (default 10) */
   limit?: number;
+  /** Show an external Stellar Expert link column for each transaction (default false) */
+  showExplorerLink?: boolean;
   /** Optional extra CSS class */
   className?: string;
 }
@@ -24,6 +26,7 @@ interface ProcessedPayment {
   amount: string;
   asset: string;
   counterparty: string;
+  transactionHash?: string;
 }
 
 interface RawOperationRecord {
@@ -31,6 +34,7 @@ interface RawOperationRecord {
   created_at: string;
   type: string;
   source_account: string;
+  transaction_hash?: string;
   to?: string;
   from?: string;
   amount?: string;
@@ -95,6 +99,7 @@ function processOperations(records: RawOperationRecord[], publicKey: string): Pr
       amount,
       asset,
       counterparty,
+      transactionHash: op.transaction_hash,
     };
   });
 }
@@ -104,6 +109,7 @@ export function TransactionHistory({
   network = 'testnet',
   horizonUrl,
   limit = 10,
+  showExplorerLink = false,
   className = '',
 }: TransactionHistoryProps): React.ReactElement {
   const [payments, setPayments] = useState<ProcessedPayment[]>([]);
@@ -240,6 +246,7 @@ export function TransactionHistory({
                   <th>Counterparty</th>
                   <th>Asset</th>
                   <th>Amount</th>
+                  {showExplorerLink && <th>Explorer</th>}
                 </tr>
               </thead>
               <tbody>
@@ -260,6 +267,22 @@ export function TransactionHistory({
                       {payment.direction === 'out' ? '-' : ''}
                       {payment.amount}
                     </td>
+                    {showExplorerLink && (
+                      <td>
+                        {payment.transactionHash ? (
+                          <a
+                            href={`${NETWORK_PRESETS[network].explorerUrl}/tx/${payment.transactionHash}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`View transaction ${payment.transactionHash} on Stellar Expert`}
+                          >
+                            View
+                          </a>
+                        ) : (
+                          '-'
+                        )}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
