@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { act, render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { Keypair, StrKey, nativeToScVal } from '@stellar/stellar-sdk';
 
 const state = vi.hoisted(() => ({
@@ -38,6 +38,31 @@ describe('SorobanContractUI', () => {
 
   afterEach(() => {
     cleanup();
+  });
+
+  it('cancels simulation backoff on an RPC change and permits another submission', async () => {
+    vi.useFakeTimers();
+    try {
+      state.simulateMock.mockRejectedValueOnce({ status: 503 });
+      const view = render(<SorobanContractUI contractId={validContractId} />);
+      fireEvent.change(screen.getByLabelText('Method Name'), { target: { value: 'balance' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Simulate Invocation' }));
+      await act(async () => {});
+      expect(vi.getTimerCount()).toBe(1);
+      view.rerender(
+        <SorobanContractUI contractId={validContractId} rpcUrl="https://other.example" />,
+      );
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5000);
+      });
+      expect(state.simulateMock).toHaveBeenCalledOnce();
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(
+        (screen.getByRole('button', { name: 'Simulate Invocation' }) as HTMLButtonElement).disabled,
+      ).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('renders an alert when contractId is not a valid Soroban C-address', () => {

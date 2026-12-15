@@ -1,3 +1,4 @@
+import { cancelOnAbort, withExponentialRetry } from '../utils/retry';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   Account,
@@ -67,14 +68,14 @@ export function SorobanContractUI({
 
   const methodInputId = useId();
   const argsInputId = useId();
-  const mountedRef = useRef(true);
+  const active = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
+    setLoading(false);
+    setError(null);
+    setResult(null);
+    return () => active.current?.abort();
+  }, [contractId, network, rpcUrl]);
 
   const isValidContract = StrKey.isValidContract(contractId);
 
@@ -83,6 +84,9 @@ export function SorobanContractUI({
     const trimmedMethod = method.trim();
     if (!trimmedMethod || !isValidContract) return;
 
+    active.current?.abort();
+    active.current = new AbortController();
+    const { signal } = active.current;
     setLoading(true);
     setError(null);
     setResult(null);
@@ -114,8 +118,11 @@ export function SorobanContractUI({
         .setTimeout(30)
         .build();
 
-      const simResult = await server.simulateTransaction(tx);
-      if (!mountedRef.current) return;
+      cancelOnAbort(server.httpClient, signal);
+      const simResult = await withExponentialRetry(() => server.simulateTransaction(tx), {
+        signal,
+      });
+      if (signal.aborted) return;
 
       if (rpc.Api.isSimulationError(simResult)) {
         throw new Error(simResult.error);
@@ -138,11 +145,11 @@ export function SorobanContractUI({
         throw new Error('Simulation failed or is not ready');
       }
     } catch (err: unknown) {
-      if (mountedRef.current) {
+      if (!signal.aborted) {
         setError(err instanceof Error ? err.message : String(err));
       }
     } finally {
-      if (mountedRef.current) {
+      if (!signal.aborted) {
         setLoading(false);
       }
     }
