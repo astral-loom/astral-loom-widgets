@@ -28,6 +28,7 @@ export * from './components/ScValArgBuilder';
 export * from './components/XdrDiffViewer';
 export * from './components/AddressDisplay';
 export * from './components/NetworkBanner';
+export * from './components/HorizonStatusWidget';
 export { NETWORK_PRESETS, SIMULATION_SOURCE_ACCOUNT } from './network';
 export type { NetworkName, NetworkPreset } from './network';
 export * from './components/StellarErrorAlert';
