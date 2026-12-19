@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Horizon, StrKey } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName } from '../network';
 import { EmptyState, Skeleton, StatusBadge, truncateKey } from '../primitives';
+import { useLoomData } from '../data/LoomDataProvider';
 import './TransactionHistory.css';
 
 export interface TransactionHistoryProps {
@@ -110,6 +111,9 @@ export function TransactionHistory({
   const [error, setError] = useState<string | null>(null);
   const nextPageRef = useRef<(() => Promise<OperationsPage>) | null>(null);
   const signalRef = useRef<AbortSignal | null>(null);
+  const loomData = useLoomData();
+  const cache = loomData?.cache;
+  const staleTimeMs = loomData?.staleTimeMs;
 
   useEffect(() => {
     setLoadingMore(false);
@@ -129,6 +133,47 @@ export function TransactionHistory({
       setError('Invalid Stellar public key.');
       setLoading(false);
       return;
+    }
+
+    if (cache) {
+      // Shared path: sibling widgets with the same key reuse one request and cached data.
+      const controller = new AbortController();
+      signalRef.current = controller.signal;
+      let applied: unknown;
+      const unsubscribe = cache.subscribe<OperationsPage>(
+        { resource: `operations:${limit}@${horizonUrl ?? ''}`, publicKey, network },
+        async () => {
+          const server = new Horizon.Server(horizonUrl || NETWORK_PRESETS[network].horizonUrl);
+          return (await withExponentialRetry(() =>
+            server.operations().forAccount(publicKey).order('desc').limit(limit).call(),
+          )) as unknown as OperationsPage;
+        },
+        (snap) => {
+          if (snap.data) {
+            // Only reset the list when a new page arrives, not on validating-flag changes.
+            if (snap.data !== applied) {
+              applied = snap.data;
+              const page = snap.data;
+              setPayments(processOperations(page.records, publicKey));
+              nextPageRef.current = typeof page.next === 'function' ? page.next.bind(page) : null;
+              setHasMore(page.records.length === limit && nextPageRef.current !== null);
+            }
+            setError(null);
+          } else {
+            applied = undefined;
+            setPayments([]);
+            setHasMore(false);
+            setError(snap.error ? snap.error.message : null);
+          }
+          setLoading(snap.isLoading);
+        },
+        { staleTimeMs },
+      );
+      return () => {
+        unsubscribe();
+        controller.abort();
+        signalRef.current = null;
+      };
     }
 
     const controller = new AbortController();
@@ -168,7 +213,7 @@ export function TransactionHistory({
       controller.abort();
       signalRef.current = null;
     };
-  }, [publicKey, network, horizonUrl, limit]);
+  }, [publicKey, network, horizonUrl, limit, cache, staleTimeMs]);
 
   const handleLoadMore = async () => {
     const signal = signalRef.current;

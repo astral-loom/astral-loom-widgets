@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Horizon, StrKey } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName } from '../network';
 import { CopyButton, EmptyState, Skeleton, StatusBadge, TruncatedKey } from '../primitives';
+import { useLoomData } from '../data/LoomDataProvider';
 import './BalanceCard.css';
 
 export interface BalanceCardProps {
@@ -40,6 +41,9 @@ export function BalanceCard({
   const [balances, setBalances] = useState<Balance[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const loomData = useLoomData();
+  const cache = loomData?.cache;
+  const staleTimeMs = loomData?.staleTimeMs;
 
   useEffect(() => {
     if (!publicKey) {
@@ -54,6 +58,32 @@ export function BalanceCard({
       setError('Invalid Stellar public key.');
       setLoading(false);
       return;
+    }
+
+    if (cache) {
+      // Shared path: sibling widgets with the same key reuse one request and cached data.
+      const resource = `balances@${horizonUrl ?? ''}`;
+      return cache.subscribe<Balance[]>(
+        { resource, publicKey, network },
+        async () => {
+          const server = new Horizon.Server(horizonUrl || NETWORK_PRESETS[network].horizonUrl);
+          const account = await withExponentialRetry(() =>
+            server.accounts().accountId(publicKey).call(),
+          );
+          return account.balances;
+        },
+        (snap) => {
+          if (snap.data) {
+            setBalances(snap.data);
+            setError(null);
+          } else {
+            setBalances([]);
+            setError(snap.error ? snap.error.message : null);
+          }
+          setLoading(snap.isLoading);
+        },
+        { staleTimeMs },
+      );
     }
 
     const controller = new AbortController();
@@ -91,7 +121,7 @@ export function BalanceCard({
     return () => {
       controller.abort();
     };
-  }, [publicKey, network, horizonUrl]);
+  }, [publicKey, network, horizonUrl, cache, staleTimeMs]);
 
   return (
     <div className={`loom-balance-card astral-balance-card ${className}`.trim()}>
