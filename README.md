@@ -108,6 +108,17 @@ Override any CSS custom property (`--loom-bg`, `--loom-surface`, `--loom-border`
 
 ---
 
+### 4. Code snippets (XDR / JSON / CLI)
+
+`CopyableCodeBlock` renders long base64 XDR blobs, BigInt-formatted JSON, and CLI snippets with a copy button (with `aria-live` confirmation), word-wrap toggle, byte/character count badge, and optional `maxLines` collapsing:
+
+```tsx
+import { CopyableCodeBlock } from 'astral-loom-widgets';
+
+<CopyableCodeBlock code={envelopeXdr} language="xdr" title="Envelope XDR" defaultWrap />;
+<CopyableCodeBlock code={json} language="json" maxLines={10} />;
+```
+
 ## 💡 Interactive Demo
 
 See [`examples/demo-app/`](examples/demo-app/) or visit [astral-loom-widgets.vercel.app](https://astral-loom-widgets.vercel.app).
