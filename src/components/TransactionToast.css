@@ -1,0 +1,110 @@
+.loom-transaction-toasts {
+  position: fixed;
+  z-index: 1000;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  width: min(24rem, calc(100vw - 32px));
+  flex-direction: column;
+  gap: 10px;
+  font-family: var(--loom-font, system-ui, sans-serif);
+}
+
+.loom-transaction-toasts--assertive {
+  bottom: auto;
+  top: 16px;
+}
+
+.loom-transaction-toast {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: var(--loom-radius, 10px);
+  background: var(--loom-bg, #ffffff);
+  color: var(--loom-text, #1a202c);
+  box-shadow: 0 4px 16px rgb(15 23 42 / 14%);
+}
+
+.loom-transaction-toast--success {
+  border-color: var(--loom-success, #15803d);
+}
+
+.loom-transaction-toast--error {
+  border-color: var(--loom-danger, #b91c1c);
+}
+
+.loom-transaction-toast__content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.loom-transaction-toast__status,
+.loom-transaction-toast__message {
+  color: var(--loom-text-muted, #64748b);
+  font-size: 0.875rem;
+}
+
+.loom-transaction-toast--success .loom-transaction-toast__status {
+  color: var(--loom-success, #15803d);
+}
+
+.loom-transaction-toast--error .loom-transaction-toast__status {
+  color: var(--loom-danger, #b91c1c);
+}
+
+.loom-transaction-toast__link {
+  color: var(--loom-accent, #4f46e5);
+  font-size: 0.875rem;
+  text-underline-offset: 2px;
+}
+
+.loom-transaction-toast__link:focus-visible,
+.loom-transaction-toast__dismiss:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
+}
+
+.loom-transaction-toast__dismiss {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--loom-text-muted, #64748b);
+  font: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.loom-transaction-toast__dismiss:hover {
+  border-color: var(--loom-border, #e2e8f0);
+  color: var(--loom-text, #1a202c);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loom-transaction-toast {
+    animation: loom-toast-enter 160ms ease-out;
+  }
+
+  @keyframes loom-toast-enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

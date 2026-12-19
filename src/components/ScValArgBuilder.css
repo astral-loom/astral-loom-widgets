@@ -1,0 +1,170 @@
+.loom-scval-builder {
+  background: var(--loom-bg, #ffffff);
+  color: var(--loom-text, #1a202c);
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: var(--loom-radius, 10px);
+  padding: 18px;
+  font-family: var(--loom-font, system-ui, sans-serif);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.loom-scval-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.loom-scval-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.loom-scval-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-scval-empty {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-scval-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.loom-scval-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--loom-surface, #f8fafc);
+  border: 1px solid var(--loom-border, #e2e8f0);
+  flex-wrap: wrap;
+}
+
+.loom-scval-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.loom-scval-field--type {
+  flex: 0 1 140px;
+}
+
+.loom-scval-field--value {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.loom-scval-field label,
+.loom-scval-void-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-scval-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  background: var(--loom-bg, #ffffff);
+  color: var(--loom-text, #1a202c);
+  font-family: var(--loom-font, system-ui, sans-serif);
+  font-size: 0.88rem;
+}
+
+.loom-scval-input:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 1px;
+}
+
+.loom-scval-input[aria-invalid='true'] {
+  border-color: var(--loom-danger, #b91c1c);
+}
+
+.loom-scval-void {
+  margin: 0;
+  padding: 8px 0;
+  font-size: 0.88rem;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-scval-error {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--loom-danger, #b91c1c);
+}
+
+.loom-scval-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 22px;
+}
+
+.loom-scval-btn {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  background: var(--loom-surface, #f8fafc);
+  color: var(--loom-text, #1a202c);
+  font-family: var(--loom-font, system-ui, sans-serif);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.loom-scval-btn:hover:not(:disabled) {
+  border-color: var(--loom-accent, #4f46e5);
+  color: var(--loom-accent, #4f46e5);
+}
+
+.loom-scval-btn:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
+}
+
+.loom-scval-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.loom-scval-btn--primary {
+  background: var(--loom-accent, #4f46e5);
+  border-color: var(--loom-accent, #4f46e5);
+  color: #ffffff;
+}
+
+.loom-scval-btn--primary:hover:not(:disabled) {
+  background: var(--loom-accent-hover, #4338ca);
+  border-color: var(--loom-accent-hover, #4338ca);
+  color: #ffffff;
+}
+
+.loom-scval-btn--danger {
+  color: var(--loom-danger, #b91c1c);
+  border-color: var(--loom-danger, #b91c1c);
+  background: transparent;
+}
+
+.loom-scval-btn--danger:hover:not(:disabled) {
+  background: var(--loom-danger-bg, #fee2e2);
+  color: var(--loom-danger, #b91c1c);
+}

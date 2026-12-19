@@ -1,6 +1,8 @@
 import React from 'react';
 import { StrKey } from '@stellar/stellar-sdk';
 import { QRCodeSVG } from 'qrcode.react';
+import { isPositiveStellarAmount } from '../utils/format';
+import { sanitizeDisplayText } from '../utils/sanitize';
 import { EmptyState, TruncatedKey } from '../primitives';
 import './QRPaymentRequest.css';
 
@@ -26,9 +28,14 @@ export interface QRPaymentRequestProps {
 
 const MAX_MEMO_TEXT_BYTES = 28;
 
+/**
+ * A positive amount with at most seven decimals that fits in an int64 stroop
+ * count, checked with BigInt so `0.0000001` and `922337203685.4775807` are
+ * judged exactly rather than after a float conversion.
+ */
 function isValidAmount(amount: string): boolean {
   if (!/^\d+(\.\d{1,7})?$/.test(amount.trim())) return false;
-  return Number(amount) > 0;
+  return isPositiveStellarAmount(amount);
 }
 
 function getUtf8ByteLength(value: string): number {
@@ -88,7 +95,7 @@ export function QRPaymentRequest({
         className={`loom-qr-request loom-qr-request--error ${className}`.trim()}
         title="Invalid amount"
         titleClassName="loom-qr-error-title"
-        message="Amount must be a positive number with at most 7 decimal places."
+        message="Amount must be a positive number with at most 7 decimal places, no larger than 922337203685.4775807."
         messageClassName="loom-qr-error-message"
       />
     );
@@ -138,7 +145,7 @@ export function QRPaymentRequest({
       <div className="loom-qr-details">
         {amount && (
           <div className="loom-qr-amount">
-            {amount} {normalizedAsset}
+            {amount.trim()} {sanitizeDisplayText(normalizedAsset, 12)}
           </div>
         )}
         <div className="loom-qr-dest-label">Destination</div>
@@ -152,7 +159,7 @@ export function QRPaymentRequest({
         {memo && (
           <>
             <div className="loom-qr-memo-label">Memo</div>
-            <div className="loom-qr-memo-value">{memo}</div>
+            <div className="loom-qr-memo-value">{sanitizeDisplayText(memo)}</div>
           </>
         )}
       </div>
