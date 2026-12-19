@@ -1,0 +1,26 @@
+.app-shell {
+  --loom-bg: #f4f7fb;
+  --loom-surface: #ffffff;
+  --loom-border: #d8e0ec;
+  --loom-text: #152238;
+  --loom-text-muted: #52647d;
+  --loom-accent: #5b47d1;
+  --loom-accent-hover: #4634b5;
+  --loom-success: #16794a;
+  --loom-danger: #b42318;
+  min-height: 100vh;
+  color: var(--loom-text);
+  background: var(--loom-bg);
+}
+
+.app-shell[data-loom-theme='dark'] {
+  --loom-bg: #101725;
+  --loom-surface: #1b2638;
+  --loom-border: #35445c;
+  --loom-text: #eef3fb;
+  --loom-text-muted: #b2bfd2;
+  --loom-accent: #a99aff;
+  --loom-accent-hover: #c1b7ff;
+  --loom-success: #62d59a;
+  --loom-danger: #ff938b;
+}

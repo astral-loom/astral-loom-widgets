@@ -1,3 +1,13 @@
+@layer loom {
+.loom-heading {
+  margin: 0;
+  font-family: var(--loom-font);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: normal;
+}
+
+
 .loom-primitive-copy-btn {
   display: inline-flex;
   align-items: center;
@@ -22,8 +32,8 @@
 }
 
 .loom-primitive-copy-btn:focus-visible {
-  outline: 2px solid var(--loom-accent);
-  outline-offset: 2px;
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-primitive-copy-btn:disabled {
@@ -87,6 +97,7 @@
 .loom-primitive-empty-state {
   font-family: var(--loom-font);
   color: var(--loom-text-muted);
+  overflow-wrap: anywhere;
 }
 
 .loom-primitive-empty-state--error {
@@ -103,4 +114,5 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
 }

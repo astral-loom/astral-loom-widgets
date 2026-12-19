@@ -1,0 +1,8 @@
+.loom-multisig-card{border:1px solid var(--loom-border);border-radius:var(--loom-radius);padding:16px;background:var(--loom-bg);color:var(--loom-text);font-family:var(--loom-font)}
+.loom-multisig-header,.loom-multisig-threshold-heading,.loom-multisig-signer,.loom-multisig-signer-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.loom-multisig-header{margin-bottom:18px}.loom-multisig-header h3{margin:0;font-size:1.05rem}.loom-multisig-header p{margin:4px 0 0;color:var(--loom-text-muted);font-size:.85rem}
+.loom-multisig-thresholds{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.loom-multisig-threshold{display:grid;gap:8px;padding:12px;border:1px solid var(--loom-border);border-radius:8px;background:var(--loom-surface)}
+.loom-multisig-threshold-heading{font-size:.85rem}.loom-multisig-track{height:7px;border-radius:99px;background:var(--loom-border);overflow:hidden}.loom-multisig-track span{display:block;height:100%;background:var(--loom-success);border-radius:inherit}
+.loom-multisig-list{list-style:none;margin:0;padding:0}.loom-multisig-signer{padding:12px 0;border-top:1px solid var(--loom-border)}.loom-multisig-signer-info{min-width:0;display:grid;gap:7px}.loom-multisig-signer-info code{overflow-wrap:anywhere;font-size:.8rem}.loom-multisig-tags{display:flex;gap:6px;flex-wrap:wrap}.loom-multisig-signer-actions{flex-shrink:0;font-size:.85rem}.loom-multisig-empty{color:var(--loom-text-muted);font-size:.9rem}
+@media(max-width:480px){.loom-multisig-signer{align-items:flex-start;flex-direction:column}.loom-multisig-signer-actions{width:100%;justify-content:space-between}}

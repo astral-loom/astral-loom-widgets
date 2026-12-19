@@ -8,20 +8,10 @@
 }
 
 :root {
-  --color-bg: #0d0b1f;
-  --color-surface: #171432;
-  --color-card: #1f1b42;
-  --color-border: #2a2550;
-  --color-accent: #f5a623;
-  --color-accent-dim: rgba(245, 166, 35, 0.12);
-  --color-text: #f4f2fa;
-  --color-text-muted: #a29fc0;
-  --color-text-dim: #6b6590;
-  --color-error: #f87171;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    Oxygen, Ubuntu, Cantarell, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular,
-    monospace;
+  --font-sans:
+    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell,
+    sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, monospace;
   --radius: 12px;
 }
 
@@ -44,6 +34,8 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  color: var(--color-text);
+  background: var(--color-bg);
 }
 
 /* ── Header ──────────────────────────────────────────────── */
@@ -166,9 +158,152 @@ body {
   background: var(--color-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3), 0 1px 4px rgba(0, 0, 0, 0.2);
+  box-shadow:
+    0 4px 24px rgba(0, 0, 0, 0.3),
+    0 1px 4px rgba(0, 0, 0, 0.2);
   padding: 1.5rem;
   margin-bottom: 1.5rem;
+}
+
+.sandbox {
+  width: 100%;
+  max-width: 1040px;
+  margin-top: 2rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  text-align: left;
+}
+
+.sandbox h2 {
+  margin-bottom: 0.5rem;
+}
+
+.sandbox-copy,
+.sandbox-note {
+  color: var(--color-text-muted);
+}
+
+.sandbox-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 1rem;
+  border: 0;
+}
+
+.sandbox-presets legend {
+  margin-bottom: 0.6rem;
+  font-weight: 700;
+}
+
+.sandbox-preset {
+  min-height: 44px;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-text);
+  background: var(--color-card);
+  cursor: pointer;
+}
+
+.sandbox-preset[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent-dim);
+}
+
+.sandbox-contract-label {
+  display: grid;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+  font-weight: 700;
+}
+
+.sandbox-contract-label input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-text);
+  background: var(--color-card);
+  font-family: var(--font-mono);
+}
+
+.sandbox-note {
+  margin-block: 1rem;
+  padding: 0.9rem 1rem;
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-card);
+}
+
+.sandbox-note code {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.sandbox-callout {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text-muted);
+  background: var(--color-card);
+}
+
+.sandbox-callout h3 {
+  margin-bottom: 0.5rem;
+  color: var(--color-text);
+}
+
+.sandbox-callout code {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.sandbox-callout pre {
+  overflow: auto;
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 6px;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+.page :focus-visible {
+  outline: 3px solid var(--loom-accent, #6366f1);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 1;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.75rem 1rem;
+  transform: translateY(-160%);
+  border-radius: 4px;
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
 }
 
 /* ── Status boxes (loading / error) ──────────────────────── */

@@ -1,0 +1,11 @@
+.loom-footprint-diff { border: 1px solid var(--loom-border, #e2e8f0); border-radius: var(--loom-radius, 10px); padding: 12px; background: var(--loom-bg, #fff); color: var(--loom-text, #1a202c); font-family: var(--loom-font, system-ui, sans-serif); }
+.loom-footprint-tabs { display: flex; flex-wrap: wrap; gap: 5px; border-bottom: 1px solid var(--loom-border, #e2e8f0); padding-bottom: 8px; }
+.loom-footprint-tabs button { padding: 7px 9px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--loom-text-muted, #64748b); cursor: pointer; font: inherit; }
+.loom-footprint-tabs button[aria-selected="true"] { border-color: var(--loom-border, #e2e8f0); background: var(--loom-surface, #f8fafc); color: var(--loom-text, #1a202c); font-weight: 600; }
+.loom-footprint-tabs button:focus-visible { outline: 2px solid var(--loom-accent, #4f46e5); outline-offset: 2px; }
+.loom-footprint-diff ul { list-style: none; padding: 0; margin: 10px 0 0; }
+.loom-footprint-diff li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 9px; padding: 9px 0; border-bottom: 1px solid var(--loom-border, #e2e8f0); }
+.loom-footprint-diff li:last-child { border-bottom: 0; }
+.loom-footprint-diff code, .loom-footprint-diff pre { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; color: var(--loom-text, #1a202c); font-size: .78rem; }
+.loom-footprint-durability { flex: 0 0 auto; padding: 3px 7px; border-radius: 999px; background: var(--loom-surface, #f1f5f9); border: 1px solid var(--loom-border, #e2e8f0); font-size: .68rem; font-weight: 600; }
+.loom-footprint-empty { margin: 12px 0 2px; color: var(--loom-text-muted, #64748b); font-size: .875rem; }

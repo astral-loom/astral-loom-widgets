@@ -1,0 +1,200 @@
+.loom-reserve-card {
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: var(--loom-radius, 10px);
+  padding: 16px;
+  max-width: 480px;
+  font-family: var(--loom-font, system-ui, sans-serif);
+  background-color: var(--loom-bg, #ffffff);
+  color: var(--loom-text, #1a202c);
+}
+
+.loom-reserve-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.loom-reserve-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.loom-reserve-key-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.loom-reserve-key {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  color: var(--loom-text-muted, #64748b);
+  word-break: break-all;
+  flex: 1;
+}
+
+.loom-reserve-status {
+  color: var(--loom-text-muted, #64748b);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.loom-reserve-error {
+  padding: 10px 12px;
+  background-color: var(--loom-danger-bg, #fee2e2);
+  color: var(--loom-danger, #b91c1c);
+  border-radius: 6px;
+  font-size: 0.875rem;
+}
+
+.loom-reserve-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.loom-reserve-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  background-color: var(--loom-surface, #f8fafc);
+  border: 1px solid var(--loom-border, #e2e8f0);
+}
+
+.loom-reserve-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.loom-reserve-metric-label {
+  font-size: 0.75rem;
+  color: var(--loom-text-muted, #64748b);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.loom-reserve-metric-value {
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+}
+
+.loom-reserve-metric-spendable {
+  color: var(--loom-success, #15803d);
+  font-size: 1.15rem;
+}
+
+.loom-reserve-bar-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.loom-reserve-bar {
+  display: flex;
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background-color: var(--loom-surface, #f8fafc);
+  border: 1px solid var(--loom-border, #e2e8f0);
+}
+
+.loom-reserve-segment {
+  height: 100%;
+  transition: width 0.2s ease;
+}
+
+.loom-reserve-segment-reserved {
+  background-color: var(--loom-accent, #4f46e5);
+}
+
+.loom-reserve-segment-liabilities {
+  background-color: var(--loom-danger, #b91c1c);
+}
+
+.loom-reserve-segment-spendable {
+  background-color: var(--loom-success, #15803d);
+}
+
+.loom-reserve-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.8rem;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-reserve-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.loom-reserve-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.loom-reserve-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.loom-reserve-table th,
+.loom-reserve-table td {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--loom-border, #e2e8f0);
+  text-align: left;
+}
+
+.loom-reserve-table thead th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--loom-text-muted, #64748b);
+  font-weight: 600;
+}
+
+.loom-reserve-table tfoot th,
+.loom-reserve-table tfoot td {
+  border-bottom: none;
+  font-weight: 600;
+  padding-top: 10px;
+}
+
+.loom-reserve-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.loom-reserve-table thead th:nth-child(2),
+.loom-reserve-table thead th:nth-child(3) {
+  text-align: right;
+}
+
+.loom-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
