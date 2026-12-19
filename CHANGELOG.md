@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `<AssetBadge />` no longer renders `iconUrl` values outside `https:` and same-origin paths; script, `data:` (including SVG) and `http:` URLs fall back to the letter glyph (closes #166).
 - BiDi override and control characters are stripped from displayed memos and asset codes (closes #166).
 - `<QRPaymentRequest />` validates amounts with `BigInt` and rejects values above the int64 maximum (`922337203685.4775807`); `<BalanceCard />` and `<TransactionHistory />` format amounts exactly and show `-` for a malformed amount (closes #167).
+- `<PaymentForm />` component with `G...`/`M...` destination validation, asset selection from passed-in or Horizon-fetched balances, 7-decimal amount and spendable-balance checks, reserve-aware XLM Max, text/id/hash/return memo validation, and loading plus `role="alert"` error states (closes #65).
 
 ## [0.2.0] - 2026-12-06
 

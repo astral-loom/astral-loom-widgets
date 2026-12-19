@@ -25,6 +25,7 @@
 | `<TransactionHistory />` | Renders live payment and account-creation operations with directional badges (`Receive`, `Send`, `Account Created`, `Account Funded`) and cursor-based **Load More** pagination. |
 | `<QRPaymentRequest />` | Generates spec-compliant **SEP-0007** (`web+stellar:pay`) QR codes with `StrKey` validation, `assetIssuer` enforcement for non-native assets, `MEMO_TEXT` encoding, and 28-byte memo validation. |
 | `<AssetBadge />` | Displays native XLM (inline SVG) or issued assets with truncated issuer keys, anti-spoofing native detection, and graceful icon fallbacks. |
+| `<PaymentForm />` | Send-payment composer with `G...`/`M...` destination validation, asset selection, 7-decimal amount and spendable-balance checks, reserve-aware XLM **Max**, and text/id/hash/return memo support. |
 | `<SorobanContractUI />` | Interactive form for simulating Soroban smart contract calls with typed arguments (`address:`, `symbol:`, `u32:`, `i128:`, etc.), `scValToNative` BigInt-safe decoding, and restore detection. |
 | `<SorobanStorageViewer />` | Inspects instance, persistent, and temporary contract storage entries via Soroban RPC `getLedgerEntries`, with decoded values, TTL progress, and remaining ledgers/days until archival. |
 
@@ -88,6 +89,7 @@ import {
   QRPaymentRequest,
   AssetBadge,
   SorobanContractUI,
+  PaymentForm,
 } from 'astral-loom-widgets';
 
 export function WalletDashboard({ publicKey, contractId }: { publicKey: string; contractId: string }) {
@@ -98,6 +100,14 @@ export function WalletDashboard({ publicKey, contractId }: { publicKey: string; 
       <TransactionHistory publicKey={publicKey} network="testnet" limit={10} />
       <QRPaymentRequest destination={publicKey} amount="25" memo="Invoice #42" />
       <SorobanContractUI contractId={contractId} network="testnet" />
+      <PaymentForm
+        sourcePublicKey={publicKey}
+        network="testnet"
+        onSubmit={async (payload) => {
+          // Build, sign and submit the payment with your wallet flow.
+          console.log(payload);
+        }}
+      />
     </div>
   );
 }
