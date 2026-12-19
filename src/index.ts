@@ -29,6 +29,16 @@ export * from './components/XdrDiffViewer';
 export * from './components/AddressDisplay';
 export * from './components/NetworkBanner';
 export * from './components/HorizonStatusWidget';
+export { LoomDataProvider, useLoomData, useLoomInvalidate } from './data/LoomDataProvider';
+export type { LoomDataContextValue, LoomDataProviderProps } from './data/LoomDataProvider';
+export {
+  createLoomCache,
+  defaultLoomCache,
+  invalidateAccount,
+  invalidateAll,
+  DEFAULT_STALE_TIME_MS,
+} from './data/cache';
+export type { LoomCache, CacheSnapshot } from './data/cache';
 export { NETWORK_PRESETS, SIMULATION_SOURCE_ACCOUNT } from './network';
 export type { NetworkName, NetworkPreset } from './network';
 export * from './components/StellarErrorAlert';
