@@ -1,7 +1,7 @@
 import React from 'react';
 import { xdr } from '@stellar/stellar-sdk';
 import { QRCodeSVG } from 'qrcode.react';
-import { CopyButton, EmptyState } from '../primitives';
+import { CopyButton } from '../primitives';
 import { NETWORK_PRESETS, type NetworkName } from '../network';
 import './QRTransactionRequest.css';
 

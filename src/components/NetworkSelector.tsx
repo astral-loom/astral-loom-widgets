@@ -21,7 +21,7 @@ export function NetworkSelector({ value, onChange, networks = ['mainnet', 'testn
   const selectNetwork = (network: NetworkName) => { if (!disabled && available.includes(network)) onChange(network); };
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const current = available.indexOf(selected);
-    let next = current;
+    let next: number;
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (current + 1) % available.length;
     else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (current - 1 + available.length) % available.length;
     else if (event.key === 'Home') next = 0;

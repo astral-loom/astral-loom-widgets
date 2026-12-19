@@ -19,17 +19,23 @@ function safeString(value: unknown): string {
 
 function decodeKey(key: xdr.LedgerKey): { durability: string; preview: string } {
   let durability = 'Ledger';
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let preview = (key as any).switch().name;
   try {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
     if ((key as any).switch().name === 'contractData') {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const data = (key as any).contractData();
       durability = data.durability().name;
       const native = scValToNative(data.key());
       preview = `Contract data key: ${safeString(native)}`;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } else if ((key as any).switch().name === 'contractCode') {
       durability = 'WasmCode';
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
       preview = `Contract code: ${BufferLike((key as any).contractCode().hash())}`;
     } else {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
       preview = `${(key as any).switch().name}: ${safeString(key.toXDR('base64'))}`;
     }
   } catch {
