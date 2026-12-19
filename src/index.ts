@@ -1,6 +1,9 @@
 import './styles/theme.css';
 
 export * from './components/BalanceCard';
+export * from './components/NetworkSelector';
+export * from './components/LedgerTicker';
+export * from './components/ContractFootprintDiff';
 export * from './components/TransactionHistory';
 export * from './components/QRPaymentRequest';
 export * from './components/AssetBadge';
