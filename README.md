@@ -106,11 +106,23 @@ export function WalletDashboard({ publicKey, contractId }: { publicKey: string; 
 
 Override any CSS custom property (`--loom-bg`, `--loom-surface`, `--loom-border`, `--loom-text`, `--loom-accent`, etc.) or add `data-loom-theme="dark"` to any parent container.
 
+To generate overrides in code, use the theme helpers:
+
+```tsx
+import { buildLoomThemeCss, loomThemeStyle } from 'astral-loom-widgets';
+
+const overrides = { '--loom-accent': '#ff0066', '--loom-radius': '4px' };
+buildLoomThemeCss(overrides); // ':root {\n  --loom-accent: #ff0066;\n  --loom-radius: 4px;\n}\n'
+<div style={loomThemeStyle(overrides) as React.CSSProperties}>{/* widgets */}</div>;
+```
+
+Try it live in the [Widget Playground](examples/demo-app/), which has a Theme Customizer with a **Copy CSS** button.
+
 ---
 
 ## 💡 Interactive Demo
 
-See [`examples/demo-app/`](examples/demo-app/) or visit [astral-loom-widgets.vercel.app](https://astral-loom-widgets.vercel.app).
+The [`examples/demo-app/`](examples/demo-app/) Widget Playground lets you edit theme tokens live, switch light / dark / high-contrast and networks, and load preset Testnet accounts and contracts in one click. Run it locally or visit [astral-loom-widgets.vercel.app](https://astral-loom-widgets.vercel.app).
 
 ---
 
