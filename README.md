@@ -26,6 +26,7 @@
 | `<QRPaymentRequest />` | Generates spec-compliant **SEP-0007** (`web+stellar:pay`) QR codes with `StrKey` validation, `assetIssuer` enforcement for non-native assets, `MEMO_TEXT` encoding, and 28-byte memo validation. |
 | `<AssetBadge />` | Displays native XLM (inline SVG) or issued assets with truncated issuer keys, anti-spoofing native detection, and graceful icon fallbacks. |
 | `<SorobanContractUI />` | Interactive form for simulating Soroban smart contract calls with typed arguments (`address:`, `symbol:`, `u32:`, `i128:`, etc.), `scValToNative` BigInt-safe decoding, and restore detection. |
+| `<PortfolioDashboard />` | Watch-only, multi-account dashboard: a keyboard-accessible account switcher over a responsive grid of `<BalanceCard />`, `<TransactionHistory />` and a toggleable `<QRPaymentRequest />` receive drawer. |
 
 ### 🌍 Ecosystem Architecture
 
@@ -100,6 +101,22 @@ export function WalletDashboard({ publicKey, contractId }: { publicKey: string; 
     </div>
   );
 }
+```
+
+To watch several accounts at once, drop in `<PortfolioDashboard />`. Switching accounts updates the balances, history and receive QR together. It uses two columns when it is at least 720px wide and one column below that.
+
+```tsx
+import { PortfolioDashboard } from 'astral-loom-widgets';
+
+<PortfolioDashboard
+  accounts={[
+    { publicKey: 'GABC...', label: 'Treasury' },
+    { publicKey: 'GXYZ...', label: 'Savings' },
+  ]}
+  network="testnet"
+  showQrReceive
+  onAccountChange={(account, index) => console.log('Now viewing', account.publicKey, index)}
+/>;
 ```
 
 ### 3. Theming

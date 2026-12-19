@@ -41,7 +41,9 @@ export function BalanceCard({
   className = '',
 }: BalanceCardProps): React.ReactElement {
   const [balances, setBalances] = useState<Balance[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
+  // Start in the loading state for a valid key so the first paint never says
+  // "No balances found." before the fetch has started.
+  const [loading, setLoading] = useState<boolean>(() => StrKey.isValidEd25519PublicKey(publicKey));
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
 

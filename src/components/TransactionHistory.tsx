@@ -107,7 +107,9 @@ export function TransactionHistory({
   className = '',
 }: TransactionHistoryProps): React.ReactElement {
   const [payments, setPayments] = useState<ProcessedPayment[]>([]);
-  const [loading, setLoading] = useState(false);
+  // Start in the loading state for a valid key so the first paint never says
+  // "No recent transactions found." before the fetch has started.
+  const [loading, setLoading] = useState(() => StrKey.isValidEd25519PublicKey(publicKey));
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
