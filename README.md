@@ -106,6 +106,11 @@ export function WalletDashboard({ publicKey, contractId }: { publicKey: string; 
 
 Override any CSS custom property (`--loom-bg`, `--loom-surface`, `--loom-border`, `--loom-text`, `--loom-accent`, etc.) or add `data-loom-theme="dark"` to any parent container.
 
+### 4. Documentation
+
+- **[Component API reference](docs/COMPONENTS.md)**: every prop, default value, usage example, and error state for each widget.
+- **[Theming guide](docs/THEMING.md)**: complete `--loom-*` token catalog, dark-mode recipes, Tailwind integration, RTL, density, and high-contrast setups.
+
 ---
 
 ## 💡 Interactive Demo
