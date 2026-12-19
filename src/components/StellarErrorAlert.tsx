@@ -31,9 +31,9 @@ export interface StellarErrorExplanation {
   /** One or two plain-English sentences explaining what happened. */
   message: string;
   /** What the user or developer should do next. */
-  hint?: string;
+  hint?: string | undefined;
   /** Machine-readable code when one could be recovered (`op_underfunded`, `HOST_ERROR_...`, etc). */
-  code?: string;
+  code?: string | undefined;
   /** Raw text shown inside the collapsible technical details panel. */
   technical: string;
 }
@@ -256,7 +256,7 @@ function toSerializable(value: unknown): unknown {
 /** Pulls `result_codes` out of a Horizon error, whether nested under `response.data.extras` or flat. */
 export function extractResultCodes(
   error: unknown,
-): { transaction?: string; operations: string[] } | undefined {
+): { transaction?: string | undefined; operations: string[] } | undefined {
   const candidates = [
     deepGet(error, ['response', 'data', 'extras', 'result_codes']),
     deepGet(error, ['data', 'extras', 'result_codes']),
