@@ -97,6 +97,7 @@
 .loom-primitive-empty-state {
   font-family: var(--loom-font);
   color: var(--loom-text-muted);
+  overflow-wrap: anywhere;
 }
 
 .loom-primitive-empty-state--error {

@@ -388,7 +388,12 @@ export function TransactionHistory({
               )}
             </VirtualList>
           ) : (
-            <div className="loom-tx-table-wrap">
+            <div
+              className="loom-tx-table-wrap"
+              role="region"
+              aria-label="Recent transactions table"
+              tabIndex={0}
+            >
               <table className="loom-tx-table">
                 <TableHead virtual={false} />
                 <tbody>

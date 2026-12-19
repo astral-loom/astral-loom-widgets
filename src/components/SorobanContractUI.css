@@ -4,6 +4,9 @@
   border-radius: var(--loom-radius, 10px);
   padding: 18px;
   max-width: 480px;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
   background-color: var(--loom-bg, #ffffff);
   color: var(--loom-text, #1a202c);
   font-family: var(--loom-font, system-ui, sans-serif);
@@ -35,6 +38,9 @@
   background: var(--loom-surface, #f8fafc);
   color: var(--loom-text, #1a202c);
   font-size: 0.9rem;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .soroban-contract-ui button {
@@ -66,6 +72,7 @@
   background: var(--loom-danger-bg, #fee2e2);
   color: var(--loom-danger, #b91c1c);
   font-size: 0.875rem;
+  overflow-wrap: anywhere;
 }
 
 .soroban-contract-ui .result-box {
@@ -79,6 +86,8 @@
   border: 1px solid var(--loom-success, #15803d);
   font-size: 0.82rem;
   overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .soroban-contract-ui .result-box-content {

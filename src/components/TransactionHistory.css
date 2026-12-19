@@ -6,6 +6,10 @@
   background-color: var(--loom-bg, #ffffff);
   color: var(--loom-text, #1a202c);
   font-family: var(--loom-font, system-ui, sans-serif);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
 }
 
 .loom-tx-history .loom-heading {
@@ -14,8 +18,16 @@
   font-weight: 600;
 }
 
+/* Data tables may scroll horizontally under WCAG 1.4.10; the wrapper is a
+   focusable region so keyboard users can scroll it too. */
 .loom-tx-table-wrap {
   overflow-x: auto;
+  max-width: 100%;
+}
+
+.loom-tx-table-wrap:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
 }
 
 .loom-tx-table {
@@ -96,6 +108,7 @@
   padding: 12px;
   border-radius: 8px;
   font-size: 0.9rem;
+  overflow-wrap: anywhere;
 }
 
 .loom-load-more-btn {
