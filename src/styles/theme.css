@@ -27,3 +27,64 @@
   --loom-danger: #f87171;
   --loom-danger-bg: #450a0a;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    .loom-balance-card,
+    .loom-tx-history,
+    .loom-qr-request,
+    .soroban-contract-ui,
+    .loom-signer-editor,
+    .loom-method-selector,
+    .loom-primitive-copy-btn
+  ),
+  :is(
+    .loom-balance-card,
+    .loom-tx-history,
+    .loom-qr-request,
+    .soroban-contract-ui,
+    .loom-signer-editor,
+    .loom-method-selector,
+    .loom-primitive-copy-btn
+  ) *,
+  :is(
+    .loom-balance-card,
+    .loom-tx-history,
+    .loom-qr-request,
+    .soroban-contract-ui,
+    .loom-signer-editor,
+    .loom-method-selector,
+    .loom-primitive-copy-btn
+  )::before,
+  :is(
+    .loom-balance-card,
+    .loom-tx-history,
+    .loom-qr-request,
+    .soroban-contract-ui,
+    .loom-signer-editor,
+    .loom-method-selector,
+    .loom-primitive-copy-btn
+  )::after,
+  :is(
+    .loom-balance-card,
+    .loom-tx-history,
+    .loom-qr-request,
+    .soroban-contract-ui,
+    .loom-signer-editor,
+    .loom-method-selector,
+    .loom-primitive-copy-btn
+  ) *::before,
+  :is(
+    .loom-balance-card,
+    .loom-tx-history,
+    .loom-qr-request,
+    .soroban-contract-ui,
+    .loom-signer-editor,
+    .loom-method-selector,
+    .loom-primitive-copy-btn
+  ) *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
