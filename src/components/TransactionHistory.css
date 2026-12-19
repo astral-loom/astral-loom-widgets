@@ -39,9 +39,12 @@
 }
 
 .loom-badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 2px 8px;
   border-radius: 999px;
+  border: 1px solid var(--loom-border, #e2e8f0);
   font-size: 0.75rem;
   font-weight: 600;
   background: var(--loom-surface, #f1f5f9);
@@ -51,11 +54,29 @@
 .loom-badge-receive,
 .loom-badge-account-created {
   background: var(--loom-success-bg, #dcfce7);
+  border-color: var(--loom-success, #15803d);
   color: var(--loom-success, #15803d);
+}
+
+.loom-badge-send,
+.loom-badge-account-funded {
+  background: var(--loom-danger-bg, #fee2e2);
+  border-style: dashed;
+  border-color: var(--loom-danger, #b91c1c);
+  color: var(--loom-danger, #b91c1c);
+}
+
+.loom-icon {
+  flex-shrink: 0;
 }
 
 .loom-text-success {
   color: var(--loom-success, #15803d);
+  font-weight: 600;
+}
+
+.loom-text-danger {
+  color: var(--loom-danger, #b91c1c);
   font-weight: 600;
 }
 
@@ -66,6 +87,9 @@
 }
 
 .loom-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   background: var(--loom-danger-bg, #fee2e2);
   color: var(--loom-danger, #b91c1c);
   padding: 12px;

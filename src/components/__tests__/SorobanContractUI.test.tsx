@@ -97,6 +97,10 @@ describe('SorobanContractUI', () => {
     const resultBox = await screen.findByText(/123456789012345/);
     expect(resultBox.textContent).toContain('Simulation Success:');
     expect(state.rpcUrl).toBe('https://soroban-testnet.stellar.org');
+
+    const successIcon = document.querySelector('.result-box svg');
+    expect(successIcon).toBeTruthy();
+    expect(successIcon?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('shows accessible error on invalid JSON args, RPC simulation error, and restore required', async () => {

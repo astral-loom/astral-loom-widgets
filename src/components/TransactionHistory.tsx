@@ -3,6 +3,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Horizon, StrKey } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName } from '../network';
 import { EmptyState, Skeleton, StatusBadge, truncateKey } from '../primitives';
+import {
+  AccountCreatedIcon,
+  AccountFundedIcon,
+  ErrorIcon,
+  NeutralOpIcon,
+  ReceiveIcon,
+  SendIcon,
+} from './StatusIcons';
 import './TransactionHistory.css';
 
 export interface TransactionHistoryProps {
@@ -48,6 +56,20 @@ interface OperationsPage {
   next?: () => Promise<OperationsPage>;
 }
 
+function renderTypeIcon(type: string): React.ReactElement {
+  switch (type) {
+    case 'Receive':
+      return <ReceiveIcon />;
+    case 'Send':
+      return <SendIcon />;
+    case 'Account Created':
+      return <AccountCreatedIcon />;
+    case 'Account Funded':
+      return <AccountFundedIcon />;
+    default:
+      return <NeutralOpIcon />;
+  }
+}
 function processOperations(records: RawOperationRecord[], publicKey: string): ProcessedPayment[] {
   return records.map((op) => {
     const date = new Date(op.created_at).toLocaleDateString(undefined, {
@@ -213,7 +235,8 @@ export function TransactionHistory({
   if (error) {
     return (
       <EmptyState variant="error" className={`loom-tx-history loom-error ${className}`.trim()}>
-        Error: {error}
+        <ErrorIcon />
+        <span>Error: {error}</span>
       </EmptyState>
     );
   }
@@ -253,12 +276,21 @@ export function TransactionHistory({
                         }
                         className={`loom-badge loom-badge-${payment.type.toLowerCase().replace(/\s+/g, '-')}`}
                       >
-                        {payment.type}
+                        {renderTypeIcon(payment.type)}
+                        <span>{payment.type}</span>
                       </StatusBadge>
                     </td>
                     <td title={payment.counterparty}>{truncateKey(payment.counterparty)}</td>
                     <td>{payment.asset}</td>
-                    <td className={payment.direction === 'in' ? 'loom-text-success' : ''}>
+                    <td
+                      className={
+                        payment.direction === 'in'
+                          ? 'loom-text-success'
+                          : payment.direction === 'out'
+                            ? 'loom-text-danger'
+                            : ''
+                      }
+                    >
                       {payment.direction === 'in' ? '+' : ''}
                       {payment.direction === 'out' ? '-' : ''}
                       {payment.amount}

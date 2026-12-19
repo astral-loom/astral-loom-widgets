@@ -160,6 +160,12 @@ describe('TransactionHistory', () => {
     expect(rows[2].textContent).toContain('-10.0000000');
     expect(rows[3].textContent).toContain('Account Created');
     expect(rows[3].textContent).toContain('+10000.0000000');
+
+    for (const row of rows) {
+      const icon = row.querySelector('.loom-badge svg');
+      expect(icon).toBeTruthy();
+      expect(icon?.getAttribute('aria-hidden')).toBe('true');
+    }
   });
 
   it('supports Load More cursor pagination from Horizon', async () => {
