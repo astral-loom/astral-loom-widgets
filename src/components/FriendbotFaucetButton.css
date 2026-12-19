@@ -1,0 +1,80 @@
+.loom-friendbot {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 100%;
+  font-family: var(--loom-font, system-ui, sans-serif);
+  color: var(--loom-text, #1a202c);
+}
+
+.loom-friendbot-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border-radius: var(--loom-radius, 10px);
+  border: 1px solid var(--loom-accent, #4f46e5);
+  background: var(--loom-accent, #4f46e5);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.loom-friendbot-button:hover:not(:disabled) {
+  background: var(--loom-accent-hover, #4338ca);
+  border-color: var(--loom-accent-hover, #4338ca);
+}
+
+.loom-friendbot-button:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
+}
+
+.loom-friendbot-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.loom-friendbot-hint,
+.loom-friendbot-message {
+  margin: 0;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.loom-friendbot-hint,
+.loom-friendbot-message--idle,
+.loom-friendbot-message--loading,
+.loom-friendbot-cooldown {
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-friendbot-message:empty {
+  display: none;
+}
+
+.loom-friendbot-message--success {
+  color: var(--loom-success, #15803d);
+}
+
+.loom-friendbot-message--already-funded {
+  color: var(--loom-text, #1a202c);
+}
+
+.loom-friendbot-message--error {
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--loom-danger-bg, #fee2e2);
+  color: var(--loom-danger, #b91c1c);
+}
+
+.loom-friendbot-message--success .loom-friendbot-cooldown,
+.loom-friendbot-message--already-funded .loom-friendbot-cooldown {
+  color: var(--loom-text-muted, #64748b);
+}

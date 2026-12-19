@@ -1,0 +1,13 @@
+@theme inline {
+  --color-loom-bg: var(--loom-bg);
+  --color-loom-surface: var(--loom-surface);
+  --color-loom-border: var(--loom-border);
+  --color-loom-text: var(--loom-text);
+  --color-loom-text-muted: var(--loom-text-muted);
+  --color-loom-accent: var(--loom-accent);
+  --color-loom-accent-hover: var(--loom-accent-hover);
+  --color-loom-success: var(--loom-success);
+  --color-loom-success-bg: var(--loom-success-bg);
+  --color-loom-danger: var(--loom-danger);
+  --color-loom-danger-bg: var(--loom-danger-bg);
+}
