@@ -106,6 +106,24 @@ export function WalletDashboard({ publicKey, contractId }: { publicKey: string; 
 
 Override any CSS custom property (`--loom-bg`, `--loom-surface`, `--loom-border`, `--loom-text`, `--loom-accent`, etc.) or add `data-loom-theme="dark"` to any parent container.
 
+### 4. Tailwind CSS
+
+Widget styles are placed in the `loom` cascade layer so Tailwind utilities can override widget defaults on elements that accept `className`, without `!important`. For Tailwind CSS v4, import the optional token mapping alongside the widget stylesheet:
+
+```css
+/* app.css */
+@layer loom, theme, base, components, utilities;
+@import "tailwindcss";
+@import "astral-loom-widgets/styles.css";
+@import "astral-loom-widgets/tailwind-preset.css";
+```
+
+The preset maps `--color-loom-*` theme values to the widget's `--loom-*` tokens, making utilities such as `bg-loom-surface`, `text-loom-text`, and `border-loom-border` available. The layer-order declaration should precede Tailwind's imports so utilities remain later in the cascade. The preset is optional; the widget stylesheet works without Tailwind.
+
+For Tailwind CSS v3, no preset is needed. Declare `@layer loom, base, components, utilities;` before Tailwind's directives/styles to ensure utilities follow the widget layer.
+
+See [Tailwind CSS theming](docs/THEMING.md) for additional examples.
+
 ---
 
 ## 💡 Interactive Demo

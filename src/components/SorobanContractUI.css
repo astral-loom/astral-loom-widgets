@@ -1,3 +1,4 @@
+@layer loom {
 .soroban-contract-ui {
   border: 1px solid var(--loom-border, #e2e8f0);
   border-radius: var(--loom-radius, 10px);
@@ -72,4 +73,5 @@
   border: 1px solid var(--loom-border, #e2e8f0);
   font-size: 0.82rem;
   overflow-x: auto;
+}
 }

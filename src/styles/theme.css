@@ -1,3 +1,6 @@
+@layer loom, theme, base, components, utilities;
+
+@layer loom {
 :root {
   --loom-bg: #ffffff;
   --loom-surface: #f8fafc;
@@ -26,4 +29,5 @@
   --loom-success-bg: #14532d;
   --loom-danger: #f87171;
   --loom-danger-bg: #450a0a;
+}
 }

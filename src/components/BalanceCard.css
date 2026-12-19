@@ -1,3 +1,4 @@
+@layer loom {
 .loom-balance-card {
   border: 1px solid var(--loom-border, #e2e8f0);
   border-radius: var(--loom-radius, 10px);
@@ -110,4 +111,5 @@
 .loom-balance-amount {
   font-variant-numeric: tabular-nums;
   font-weight: 500;
+}
 }

@@ -1,3 +1,4 @@
+@layer loom {
 .loom-signer-editor {
   background: var(--loom-bg);
   color: var(--loom-text);
@@ -213,4 +214,5 @@
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
 }
