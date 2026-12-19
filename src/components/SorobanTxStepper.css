@@ -1,0 +1,285 @@
+.loom-tx-stepper {
+  font-family: var(--loom-font);
+  background: var(--loom-bg);
+  color: var(--loom-text);
+  border: 1px solid var(--loom-border);
+  border-radius: var(--loom-radius);
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.loom-tx-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.loom-tx-stepper-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+}
+
+.loom-tx-stepper-horizontal .loom-tx-stepper-list {
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.loom-tx-stepper-vertical .loom-tx-stepper-list {
+  flex-direction: column;
+  gap: 0;
+}
+
+.loom-tx-step {
+  display: flex;
+  position: relative;
+}
+
+.loom-tx-stepper-horizontal .loom-tx-step {
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.loom-tx-stepper-vertical .loom-tx-step {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.loom-tx-stepper-vertical .loom-tx-step:last-child {
+  min-height: auto;
+}
+
+.loom-tx-step-header {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.loom-tx-stepper-horizontal .loom-tx-step-header {
+  width: 100%;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.loom-tx-stepper-vertical .loom-tx-step-header {
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+}
+
+.loom-tx-step-indicator {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+  z-index: 1;
+  border: 2px solid var(--loom-border);
+  background: var(--loom-surface);
+  color: var(--loom-text-muted);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.loom-tx-step-completed .loom-tx-step-indicator {
+  background: var(--loom-success-bg);
+  border-color: var(--loom-success);
+  color: var(--loom-success);
+}
+
+.loom-tx-step-active .loom-tx-step-indicator {
+  background: var(--loom-bg);
+  border-color: var(--loom-accent);
+  color: var(--loom-accent);
+}
+
+.loom-tx-step-error .loom-tx-step-indicator {
+  background: var(--loom-danger-bg);
+  border-color: var(--loom-danger);
+  color: var(--loom-danger);
+}
+
+.loom-tx-step-connector {
+  background: var(--loom-border);
+  transition: background-color 0.2s ease;
+}
+
+.loom-tx-step-connector-completed {
+  background: var(--loom-success);
+}
+
+.loom-tx-stepper-horizontal .loom-tx-step-connector {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + 16px);
+  width: calc(100% - 24px);
+  height: 2px;
+  transform: translateY(-50%);
+}
+
+.loom-tx-stepper-vertical .loom-tx-step-connector {
+  width: 2px;
+  flex: 1 1 auto;
+  min-height: 16px;
+  margin: 4px 0;
+}
+
+.loom-tx-step-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--loom-text-muted);
+  line-height: 1.3;
+}
+
+.loom-tx-stepper-vertical .loom-tx-step-label {
+  padding-top: 4px;
+}
+
+.loom-tx-step-completed .loom-tx-step-label {
+  color: var(--loom-text);
+}
+
+.loom-tx-step-active .loom-tx-step-label {
+  color: var(--loom-accent);
+  font-weight: 600;
+}
+
+.loom-tx-step-error .loom-tx-step-label {
+  color: var(--loom-danger);
+  font-weight: 600;
+}
+
+.loom-tx-icon {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.loom-tx-spinner {
+  animation: loom-tx-spin 0.9s linear infinite;
+}
+
+@keyframes loom-tx-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loom-tx-footer {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: calc(var(--loom-radius) - 2px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.loom-tx-footer-error {
+  background: var(--loom-danger-bg);
+  color: var(--loom-danger);
+  border: 1px solid var(--loom-danger);
+}
+
+.loom-tx-footer-confirmed {
+  background: var(--loom-success-bg);
+  color: var(--loom-success);
+  border: 1px solid var(--loom-success);
+}
+
+.loom-tx-footer-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.loom-tx-error-text {
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.loom-tx-ledger {
+  font-weight: 600;
+}
+
+.loom-tx-hash {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+}
+
+.loom-tx-retry-btn {
+  appearance: none;
+  border: 1px solid var(--loom-danger);
+  background: var(--loom-bg);
+  color: var(--loom-danger);
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.loom-tx-retry-btn:hover {
+  background: var(--loom-danger);
+  color: var(--loom-bg);
+}
+
+.loom-tx-retry-btn:focus-visible,
+.loom-tx-receipt-link:focus-visible {
+  outline: 2px solid var(--loom-accent);
+  outline-offset: 2px;
+}
+
+.loom-tx-receipt-link {
+  color: var(--loom-success);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+.loom-tx-receipt-link:hover {
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loom-tx-spinner {
+    animation: none;
+  }
+
+  .loom-tx-step-indicator,
+  .loom-tx-step-connector,
+  .loom-tx-retry-btn {
+    transition: none;
+  }
+}
