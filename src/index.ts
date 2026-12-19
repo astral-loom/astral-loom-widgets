@@ -48,6 +48,9 @@ export * from './components/LoomErrorBoundary';
 <<<<<<< HEAD
 export * from './components/CopyableCodeBlock';
 =======
+<<<<<<< HEAD
 export * from './components/AssetPriceTicker';
+=======
+export * from './components/BatchPaymentUploader';
 export { NETWORK_PRESETS, SIMULATION_SOURCE_ACCOUNT } from './network';
 export type { NetworkName, NetworkPreset } from './network';
