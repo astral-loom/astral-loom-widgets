@@ -1,6 +1,8 @@
+import { cancelOnAbort, withExponentialRetry } from '../utils/retry';
 import React, { useEffect, useRef, useState } from 'react';
 import { Horizon, StrKey } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName } from '../network';
+import { EmptyState, Skeleton, StatusBadge, truncateKey } from '../primitives';
 import './TransactionHistory.css';
 
 export interface TransactionHistoryProps {
@@ -44,11 +46,6 @@ interface RawOperationRecord {
 interface OperationsPage {
   records: RawOperationRecord[];
   next?: () => Promise<OperationsPage>;
-}
-
-function truncateKey(key: string): string {
-  if (key.length <= 12) return key;
-  return `${key.slice(0, 4)}...${key.slice(-4)}`;
 }
 
 function processOperations(records: RawOperationRecord[], publicKey: string): ProcessedPayment[] {
@@ -112,11 +109,10 @@ export function TransactionHistory({
   const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const nextPageRef = useRef<(() => Promise<OperationsPage>) | null>(null);
-  const mountedRef = useRef(true);
+  const signalRef = useRef<AbortSignal | null>(null);
 
   useEffect(() => {
-    mountedRef.current = true;
-    let isCurrent = true;
+    setLoadingMore(false);
     nextPageRef.current = null;
 
     if (!publicKey) {
@@ -124,9 +120,7 @@ export function TransactionHistory({
       setHasMore(false);
       setError(null);
       setLoading(false);
-      return () => {
-        isCurrent = false;
-      };
+      return;
     }
 
     if (!StrKey.isValidEd25519PublicKey(publicKey)) {
@@ -134,35 +128,35 @@ export function TransactionHistory({
       setHasMore(false);
       setError('Invalid Stellar public key.');
       setLoading(false);
-      return () => {
-        isCurrent = false;
-      };
+      return;
     }
 
+    const controller = new AbortController();
+    const { signal } = controller;
+    signalRef.current = signal;
     const fetchHistory = async () => {
       try {
         setLoading(true);
         setError(null);
         const server = new Horizon.Server(horizonUrl || NETWORK_PRESETS[network].horizonUrl);
 
-        const page = (await server
-          .operations()
-          .forAccount(publicKey)
-          .order('desc')
-          .limit(limit)
-          .call()) as unknown as OperationsPage;
+        cancelOnAbort(server.httpClient, signal);
+        const page = (await withExponentialRetry(
+          () => server.operations().forAccount(publicKey).order('desc').limit(limit).call(),
+          { signal },
+        )) as unknown as OperationsPage;
 
-        if (isCurrent) {
+        if (!signal.aborted) {
           setPayments(processOperations(page.records, publicKey));
           nextPageRef.current = typeof page.next === 'function' ? page.next.bind(page) : null;
           setHasMore(page.records.length === limit && nextPageRef.current !== null);
         }
       } catch (err: unknown) {
-        if (isCurrent) {
+        if (!signal.aborted) {
           setError(err instanceof Error ? err.message : 'Failed to fetch transaction history');
         }
       } finally {
-        if (isCurrent) {
+        if (!signal.aborted) {
           setLoading(false);
         }
       }
@@ -171,28 +165,29 @@ export function TransactionHistory({
     void fetchHistory();
 
     return () => {
-      isCurrent = false;
-      mountedRef.current = false;
+      controller.abort();
+      signalRef.current = null;
     };
   }, [publicKey, network, horizonUrl, limit]);
 
   const handleLoadMore = async () => {
-    if (!nextPageRef.current || loadingMore) return;
+    const signal = signalRef.current;
+    if (!signal || !nextPageRef.current || loadingMore) return;
     setLoadingMore(true);
     try {
-      const nextPage = await nextPageRef.current();
-      if (!mountedRef.current) return;
+      const nextPage = await withExponentialRetry(nextPageRef.current, { signal });
+      if (signal.aborted) return;
       const more = processOperations(nextPage.records, publicKey);
       setPayments((prev) => [...prev, ...more]);
       nextPageRef.current =
         typeof nextPage.next === 'function' ? nextPage.next.bind(nextPage) : null;
       setHasMore(nextPage.records.length === limit && nextPageRef.current !== null);
     } catch (err: unknown) {
-      if (mountedRef.current) {
+      if (!signal.aborted) {
         setError(err instanceof Error ? err.message : 'Failed to load more transactions');
       }
     } finally {
-      if (mountedRef.current) {
+      if (!signal.aborted) {
         setLoadingMore(false);
       }
     }
@@ -200,27 +195,26 @@ export function TransactionHistory({
 
   if (!publicKey) {
     return (
-      <div className={`loom-tx-history loom-empty ${className}`.trim()}>No public key provided</div>
+      <EmptyState className={`loom-tx-history loom-empty ${className}`.trim()}>
+        No public key provided
+      </EmptyState>
     );
   }
 
   if (loading) {
     return (
-      <div
+      <Skeleton
+        label="Loading transaction history..."
         className={`loom-tx-history loom-loading ${className}`.trim()}
-        role="status"
-        aria-busy="true"
-      >
-        Loading transaction history...
-      </div>
+      />
     );
   }
 
   if (error) {
     return (
-      <div className={`loom-tx-history loom-error ${className}`.trim()} role="alert">
+      <EmptyState variant="error" className={`loom-tx-history loom-error ${className}`.trim()}>
         Error: {error}
-      </div>
+      </EmptyState>
     );
   }
 
@@ -228,7 +222,9 @@ export function TransactionHistory({
     <div className={`loom-tx-history ${className}`.trim()}>
       <h3>Recent Transactions</h3>
       {payments.length === 0 ? (
-        <p className="loom-empty">No recent transactions found.</p>
+        <EmptyState as="p" className="loom-empty">
+          No recent transactions found.
+        </EmptyState>
       ) : (
         <>
           <div className="loom-tx-table-wrap">
@@ -247,11 +243,18 @@ export function TransactionHistory({
                   <tr key={payment.id} data-testid="tx-row">
                     <td>{payment.date}</td>
                     <td>
-                      <span
+                      <StatusBadge
+                        variant={
+                          payment.direction === 'in'
+                            ? 'success'
+                            : payment.direction === 'out'
+                              ? 'danger'
+                              : 'neutral'
+                        }
                         className={`loom-badge loom-badge-${payment.type.toLowerCase().replace(/\s+/g, '-')}`}
                       >
                         {payment.type}
-                      </span>
+                      </StatusBadge>
                     </td>
                     <td title={payment.counterparty}>{truncateKey(payment.counterparty)}</td>
                     <td>{payment.asset}</td>
