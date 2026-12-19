@@ -31,6 +31,7 @@
 | `<AmountInput />` | Precision-safe amount field with 7-decimal enforcement, BigInt min/max validation, a Max button, asset badge, and live fiat preview. |
 | `<PortfolioSummaryCard />` | Aggregated multi-asset portfolio card with pluggable fiat pricing (`priceProvider`), allocation bars, and a zero-balance toggle. Without a price provider it shows a balance-only summary sorted by balance. |
 | `<FriendbotFaucetButton />` | Drop-in Testnet / Futurenet Friendbot funding button (mainnet is rejected) with `StrKey` validation, abort-on-unmount, friendly "already funded" and error messages, and a configurable cooldown. |
+| `<LoomErrorBoundary />` | Themed React error boundary that keeps a widget crash from taking down the host app. Supports a custom `fallback` (node or render function), an `onError` reporting hook, and `resetKeys` auto-recovery, with a default `role="alert"` card and **Try Again** button. |
 
 ### 🌍 Ecosystem Architecture
 
