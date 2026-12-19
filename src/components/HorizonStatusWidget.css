@@ -1,0 +1,110 @@
+.loom-hs {
+  --loom-hs-color: var(--loom-text-muted, #64748b);
+  font-family: var(--loom-font, system-ui, sans-serif);
+  color: var(--loom-text, #1a202c);
+}
+
+.loom-hs-operational {
+  --loom-hs-color: var(--loom-success, #15803d);
+}
+
+.loom-hs-congested {
+  --loom-hs-color: #b45309;
+}
+
+[data-loom-theme='dark'] .loom-hs-congested {
+  --loom-hs-color: #fbbf24;
+}
+
+.loom-hs-degraded,
+.loom-hs-offline {
+  --loom-hs-color: var(--loom-danger, #b91c1c);
+}
+
+.loom-hs-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--loom-hs-color);
+  flex-shrink: 0;
+}
+
+.loom-hs-compact,
+.loom-hs-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--loom-hs-color);
+  background: var(--loom-bg, #ffffff);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.loom-hs-compact:focus-visible,
+.loom-hs-metrics:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
+}
+
+.loom-hs-card {
+  display: block;
+  padding: 16px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: var(--loom-radius, 10px);
+  background: var(--loom-surface, #f8fafc);
+}
+
+.loom-hs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.loom-hs-title {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.loom-hs-warning {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--loom-hs-color);
+  background: var(--loom-bg, #ffffff);
+  color: var(--loom-text, #1a202c);
+  font-size: 0.85rem;
+}
+
+.loom-hs-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.loom-hs-metrics dt {
+  font-size: 0.72rem;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-hs-metrics dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loom-hs-checking .loom-hs-dot {
+    animation: loom-hs-pulse 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes loom-hs-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}

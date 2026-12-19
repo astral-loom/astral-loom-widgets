@@ -1,0 +1,148 @@
+.loom-fee-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  max-width: 560px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: var(--loom-radius, 10px);
+  background-color: var(--loom-bg, #ffffff);
+  color: var(--loom-text, #1a202c);
+  font-family: var(--loom-font, system-ui, sans-serif);
+}
+
+.loom-fee-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.loom-fee-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.loom-fee-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.loom-fee-loading {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-fee-warning,
+.loom-fee-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background-color: var(--loom-danger-bg, #fee2e2);
+  color: var(--loom-danger, #b91c1c);
+  font-size: 0.8rem;
+}
+
+.loom-fee-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: 8px;
+}
+
+.loom-fee-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: 8px;
+  background-color: var(--loom-surface, #f8fafc);
+  color: var(--loom-text, #1a202c);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: border-color 0.15s ease;
+}
+
+.loom-fee-card:hover {
+  border-color: var(--loom-accent, #4f46e5);
+}
+
+.loom-fee-card:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
+}
+
+.loom-fee-card--selected {
+  border-color: var(--loom-accent, #4f46e5);
+  box-shadow: 0 0 0 1px var(--loom-accent, #4f46e5);
+}
+
+.loom-fee-tier-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.loom-fee-percentile {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-fee-stroops {
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.loom-fee-xlm {
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-fee-custom-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--loom-border, #e2e8f0);
+}
+
+.loom-fee-custom-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-fee-custom-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.loom-fee-custom-input {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: 6px;
+  background-color: var(--loom-surface, #f8fafc);
+  color: var(--loom-text, #1a202c);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.875rem;
+}
+
+.loom-fee-custom-input--invalid {
+  border-color: var(--loom-danger, #b91c1c);
+}
+
+.loom-fee-custom-xlm {
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--loom-text-muted, #64748b);
+  white-space: nowrap;
+}
