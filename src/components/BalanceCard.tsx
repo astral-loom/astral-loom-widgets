@@ -1,3 +1,4 @@
+import { cancelOnAbort, withExponentialRetry } from '../utils/retry';
 import React, { useState, useEffect } from 'react';
 import { Horizon, StrKey } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName } from '../network';
@@ -46,26 +47,22 @@ export function BalanceCard({
   const [copied, setCopied] = useState<boolean>(false);
 
   useEffect(() => {
-    let isMounted = true;
-
     if (!publicKey) {
       setBalances([]);
       setError('No Stellar public key provided.');
       setLoading(false);
-      return () => {
-        isMounted = false;
-      };
+      return;
     }
 
     if (!StrKey.isValidEd25519PublicKey(publicKey)) {
       setBalances([]);
       setError('Invalid Stellar public key.');
       setLoading(false);
-      return () => {
-        isMounted = false;
-      };
+      return;
     }
 
+    const controller = new AbortController();
+    const { signal } = controller;
     async function fetchBalances() {
       setLoading(true);
       setError(null);
@@ -73,18 +70,22 @@ export function BalanceCard({
       try {
         const url = horizonUrl || NETWORK_PRESETS[network].horizonUrl;
         const server = new Horizon.Server(url);
-        const account = await server.accounts().accountId(publicKey).call();
+        cancelOnAbort(server.httpClient, signal);
+        const account = await withExponentialRetry(
+          () => server.accounts().accountId(publicKey).call(),
+          { signal },
+        );
 
-        if (isMounted) {
+        if (!signal.aborted) {
           setBalances(account.balances);
         }
       } catch (err: unknown) {
-        if (isMounted) {
+        if (!signal.aborted) {
           const errorMsg = err instanceof Error ? err.message : 'Failed to fetch balances';
           setError(errorMsg);
         }
       } finally {
-        if (isMounted) {
+        if (!signal.aborted) {
           setLoading(false);
         }
       }
@@ -93,7 +94,7 @@ export function BalanceCard({
     void fetchBalances();
 
     return () => {
-      isMounted = false;
+      controller.abort();
     };
   }, [publicKey, network, horizonUrl]);
 

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import { Keypair } from '@stellar/stellar-sdk';
 
 const state = vi.hoisted(() => ({
@@ -41,6 +41,55 @@ describe('TransactionHistory', () => {
 
   afterEach(() => {
     cleanup();
+  });
+
+  it('discards an old page when the network changes mid-pagination', async () => {
+    let finish!: () => void;
+    const next = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          finish = () =>
+            resolve({
+              records: [
+                {
+                  id: 'late',
+                  type: 'payment',
+                  from: otherKey,
+                  to: myKey,
+                  amount: '99',
+                  asset_type: 'native',
+                  created_at: '2026-10-01T10:00:00Z',
+                },
+              ],
+            });
+        }),
+    );
+    state.callMock
+      .mockResolvedValueOnce({
+        records: [
+          {
+            id: 'first',
+            type: 'payment',
+            from: otherKey,
+            to: myKey,
+            amount: '1',
+            asset_type: 'native',
+            created_at: '2026-10-01T10:00:00Z',
+          },
+        ],
+        next,
+      })
+      .mockResolvedValueOnce({ records: [] });
+    const view = render(<TransactionHistory publicKey={myKey} limit={1} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Load More' }));
+    expect(next).toHaveBeenCalledOnce();
+    view.rerender(
+      <TransactionHistory publicKey={myKey} limit={1} horizonUrl="https://other.example" />,
+    );
+    await act(async () => {
+      finish();
+    });
+    expect(screen.queryAllByTestId('tx-row')).toHaveLength(0);
   });
 
   it('handles missing and invalid public keys without hitting Horizon', () => {
