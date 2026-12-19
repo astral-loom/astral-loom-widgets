@@ -27,7 +27,7 @@ export function LedgerTicker({ network = 'testnet', rpcUrl, pollIntervalMs = 600
         if (!active) return;
         const closeTime = closeTimeToMs(latest.closeTime);
         closeTimeRef.current = closeTime;
-        setLedger({ sequence: latest.sequence, closeTime, protocolVersion: latest.protocolVersion });
+        setLedger({ sequence: Number(latest.sequence), closeTime, protocolVersion: latest.protocolVersion });
         setElapsed(Math.max(0, Math.floor((Date.now() - closeTime) / 1000)));
         failures = 0;
         setHealth(String(healthResult.status ?? '').toLowerCase() === 'healthy' ? 'healthy' : 'degraded');

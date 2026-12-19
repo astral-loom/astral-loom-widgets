@@ -76,9 +76,9 @@ export function ContractFootprintDiff({ simulation, className = '' }: ContractFo
       </div>
       <div id="footprint-panel" role="tabpanel" aria-labelledby={`footprint-tab-${tab}`}>
         {tab === 'changes' ? (
-          changes.length ? <ul>{changes.map((change, index) => <li key={index}><pre>{changePreview(change)}</pre></li>)}</ul> : <p className="loom-footprint-empty">No state changes were reported by this simulation.</p>
+          changes.length ? <ul>{changes.map((change: unknown, index: number) => <li key={index}><pre>{changePreview(change)}</pre></li>)}</ul> : <p className="loom-footprint-empty">No state changes were reported by this simulation.</p>
         ) : entries.length ? (
-          <ul>{entries.map((entry, index) => <li key={index}><span className="loom-footprint-durability">{entry.durability}</span><code>{entry.preview}</code></li>)}</ul>
+          <ul>{entries.map((entry: { durability: string; preview: string }, index: number) => <li key={index}><span className="loom-footprint-durability">{entry.durability}</span><code>{entry.preview}</code></li>)}</ul>
         ) : (
           <p className="loom-footprint-empty">{tab === 'readOnly' ? 'No read-only ledger keys were accessed.' : 'No read-write keys. This read-only call did not mutate storage.'}</p>
         )}
