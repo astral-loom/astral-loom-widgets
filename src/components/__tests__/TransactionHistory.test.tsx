@@ -251,3 +251,76 @@ describe('TransactionHistory', () => {
     expect(failingNext).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('TransactionHistory accessibility', () => {
+  const records = ['a', 'b', 'c'].map((id, i) => ({
+    id,
+    type: 'payment',
+    from: otherKey,
+    to: myKey,
+    amount: String(i + 1),
+    asset_type: 'native',
+    created_at: '2026-10-01T10:00:00Z',
+  }));
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    state.callMock.mockResolvedValue({ records });
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('exposes a caption and column headers with scope="col"', async () => {
+    render(<TransactionHistory publicKey={myKey} />);
+    const table = await screen.findByRole('table');
+    expect(table.querySelector('caption')?.textContent).toContain('Recent transactions');
+    const headers = screen.getAllByRole('columnheader');
+    expect(headers).toHaveLength(5);
+    headers.forEach((th) => expect(th.getAttribute('scope')).toBe('col'));
+  });
+
+  it('keeps rows out of the tab order when no row action is provided', async () => {
+    render(<TransactionHistory publicKey={myKey} />);
+    const rows = await screen.findAllByTestId('tx-row');
+    rows.forEach((row) => expect(row.hasAttribute('tabindex')).toBe(false));
+  });
+
+  it('uses a roving tabindex and moves focus with arrow, Home and End keys', async () => {
+    render(<TransactionHistory publicKey={myKey} onRowActivate={vi.fn()} />);
+    const rows = await screen.findAllByTestId('tx-row');
+    expect(rows.map((r) => r.getAttribute('tabindex'))).toEqual(['0', '-1', '-1']);
+
+    rows[0]?.focus();
+    fireEvent.keyDown(rows[0] as HTMLElement, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(rows[1]);
+    expect(rows.map((r) => r.getAttribute('tabindex'))).toEqual(['-1', '0', '-1']);
+
+    fireEvent.keyDown(rows[1] as HTMLElement, { key: 'End' });
+    expect(document.activeElement).toBe(rows[2]);
+
+    fireEvent.keyDown(rows[2] as HTMLElement, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(rows[2]);
+
+    fireEvent.keyDown(rows[2] as HTMLElement, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(rows[1]);
+
+    fireEvent.keyDown(rows[1] as HTMLElement, { key: 'Home' });
+    expect(document.activeElement).toBe(rows[0]);
+  });
+
+  it('activates the focused row with Enter and Space', async () => {
+    const onRowActivate = vi.fn();
+    render(<TransactionHistory publicKey={myKey} onRowActivate={onRowActivate} />);
+    const rows = await screen.findAllByTestId('tx-row');
+
+    fireEvent.keyDown(rows[1] as HTMLElement, { key: 'Enter' });
+    fireEvent.keyDown(rows[2] as HTMLElement, { key: ' ' });
+    fireEvent.keyDown(rows[0] as HTMLElement, { key: 'a' });
+
+    expect(onRowActivate).toHaveBeenCalledTimes(2);
+    expect(onRowActivate.mock.calls[0]?.[0]).toMatchObject({ id: 'b', amount: '2' });
+    expect(onRowActivate.mock.calls[1]?.[0]).toMatchObject({ id: 'c', amount: '3' });
+  });
+});

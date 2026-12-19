@@ -16,6 +16,21 @@ export interface TransactionHistoryProps {
   limit?: number;
   /** Optional extra CSS class */
   className?: string;
+  /**
+   * Optional row action. When provided, rows become keyboard-interactive: a single Tab stop
+   * (roving tabindex), ArrowUp/ArrowDown/Home/End to move between rows, Enter/Space to activate.
+   */
+  onRowActivate?: (record: TransactionHistoryRecord) => void;
+}
+
+export interface TransactionHistoryRecord {
+  id: string;
+  date: string;
+  type: string;
+  direction: 'in' | 'out' | 'neutral';
+  amount: string;
+  asset: string;
+  counterparty: string;
 }
 
 interface ProcessedPayment {
@@ -102,6 +117,7 @@ export function TransactionHistory({
   horizonUrl,
   limit = 10,
   className = '',
+  onRowActivate,
 }: TransactionHistoryProps): React.ReactElement {
   const [payments, setPayments] = useState<ProcessedPayment[]>([]);
   const [loading, setLoading] = useState(false);
@@ -110,6 +126,8 @@ export function TransactionHistory({
   const [error, setError] = useState<string | null>(null);
   const nextPageRef = useRef<(() => Promise<OperationsPage>) | null>(null);
   const signalRef = useRef<AbortSignal | null>(null);
+  const rowRefs = useRef<Array<HTMLTableRowElement | null>>([]);
+  const [activeRow, setActiveRow] = useState(0);
 
   useEffect(() => {
     setLoadingMore(false);
@@ -193,6 +211,44 @@ export function TransactionHistory({
     }
   };
 
+  const interactive = typeof onRowActivate === 'function';
+  const currentRow = Math.min(activeRow, Math.max(payments.length - 1, 0));
+
+  const focusRow = (index: number) => {
+    const target = Math.max(0, Math.min(index, payments.length - 1));
+    setActiveRow(target);
+    rowRefs.current[target]?.focus();
+  };
+
+  const handleRowKeyDown = (e: React.KeyboardEvent<HTMLTableRowElement>, index: number) => {
+    if (!interactive || e.target !== e.currentTarget) return;
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault();
+        focusRow(index + 1);
+        break;
+      case 'ArrowUp':
+        e.preventDefault();
+        focusRow(index - 1);
+        break;
+      case 'Home':
+        e.preventDefault();
+        focusRow(0);
+        break;
+      case 'End':
+        e.preventDefault();
+        focusRow(payments.length - 1);
+        break;
+      case 'Enter':
+      case ' ': {
+        e.preventDefault();
+        const record = payments[index];
+        if (record) onRowActivate?.(record);
+        break;
+      }
+    }
+  };
+
   if (!publicKey) {
     return (
       <EmptyState className={`loom-tx-history loom-empty ${className}`.trim()}>
@@ -229,18 +285,32 @@ export function TransactionHistory({
         <>
           <div className="loom-tx-table-wrap">
             <table className="loom-tx-table">
+              <caption className="loom-sr-only">
+                Recent transactions for account {truncateKey(publicKey)}
+              </caption>
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Type</th>
-                  <th>Counterparty</th>
-                  <th>Asset</th>
-                  <th>Amount</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Counterparty</th>
+                  <th scope="col">Asset</th>
+                  <th scope="col">Amount</th>
                 </tr>
               </thead>
               <tbody>
-                {payments.map((payment) => (
-                  <tr key={payment.id} data-testid="tx-row">
+                {payments.map((payment, index) => (
+                  <tr
+                    key={payment.id}
+                    data-testid="tx-row"
+                    ref={(el) => {
+                      rowRefs.current[index] = el;
+                    }}
+                    className={interactive ? 'loom-tx-row-interactive' : undefined}
+                    tabIndex={interactive ? (index === currentRow ? 0 : -1) : undefined}
+                    onFocus={interactive ? () => setActiveRow(index) : undefined}
+                    onKeyDown={interactive ? (e) => handleRowKeyDown(e, index) : undefined}
+                    onClick={interactive ? () => onRowActivate?.(payment) : undefined}
+                  >
                     <td>{payment.date}</td>
                     <td>
                       <StatusBadge
