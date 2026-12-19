@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import { Keypair } from '@stellar/stellar-sdk';
 
 const state = vi.hoisted(() => ({
@@ -42,6 +42,32 @@ describe('BalanceCard', () => {
 
   afterEach(() => {
     cleanup();
+  });
+
+  it('retries a throttled account read and clears retries on unmount', async () => {
+    vi.useFakeTimers();
+    try {
+      state.callMock
+        .mockRejectedValueOnce({ response: { status: 429 } })
+        .mockResolvedValueOnce({ balances: [{ asset_type: 'native', balance: '4.0000000' }] })
+        .mockRejectedValueOnce({ status: 503 });
+      const view = render(<BalanceCard publicKey={validKey} />);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1000);
+      });
+      expect(state.callMock).toHaveBeenCalledTimes(2);
+      expect(screen.getByText(/XLM/)).toBeTruthy();
+      view.rerender(
+        <BalanceCard publicKey={validKey} network="mainnet" horizonUrl="https://other.example" />,
+      );
+      await act(async () => {});
+      expect(vi.getTimerCount()).toBe(1);
+      view.unmount();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      state.callMock.mockReset();
+      vi.useRealTimers();
+    }
   });
 
   it('shows an accessible error when publicKey is empty or invalid without calling Horizon', () => {
