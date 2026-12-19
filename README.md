@@ -110,7 +110,9 @@ Override any CSS custom property (`--loom-bg`, `--loom-surface`, `--loom-border`
 
 ## 💡 Interactive Demo
 
-See [`examples/demo-app/`](examples/demo-app/) or visit [astral-loom-widgets.vercel.app](https://astral-loom-widgets.vercel.app).
+**New: [Cross-package kit + widgets starter](examples/kit-plus-widgets/)** — a React 19/Vite app connecting Freighter, Albedo, or xBull with `astral-loom-kit`, then passing the wallet address directly into the widgets. It also demonstrates kit Soroban reads, `mapStellarError`, and light/dark themes.
+
+See the [widgets-only demo](examples/demo-app/) or visit [astral-loom-widgets.vercel.app](https://astral-loom-widgets.vercel.app).
 
 ---
 
