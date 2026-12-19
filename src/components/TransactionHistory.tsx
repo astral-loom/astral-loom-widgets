@@ -228,21 +228,23 @@ export function TransactionHistory({
       ) : (
         <>
           <div className="loom-tx-table-wrap">
-            <table className="loom-tx-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Type</th>
-                  <th>Counterparty</th>
-                  <th>Asset</th>
-                  <th>Amount</th>
+            <table className="loom-tx-table" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader">Date</th>
+                  <th role="columnheader">Type</th>
+                  <th role="columnheader">Counterparty</th>
+                  <th role="columnheader">Asset</th>
+                  <th role="columnheader">Amount</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {payments.map((payment) => (
-                  <tr key={payment.id} data-testid="tx-row">
-                    <td>{payment.date}</td>
-                    <td>
+                  <tr key={payment.id} data-testid="tx-row" role="row">
+                    <td role="cell" data-label="Date">
+                      {payment.date}
+                    </td>
+                    <td role="cell" data-label="Type">
                       <StatusBadge
                         variant={
                           payment.direction === 'in'
@@ -256,9 +258,17 @@ export function TransactionHistory({
                         {payment.type}
                       </StatusBadge>
                     </td>
-                    <td title={payment.counterparty}>{truncateKey(payment.counterparty)}</td>
-                    <td>{payment.asset}</td>
-                    <td className={payment.direction === 'in' ? 'loom-text-success' : ''}>
+                    <td role="cell" data-label="Counterparty" title={payment.counterparty}>
+                      {truncateKey(payment.counterparty)}
+                    </td>
+                    <td role="cell" data-label="Asset">
+                      {payment.asset}
+                    </td>
+                    <td
+                      role="cell"
+                      data-label="Amount"
+                      className={payment.direction === 'in' ? 'loom-text-success' : ''}
+                    >
                       {payment.direction === 'in' ? '+' : ''}
                       {payment.direction === 'out' ? '-' : ''}
                       {payment.amount}

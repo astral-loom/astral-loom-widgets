@@ -6,6 +6,8 @@
   font-family: var(--loom-font, system-ui, sans-serif);
   background-color: var(--loom-bg, #ffffff);
   color: var(--loom-text, #1a202c);
+  /* Respond to the widget's own width rather than the viewport. */
+  container-type: inline-size;
 }
 
 .loom-balance-header {
@@ -110,4 +112,26 @@
 .loom-balance-amount {
   font-variant-numeric: tabular-nums;
   font-weight: 500;
+}
+
+/* Very narrow containers: stack the key row and each balance's asset/amount. */
+@container (max-width: 360px) {
+  .loom-balance-header {
+    flex-wrap: wrap;
+  }
+
+  .loom-balance-key-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .loom-balance-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .loom-balance-amount {
+    overflow-wrap: anywhere;
+  }
 }

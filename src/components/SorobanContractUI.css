@@ -6,6 +6,8 @@
   background-color: var(--loom-bg, #ffffff);
   color: var(--loom-text, #1a202c);
   font-family: var(--loom-font, system-ui, sans-serif);
+  /* Respond to the widget's own width rather than the viewport. */
+  container-type: inline-size;
 }
 
 .soroban-contract-ui h3 {
@@ -72,4 +74,20 @@
   border: 1px solid var(--loom-border, #e2e8f0);
   font-size: 0.82rem;
   overflow-x: auto;
+}
+
+/* Very narrow containers: full-width controls; 16px inputs avoid iOS focus-zoom. */
+@container (max-width: 360px) {
+  .soroban-contract-ui input {
+    font-size: 1rem;
+  }
+
+  .soroban-contract-ui button[type='submit'] {
+    width: 100%;
+  }
+
+  .soroban-contract-ui .result-box,
+  .soroban-contract-ui .error-box {
+    overflow-wrap: anywhere;
+  }
 }

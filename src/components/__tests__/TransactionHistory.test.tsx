@@ -251,3 +251,58 @@ describe('TransactionHistory', () => {
     expect(failingNext).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('TransactionHistory responsive card layout', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    state.callMock.mockResolvedValue({
+      records: [
+        {
+          id: '1',
+          created_at: '2026-10-01T10:00:00Z',
+          type: 'payment',
+          source_account: otherKey,
+          from: otherKey,
+          to: myKey,
+          amount: '5.0000000',
+          asset_type: 'native',
+        },
+      ],
+    });
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('renders inside the container-query wrapper and keeps table semantics', async () => {
+    const { container } = render(<TransactionHistory publicKey={myKey} />);
+    const table = await screen.findByRole('table');
+    expect(container.firstElementChild?.classList.contains('loom-tx-history')).toBe(true);
+    expect(container.firstElementChild?.contains(table)).toBe(true);
+    expect(screen.getAllByRole('columnheader').map((th) => th.textContent)).toEqual([
+      'Date',
+      'Type',
+      'Counterparty',
+      'Asset',
+      'Amount',
+    ]);
+    expect(screen.getAllByRole('cell')).toHaveLength(5);
+  });
+
+  it('labels every cell with a data-label matching its column header', async () => {
+    render(<TransactionHistory publicKey={myKey} />);
+    const row = (await screen.findAllByTestId('tx-row'))[0] as HTMLElement;
+    const headers = screen.getAllByRole('columnheader').map((th) => th.textContent);
+    const labels = Array.from(row.querySelectorAll('td')).map((td) =>
+      td.getAttribute('data-label'),
+    );
+    expect(labels).toEqual(headers);
+  });
+
+  it('does not duplicate label text in the cell content', async () => {
+    render(<TransactionHistory publicKey={myKey} />);
+    const row = (await screen.findAllByTestId('tx-row'))[0] as HTMLElement;
+    expect(row.textContent).not.toMatch(/Counterparty|Amount/);
+  });
+});
