@@ -39,6 +39,18 @@ function formatBigIntSafe(value: unknown): string {
   return JSON.stringify(value, (_key, val) => (typeof val === 'bigint' ? val.toString() : val), 2);
 }
 
+const ARGS_ERROR = 'Arguments must be valid JSON values separated by commas';
+const METHOD_ERROR = 'Method name is required';
+
+function parseArgs(argsStr: string): { args: unknown[] } | null {
+  if (!argsStr.trim()) return { args: [] };
+  try {
+    return { args: JSON.parse(`[${argsStr}]`) as unknown[] };
+  } catch {
+    return null;
+  }
+}
+
 function toScValArg(raw: unknown): xdr.ScVal {
   if (typeof raw === 'string') {
     const prefixMatch = raw.match(
@@ -81,10 +93,17 @@ export function SorobanContractUI({
   const [result, setResult] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [methodError, setMethodError] = useState<string | null>(null);
+  const [argsError, setArgsError] = useState<string | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const alertRef = useRef<HTMLDivElement | null>(null);
 
   const methodInputId = useId();
   const argsInputId = useId();
   const submitHintId = useId();
+  const methodErrorId = useId();
+  const argsErrorId = useId();
+  const helpId = useId();
   const active = useRef<AbortController | null>(null);
   const resultRef = useRef<HTMLPreElement | null>(null);
 
@@ -96,16 +115,35 @@ export function SorobanContractUI({
   useEffect(() => {
     setLoading(false);
     setError(null);
+    setMethodError(null);
+    setArgsError(null);
     setResult(null);
     return () => active.current?.abort();
   }, [contractId, network, rpcUrl]);
 
   const isValidContract = StrKey.isValidContract(contractId);
 
+  const summaryMessages = [methodError, argsError, error].filter((m): m is string => m !== null);
+  const hasAlert = summaryMessages.length > 0;
+  useEffect(() => {
+    if (hasAlert) alertRef.current?.focus();
+  }, [hasAlert, methodError, argsError, error]);
+
   const simulateCall = async (e?: React.FormEvent) => {
     e?.preventDefault();
     const trimmedMethod = method.trim();
-    if (!trimmedMethod || !isValidContract || loading) return;
+    if (!isValidContract || loading) return;
+
+    const mErr = trimmedMethod ? null : METHOD_ERROR;
+    const parsed = parseArgs(argsStr);
+    const aErr = parsed ? null : ARGS_ERROR;
+    setMethodError(mErr);
+    setArgsError(aErr);
+    if (mErr || aErr || !parsed) {
+      setError(null);
+      setResult(null);
+      return;
+    }
 
     active.current?.abort();
     active.current = new AbortController();
@@ -118,18 +156,7 @@ export function SorobanContractUI({
       const preset = NETWORK_PRESETS[network];
       const server = sorobanServer ?? new rpc.Server(rpcUrl ?? preset.rpcUrl);
 
-      let parsedArgs: unknown[] = [];
-      if (argsStr.trim()) {
-        try {
-          parsedArgs = JSON.parse(`[${argsStr}]`) as unknown[];
-        } catch (parseErr) {
-          throw new Error('Arguments must be valid JSON values separated by commas', {
-            cause: parseErr,
-          });
-        }
-      }
-
-      const scValArgs = parsedArgs.map((arg) => toScValArg(arg));
+      const scValArgs = parsed.args.map((arg) => toScValArg(arg));
       const contract = new Contract(contractId);
 
       const account = new Account(SIMULATION_SOURCE_ACCOUNT, '0');
@@ -207,11 +234,22 @@ export function SorobanContractUI({
           id={methodInputId}
           type="text"
           value={method}
-          onChange={(e) => setMethod(e.target.value)}
+          onChange={(e) => {
+            setMethod(e.target.value);
+            setMethodError(null);
+          }}
+          onBlur={() => setMethodError(method.trim() ? null : METHOD_ERROR)}
           aria-required="true"
           autoComplete="off"
           placeholder="e.g. balance"
+          aria-invalid={methodError ? 'true' : undefined}
+          aria-describedby={methodError ? methodErrorId : undefined}
         />
+        {methodError && (
+          <span id={methodErrorId} className="field-error">
+            {methodError}
+          </span>
+        )}
       </div>
 
       <div className="form-group">
@@ -220,10 +258,48 @@ export function SorobanContractUI({
           id={argsInputId}
           type="text"
           value={argsStr}
-          onChange={(e) => setArgsStr(e.target.value)}
+          onChange={(e) => {
+            setArgsStr(e.target.value);
+            setArgsError(null);
+          }}
           autoComplete="off"
           placeholder='e.g. "address:G...", "i128:1000", 42'
+          aria-invalid={argsError ? 'true' : undefined}
+          aria-describedby={
+            [argsError ? argsErrorId : null, helpOpen ? helpId : null].filter(Boolean).join(' ') ||
+            undefined
+          }
         />
+        {argsError && (
+          <span id={argsErrorId} className="field-error">
+            {argsError}
+          </span>
+        )}
+        <button
+          type="button"
+          className="syntax-toggle"
+          aria-expanded={helpOpen}
+          aria-controls={helpId}
+          onClick={() => setHelpOpen((o) => !o)}
+        >
+          {helpOpen ? 'Hide syntax help' : 'Show syntax help'}
+        </button>
+        {helpOpen && (
+          <div id={helpId} className="syntax-help">
+            Typed prefixes, quoted in JSON:
+            <ul>
+              <li>
+                <code>&quot;address:G...&quot;</code>
+              </li>
+              <li>
+                <code>&quot;i128:100&quot;</code>
+              </li>
+              <li>
+                <code>&quot;bool:true&quot;</code>
+              </li>
+            </ul>
+          </div>
+        )}
       </div>
 
       <button
@@ -240,11 +316,16 @@ export function SorobanContractUI({
         {loading ? 'Simulating contract call' : ''}
       </span>
 
-      {error && (
-        <EmptyState variant="error" className="error-box">
+      {hasAlert && (
+        <div ref={alertRef} role="alert" tabIndex={-1} className="error-box">
           <ErrorIcon />
-          <span>{error}</span>
-        </EmptyState>
+          {summaryMessages.length > 1 && <strong>Please fix the following:</strong>}
+          <ul>
+            {summaryMessages.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ul>
+        </div>
       )}
       {result && (
         <div className="result-box" role="status">

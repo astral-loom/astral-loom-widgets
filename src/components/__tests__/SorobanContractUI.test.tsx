@@ -192,6 +192,59 @@ describe('SorobanContractUI', () => {
       'Simulation failed or is not ready',
     );
   });
+  it('binds invalid JSON args via aria-invalid/aria-describedby and focuses the alert', async () => {
+    render(<SorobanContractUI contractId={validContractId} />);
+    fireEvent.change(screen.getByLabelText('Method Name'), { target: { value: 'transfer' } });
+    const args = screen.getByLabelText(/Arguments/i);
+    expect(args.getAttribute('aria-invalid')).toBeNull();
+    fireEvent.change(args, { target: { value: '{broken' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Simulate Invocation' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(args.getAttribute('aria-invalid')).toBe('true');
+    const describedBy = args.getAttribute('aria-describedby') ?? '';
+    expect(document.getElementById(describedBy)?.textContent).toContain('valid JSON values');
+    expect(document.activeElement).toBe(alert);
+    expect(state.simulateMock).not.toHaveBeenCalled();
+
+    fireEvent.change(args, { target: { value: '42' } });
+    expect(args.getAttribute('aria-invalid')).toBeNull();
+    expect(args.getAttribute('aria-describedby')).toBeNull();
+  });
+
+  it('rejects empty or whitespace-only method names with field-level error', async () => {
+    render(<SorobanContractUI contractId={validContractId} />);
+    const methodInput = screen.getByLabelText('Method Name');
+    fireEvent.change(methodInput, { target: { value: '   ' } });
+    expect(
+      (screen.getByRole('button', { name: 'Simulate Invocation' }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+    fireEvent.blur(methodInput);
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Method name is required');
+    expect(methodInput.getAttribute('aria-invalid')).toBe('true');
+    const id = methodInput.getAttribute('aria-describedby') ?? '';
+    expect(document.getElementById(id)?.textContent).toBe('Method name is required');
+    expect(state.simulateMock).not.toHaveBeenCalled();
+  });
+
+  it('toggles an accessible syntax helper linked via aria-describedby', () => {
+    render(<SorobanContractUI contractId={validContractId} />);
+    const args = screen.getByLabelText(/Arguments/i);
+    const toggle = screen.getByRole('button', { name: 'Show syntax help' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(args.getAttribute('aria-describedby')).toBeNull();
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const help = document.getElementById(args.getAttribute('aria-describedby') ?? '');
+    expect(help?.textContent).toContain('address:G...');
+    expect(help?.textContent).toContain('i128:100');
+    expect(help?.textContent).toContain('bool:true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hide syntax help' }));
+    expect(args.getAttribute('aria-describedby')).toBeNull();
+  });
 });
 
 describe('SorobanContractUI accessibility', () => {

@@ -113,3 +113,47 @@
   outline: 2px solid var(--loom-accent, #4f46e5);
   outline-offset: 2px;
 }
+
+.soroban-contract-ui .error-box ul {
+  margin: 0;
+  padding-left: 18px;
+  list-style: none;
+  padding-left: 0;
+}
+
+.soroban-contract-ui .field-error {
+  font-size: 0.8rem;
+  color: var(--loom-danger, #b91c1c);
+}
+
+.soroban-contract-ui input[aria-invalid='true'] {
+  border-color: var(--loom-danger, #b91c1c);
+}
+
+.soroban-contract-ui .syntax-toggle {
+  align-self: flex-start;
+  padding: 2px 0;
+  background: none;
+  color: var(--loom-accent, #4f46e5);
+  font-size: 0.8rem;
+  text-decoration: underline;
+}
+
+.soroban-contract-ui .syntax-toggle:hover:not(:disabled) {
+  background: none;
+}
+
+.soroban-contract-ui .syntax-help {
+  font-size: 0.8rem;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.soroban-contract-ui .syntax-help ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.soroban-contract-ui :focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
+}
