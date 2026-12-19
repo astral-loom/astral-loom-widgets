@@ -8,3 +8,6 @@ export * from './components/SorobanContractUI';
 export * from './components/AccountSignerEditor';
 export { NETWORK_PRESETS, SIMULATION_SOURCE_ACCOUNT } from './network';
 export type { NetworkName, NetworkPreset } from './network';
+
+export * from './i18n/LoomLocaleProvider';
+export type { LoomMessages } from './i18n/defaultMessages';

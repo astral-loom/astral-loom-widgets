@@ -4,6 +4,8 @@ import { Horizon, StrKey } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName } from '../network';
 import { EmptyState, Skeleton, StatusBadge, truncateKey } from '../primitives';
 import './TransactionHistory.css';
+import { useLoomLocale } from '../i18n/LoomLocaleProvider';
+import type { LoomMessages } from '../i18n/LoomLocaleProvider';
 
 export interface TransactionHistoryProps {
   /** The Stellar public key to fetch transactions for */
@@ -48,9 +50,15 @@ interface OperationsPage {
   next?: () => Promise<OperationsPage>;
 }
 
-function processOperations(records: RawOperationRecord[], publicKey: string): ProcessedPayment[] {
+function processOperations(
+  records: RawOperationRecord[],
+  publicKey: string,
+  messages: LoomMessages,
+  formatDate: (value: Date | string | number, options?: Intl.DateTimeFormatOptions) => string,
+  formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string,
+): ProcessedPayment[] {
   return records.map((op) => {
-    const date = new Date(op.created_at).toLocaleDateString(undefined, {
+    const date = formatDate(op.created_at, {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -70,16 +78,16 @@ function processOperations(records: RawOperationRecord[], publicKey: string): Pr
       op.type === 'path_payment_strict_send'
     ) {
       const isReceive = op.to === publicKey;
-      type = isReceive ? 'Receive' : 'Send';
+      type = isReceive ? messages.receive : messages.send;
       direction = isReceive ? 'in' : 'out';
-      amount = op.amount ?? '-';
+      amount = formatAmount(op.amount, formatNumber);
       asset = op.asset_type === 'native' ? 'XLM' : (op.asset_code ?? '-');
       counterparty = isReceive ? (op.from ?? op.source_account) : (op.to ?? '-');
     } else if (op.type === 'create_account') {
       const isFunder = op.funder === publicKey && op.account !== publicKey;
-      type = isFunder ? 'Account Funded' : 'Account Created';
+      type = isFunder ? messages.accountFunded : messages.accountCreated;
       direction = isFunder ? 'out' : 'in';
-      amount = op.starting_balance ?? '-';
+      amount = formatAmount(op.starting_balance, formatNumber);
       asset = 'XLM';
       counterparty = isFunder ? (op.account ?? '-') : (op.funder ?? op.source_account);
     }
@@ -96,6 +104,18 @@ function processOperations(records: RawOperationRecord[], publicKey: string): Pr
   });
 }
 
+function formatAmount(
+  value: string | undefined,
+  formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string,
+): string {
+  if (value === undefined || !Number.isFinite(Number(value))) return value ?? '-';
+  const decimals = value.split('.')[1]?.length ?? 0;
+  return formatNumber(Number(value), {
+    maximumFractionDigits: 7,
+    minimumFractionDigits: Math.min(decimals, 7),
+  });
+}
+
 export function TransactionHistory({
   publicKey,
   network = 'testnet',
@@ -103,6 +123,7 @@ export function TransactionHistory({
   limit = 10,
   className = '',
 }: TransactionHistoryProps): React.ReactElement {
+  const { messages, formatDate, formatNumber } = useLoomLocale();
   const [payments, setPayments] = useState<ProcessedPayment[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -126,7 +147,7 @@ export function TransactionHistory({
     if (!StrKey.isValidEd25519PublicKey(publicKey)) {
       setPayments([]);
       setHasMore(false);
-      setError('Invalid Stellar public key.');
+      setError(messages.invalidPublicKey);
       setLoading(false);
       return;
     }
@@ -147,13 +168,15 @@ export function TransactionHistory({
         )) as unknown as OperationsPage;
 
         if (!signal.aborted) {
-          setPayments(processOperations(page.records, publicKey));
+          setPayments(
+            processOperations(page.records, publicKey, messages, formatDate, formatNumber),
+          );
           nextPageRef.current = typeof page.next === 'function' ? page.next.bind(page) : null;
           setHasMore(page.records.length === limit && nextPageRef.current !== null);
         }
       } catch (err: unknown) {
         if (!signal.aborted) {
-          setError(err instanceof Error ? err.message : 'Failed to fetch transaction history');
+          setError(err instanceof Error ? err.message : messages.failedToFetchTransactionHistory);
         }
       } finally {
         if (!signal.aborted) {
@@ -168,7 +191,7 @@ export function TransactionHistory({
       controller.abort();
       signalRef.current = null;
     };
-  }, [publicKey, network, horizonUrl, limit]);
+  }, [publicKey, network, horizonUrl, limit, messages, formatDate, formatNumber]);
 
   const handleLoadMore = async () => {
     const signal = signalRef.current;
@@ -177,14 +200,20 @@ export function TransactionHistory({
     try {
       const nextPage = await withExponentialRetry(nextPageRef.current, { signal });
       if (signal.aborted) return;
-      const more = processOperations(nextPage.records, publicKey);
+      const more = processOperations(
+        nextPage.records,
+        publicKey,
+        messages,
+        formatDate,
+        formatNumber,
+      );
       setPayments((prev) => [...prev, ...more]);
       nextPageRef.current =
         typeof nextPage.next === 'function' ? nextPage.next.bind(nextPage) : null;
       setHasMore(nextPage.records.length === limit && nextPageRef.current !== null);
     } catch (err: unknown) {
       if (!signal.aborted) {
-        setError(err instanceof Error ? err.message : 'Failed to load more transactions');
+        setError(err instanceof Error ? err.message : messages.failedToLoadTransactions);
       }
     } finally {
       if (!signal.aborted) {
@@ -196,7 +225,7 @@ export function TransactionHistory({
   if (!publicKey) {
     return (
       <EmptyState className={`loom-tx-history loom-empty ${className}`.trim()}>
-        No public key provided
+        {messages.noPublicKey}
       </EmptyState>
     );
   }
@@ -204,7 +233,7 @@ export function TransactionHistory({
   if (loading) {
     return (
       <Skeleton
-        label="Loading transaction history..."
+        label={messages.loadingTransactionHistory}
         className={`loom-tx-history loom-loading ${className}`.trim()}
       />
     );
@@ -213,17 +242,17 @@ export function TransactionHistory({
   if (error) {
     return (
       <EmptyState variant="error" className={`loom-tx-history loom-error ${className}`.trim()}>
-        Error: {error}
+        {messages.errorPrefix} {error}
       </EmptyState>
     );
   }
 
   return (
     <div className={`loom-tx-history ${className}`.trim()}>
-      <h3>Recent Transactions</h3>
+      <h3>{messages.recentTransactions}</h3>
       {payments.length === 0 ? (
         <EmptyState as="p" className="loom-empty">
-          No recent transactions found.
+          {messages.noRecentTransactions}
         </EmptyState>
       ) : (
         <>
@@ -231,11 +260,11 @@ export function TransactionHistory({
             <table className="loom-tx-table">
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Type</th>
-                  <th>Counterparty</th>
-                  <th>Asset</th>
-                  <th>Amount</th>
+                  <th>{messages.date}</th>
+                  <th>{messages.type}</th>
+                  <th>{messages.counterparty}</th>
+                  <th>{messages.asset}</th>
+                  <th>{messages.amount}</th>
                 </tr>
               </thead>
               <tbody>
@@ -275,7 +304,7 @@ export function TransactionHistory({
               onClick={handleLoadMore}
               disabled={loadingMore}
             >
-              {loadingMore ? 'Loading...' : 'Load More'}
+              {loadingMore ? messages.loadingMore : messages.loadMore}
             </button>
           )}
         </>
