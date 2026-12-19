@@ -39,10 +39,22 @@
     .loom-signer-editor,
     .loom-method-selector
   )
-  :is(button, input, select, textarea, [role='button'], [role='option']) {
+  :is(button, input, select, textarea, a[href], [role='button'], [role='option']) {
   box-sizing: border-box;
   min-width: 28px;
   min-height: 28px;
+}
+
+:is(
+    .loom-balance-card,
+    .loom-tx-history,
+    .loom-qr-request,
+    .soroban-contract-ui,
+    .loom-signer-editor,
+    .loom-method-selector
+  )
+  :is(button, [role='button']) + :is(button, [role='button']) {
+  margin-inline-start: 8px;
 }
 
 @media (pointer: coarse) {
@@ -54,7 +66,7 @@
       .loom-signer-editor,
       .loom-method-selector
     )
-    :is(button, input, select, textarea, [role='button'], [role='option']) {
+    :is(button, input, select, textarea, a[href], [role='button'], [role='option']) {
     min-width: 44px;
     min-height: 44px;
   }
