@@ -1,10 +1,10 @@
 import React from 'react';
 import { StrKey } from '@stellar/stellar-sdk';
 import { QRCodeSVG } from 'qrcode.react';
-import { isPositiveStellarAmount } from '../utils/format';
-import { sanitizeDisplayText } from '../utils/sanitize';
 import { EmptyState, TruncatedKey } from '../primitives';
 import './QRPaymentRequest.css';
+import { interpolate } from '../i18n/defaultMessages';
+import { useLoomLocale } from '../i18n/LoomLocaleProvider';
 
 export interface QRPaymentRequestProps {
   /**
@@ -28,14 +28,9 @@ export interface QRPaymentRequestProps {
 
 const MAX_MEMO_TEXT_BYTES = 28;
 
-/**
- * A positive amount with at most seven decimals that fits in an int64 stroop
- * count, checked with BigInt so `0.0000001` and `922337203685.4775807` are
- * judged exactly rather than after a float conversion.
- */
 function isValidAmount(amount: string): boolean {
   if (!/^\d+(\.\d{1,7})?$/.test(amount.trim())) return false;
-  return isPositiveStellarAmount(amount);
+  return Number(amount) > 0;
 }
 
 function getUtf8ByteLength(value: string): number {
@@ -54,14 +49,15 @@ export function QRPaymentRequest({
   size = 200,
   className = '',
 }: QRPaymentRequestProps): React.ReactElement {
+  const { messages, formatNumber } = useLoomLocale();
   if (!StrKey.isValidEd25519PublicKey(destination)) {
     return (
       <EmptyState
         variant="error"
         className={`loom-qr-request loom-qr-request--error ${className}`.trim()}
-        title="Invalid Stellar address"
+        title={messages.invalidAddressTitle}
         titleClassName="loom-qr-error-title"
-        message="The destination must be a valid Stellar public key: 56 characters starting with G, with a valid checksum."
+        message={messages.invalidAddressMessage}
         messageClassName="loom-qr-error-message"
       />
     );
@@ -75,14 +71,9 @@ export function QRPaymentRequest({
       <EmptyState
         variant="error"
         className={`loom-qr-request loom-qr-request--error ${className}`.trim()}
-        title="Invalid asset issuer"
+        title={messages.invalidIssuerTitle}
         titleClassName="loom-qr-error-title"
-        message={
-          <>
-            Non-native SEP-0007 asset requests ({normalizedAsset}) require a valid Stellar{' '}
-            <code>assetIssuer</code> public key.
-          </>
-        }
+        message={interpolate(messages.invalidIssuerMessage, { assetCode: normalizedAsset })}
         messageClassName="loom-qr-error-message"
       />
     );
@@ -93,9 +84,9 @@ export function QRPaymentRequest({
       <EmptyState
         variant="error"
         className={`loom-qr-request loom-qr-request--error ${className}`.trim()}
-        title="Invalid amount"
+        title={messages.invalidAmountTitle}
         titleClassName="loom-qr-error-title"
-        message="Amount must be a positive number with at most 7 decimal places, no larger than 922337203685.4775807."
+        message={messages.invalidAmountMessage}
         messageClassName="loom-qr-error-message"
       />
     );
@@ -106,9 +97,9 @@ export function QRPaymentRequest({
       <EmptyState
         variant="error"
         className={`loom-qr-request loom-qr-request--error ${className}`.trim()}
-        title="Invalid memo"
+        title={messages.invalidMemoTitle}
         titleClassName="loom-qr-error-title"
-        message={`Stellar text memos cannot exceed ${MAX_MEMO_TEXT_BYTES} UTF-8 bytes.`}
+        message={interpolate(messages.invalidMemoMessage, { max: MAX_MEMO_TEXT_BYTES })}
         messageClassName="loom-qr-error-message"
       />
     );
@@ -138,17 +129,21 @@ export function QRPaymentRequest({
           size={size}
           level="M"
           includeMargin={true}
-          title={`Stellar payment request to ${destination}`}
+          title={interpolate(messages.paymentRequestTitle, { destination })}
         />
       </div>
 
       <div className="loom-qr-details">
         {amount && (
           <div className="loom-qr-amount">
-            {amount.trim()} {sanitizeDisplayText(normalizedAsset, 12)}
+            {formatNumber(Number(amount), {
+              maximumFractionDigits: 7,
+              minimumFractionDigits: Math.min(amount.split('.')[1]?.length ?? 0, 7),
+            })}{' '}
+            {normalizedAsset}
           </div>
         )}
-        <div className="loom-qr-dest-label">Destination</div>
+        <div className="loom-qr-dest-label">{messages.destination}</div>
         <TruncatedKey
           as="div"
           value={destination}
@@ -158,8 +153,8 @@ export function QRPaymentRequest({
         />
         {memo && (
           <>
-            <div className="loom-qr-memo-label">Memo</div>
-            <div className="loom-qr-memo-value">{sanitizeDisplayText(memo)}</div>
+            <div className="loom-qr-memo-label">{messages.memo}</div>
+            <div className="loom-qr-memo-value">{memo}</div>
           </>
         )}
       </div>
