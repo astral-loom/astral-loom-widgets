@@ -1,0 +1,101 @@
+.loom-wallet {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--loom-font, system-ui, sans-serif);
+  color: var(--loom-text, #1a202c);
+}
+
+.loom-wallet-connected {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: var(--loom-radius, 10px);
+  background-color: var(--loom-surface, #f8fafc);
+}
+
+.loom-wallet-key {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.875rem;
+  color: var(--loom-text, #1a202c);
+}
+
+.loom-wallet-btn {
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 8px 14px;
+  border-radius: var(--loom-radius, 10px);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.loom-wallet-btn-primary {
+  background-color: var(--loom-accent, #4f46e5);
+  /* Fixed white keeps contrast on the accent in both themes (see AssetBadge) */
+  color: #ffffff;
+}
+
+.loom-wallet-btn-primary:hover:not(:disabled) {
+  background-color: var(--loom-accent-hover, #4338ca);
+}
+
+.loom-wallet-btn-secondary {
+  background-color: var(--loom-bg, #ffffff);
+  color: var(--loom-text, #1a202c);
+  border-color: var(--loom-border, #e2e8f0);
+  padding: 4px 10px;
+}
+
+.loom-wallet-btn-secondary:hover {
+  border-color: var(--loom-accent, #4f46e5);
+  color: var(--loom-accent, #4f46e5);
+}
+
+.loom-wallet-btn:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
+}
+
+.loom-wallet-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.loom-wallet-error {
+  padding: 6px 10px;
+  border-radius: var(--loom-radius, 10px);
+  background-color: var(--loom-danger-bg, #fee2e2);
+  color: var(--loom-danger, #b91c1c);
+  font-size: 0.8rem;
+}
+
+.loom-wallet-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[data-loom-theme='dark'] .loom-wallet-btn-secondary:hover {
+  color: var(--loom-accent-hover, #818cf8);
+  border-color: var(--loom-accent-hover, #818cf8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loom-wallet-btn {
+    transition: none;
+  }
+}
