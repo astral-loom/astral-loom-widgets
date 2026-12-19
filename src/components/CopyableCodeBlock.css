@@ -1,0 +1,90 @@
+.loom-code-block {
+  margin: 0;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: var(--loom-radius, 10px);
+  background-color: var(--loom-surface, #f8fafc);
+  color: var(--loom-text, #1a202c);
+  font-family: var(--loom-font, system-ui, sans-serif);
+  overflow: hidden;
+}
+
+.loom-code-block-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--loom-border, #e2e8f0);
+  background-color: var(--loom-bg, #ffffff);
+}
+
+.loom-code-block-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.loom-code-block-badge {
+  font-size: 0.75rem;
+  color: var(--loom-text-muted, #64748b);
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.loom-code-block-actions {
+  display: inline-flex;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+
+.loom-code-block-button {
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  background-color: var(--loom-bg, #ffffff);
+  color: var(--loom-text, #1a202c);
+  cursor: pointer;
+}
+
+.loom-code-block-button:hover {
+  border-color: var(--loom-accent, #4f46e5);
+  color: var(--loom-accent, #4f46e5);
+}
+
+.loom-code-block-button:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
+}
+
+.loom-code-block-button[aria-pressed='true'] {
+  background-color: var(--loom-accent, #4f46e5);
+  border-color: var(--loom-accent, #4f46e5);
+  color: var(--loom-bg, #ffffff);
+}
+
+.loom-code-block-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.loom-code-block-pre {
+  margin: 0;
+  padding: 12px;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--loom-text, #1a202c);
+}
+
+.loom-code-block-pre-wrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: hidden;
+}
