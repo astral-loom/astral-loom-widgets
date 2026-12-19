@@ -37,4 +37,36 @@ describe('AssetBadge', () => {
     fireEvent.error(img);
     expect(container.querySelector('.loom-asset-icon-fallback')?.textContent).toBe('A');
   });
+
+  describe('untrusted icon URLs and asset codes (#166)', () => {
+    it.each([
+      ['javascript: URL', 'javascript:alert(1)'],
+      ['mixed-case javascript: URL', 'JaVaScRiPt:alert(1)'],
+      ['tab-split javascript: URL', 'java\tscript:alert(1)'],
+      ['vbscript: URL', 'vbscript:msgbox(1)'],
+      ['SVG data URL', 'data:image/svg+xml;base64,PHN2ZyBvbmxvYWQ9YWxlcnQoMSk+'],
+      ['plain http URL', 'http://example.com/icon.png'],
+    ])('blocks a %s and shows the fallback letter', (_label, iconUrl) => {
+      const { container } = render(
+        <AssetBadge assetCode="USDC" issuer={issuer} iconUrl={iconUrl} />,
+      );
+      expect(container.querySelector('img')).toBeNull();
+      expect(container.querySelector('.loom-asset-icon-fallback')?.textContent).toBe('U');
+    });
+
+    it('still renders an https icon', () => {
+      render(
+        <AssetBadge assetCode="USDC" issuer={issuer} iconUrl="https://example.com/usdc.png" />,
+      );
+      expect(screen.getByRole('img', { name: 'USDC' }).getAttribute('src')).toBe(
+        'https://example.com/usdc.png',
+      );
+    });
+
+    it('strips BiDi overrides from the asset code', () => {
+      const { container } = render(<AssetBadge assetCode={'\u202EUSDC\u202C'} issuer={issuer} />);
+      expect(container.querySelector('.loom-asset-code')?.textContent).toBe('USDC');
+      expect(container.querySelector('.loom-asset-icon-fallback')?.textContent).toBe('U');
+    });
+  });
 });

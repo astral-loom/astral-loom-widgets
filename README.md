@@ -25,8 +25,14 @@
 | `<TransactionHistory />` | Renders live payment and account-creation operations with directional badges (`Receive`, `Send`, `Account Created`, `Account Funded`) and cursor-based **Load More** pagination. |
 | `<QRPaymentRequest />` | Generates spec-compliant **SEP-0007** (`web+stellar:pay`) QR codes with `StrKey` validation, `assetIssuer` enforcement for non-native assets, `MEMO_TEXT` encoding, and 28-byte memo validation. |
 | `<AssetBadge />` | Displays native XLM (inline SVG) or issued assets with truncated issuer keys, anti-spoofing native detection, and graceful icon fallbacks. |
+| `<PaymentForm />` | Send-payment composer with `G...`/`M...` destination validation, asset selection, 7-decimal amount and spendable-balance checks, reserve-aware XLM **Max**, and text/id/hash/return memo support. |
 | `<SorobanContractUI />` | Interactive form for simulating Soroban smart contract calls with typed arguments (`address:`, `symbol:`, `u32:`, `i128:`, etc.), `scValToNative` BigInt-safe decoding, and restore detection. |
 | `<PortfolioDashboard />` | Watch-only, multi-account dashboard: a keyboard-accessible account switcher over a responsive grid of `<BalanceCard />`, `<TransactionHistory />` and a toggleable `<QRPaymentRequest />` receive drawer. |
+| `<SorobanStorageViewer />` | Inspects instance, persistent, and temporary contract storage entries via Soroban RPC `getLedgerEntries`, with decoded values, TTL progress, and remaining ledgers/days until archival. |
+| `<AmountInput />` | Precision-safe amount field with 7-decimal enforcement, BigInt min/max validation, a Max button, asset badge, and live fiat preview. |
+| `<PortfolioSummaryCard />` | Aggregated multi-asset portfolio card with pluggable fiat pricing (`priceProvider`), allocation bars, and a zero-balance toggle. Without a price provider it shows a balance-only summary sorted by balance. |
+| `<FriendbotFaucetButton />` | Drop-in Testnet / Futurenet Friendbot funding button (mainnet is rejected) with `StrKey` validation, abort-on-unmount, friendly "already funded" and error messages, and a configurable cooldown. |
+| `<LoomErrorBoundary />` | Themed React error boundary that keeps a widget crash from taking down the host app. Supports a custom `fallback` (node or render function), an `onError` reporting hook, and `resetKeys` auto-recovery, with a default `role="alert"` card and **Try Again** button. |
 
 ### 🌍 Ecosystem Architecture
 
@@ -88,6 +94,9 @@ import {
   QRPaymentRequest,
   AssetBadge,
   SorobanContractUI,
+  PaymentForm,
+  AmountInput,
+  FriendbotFaucetButton,
 } from 'astral-loom-widgets';
 
 export function WalletDashboard({ publicKey, contractId }: { publicKey: string; contractId: string }) {
@@ -98,6 +107,16 @@ export function WalletDashboard({ publicKey, contractId }: { publicKey: string; 
       <TransactionHistory publicKey={publicKey} network="testnet" limit={10} />
       <QRPaymentRequest destination={publicKey} amount="25" memo="Invoice #42" />
       <SorobanContractUI contractId={contractId} network="testnet" />
+      <PaymentForm
+        sourcePublicKey={publicKey}
+        network="testnet"
+        onSubmit={async (payload) => {
+          // Build, sign and submit the payment with your wallet flow.
+          console.log(payload);
+        }}
+      />
+      <AmountInput assetCode="XLM" maxAmount="100" fiatRate={0.12} />
+      <FriendbotFaucetButton publicKey={publicKey} network="testnet" cooldownMs={30000} />
     </div>
   );
 }
@@ -123,11 +142,87 @@ import { PortfolioDashboard } from 'astral-loom-widgets';
 
 Override any CSS custom property (`--loom-bg`, `--loom-surface`, `--loom-border`, `--loom-text`, `--loom-accent`, etc.) or add `data-loom-theme="dark"` to any parent container.
 
+### 4. Large Accounts
+
+For accounts with hundreds of trustlines or operations, turn on list virtualization. Only the rows scrolled into view (plus a small buffer) are mounted, inside a keyboard-focusable scroll region of `maxHeight` pixels. Screen readers still hear the full size through `aria-setsize` / `aria-posinset` (balances) and `aria-rowcount` / `aria-rowindex` (transactions). Without `virtualized`, every row renders exactly as before.
+
+```tsx
+<BalanceCard publicKey={publicKey} virtualized maxHeight={320} />
+<TransactionHistory publicKey={publicKey} limit={100} virtualized maxHeight={480} />
+```
+### 4. Documentation
+
+- **[Component API reference](docs/COMPONENTS.md)**: every prop, default value, usage example, and error state for each widget.
+- **[Theming guide](docs/THEMING.md)**: complete `--loom-*` token catalog, dark-mode recipes, Tailwind integration, RTL, density, and high-contrast setups.
+See [Accessibility and WCAG 2.2 AA guidance](docs/ACCESSIBILITY.md) for widget semantics, keyboard behavior, theme contrast requirements, and automated axe-core checks.
+### 4. Tailwind CSS
+
+Widget styles are placed in the `loom` cascade layer so Tailwind utilities can override widget defaults on elements that accept `className`, without `!important`. For Tailwind CSS v4, import the optional token mapping alongside the widget stylesheet:
+
+```css
+/* app.css */
+@layer loom, theme, base, components, utilities;
+@import "tailwindcss";
+@import "astral-loom-widgets/styles.css";
+@import "astral-loom-widgets/tailwind-preset.css";
+```
+
+The preset maps `--color-loom-*` theme values to the widget's `--loom-*` tokens, making utilities such as `bg-loom-surface`, `text-loom-text`, and `border-loom-border` available. The layer-order declaration should precede Tailwind's imports so utilities remain later in the cascade. The preset is optional; the widget stylesheet works without Tailwind.
+
+For Tailwind CSS v3, no preset is needed. Declare `@layer loom, base, components, utilities;` before Tailwind's directives/styles to ensure utilities follow the widget layer.
+
+See [Tailwind CSS theming](docs/THEMING.md) for additional examples.
+### 4. Bring your own SDK client
+
+`<BalanceCard />` and `<TransactionHistory />` accept an optional `horizonServer`, and `<SorobanContractUI />` an optional `sorobanServer`. Pass one to reuse a pre-configured client (an authenticated proxy, custom headers, or a client shared with the rest of your app) instead of having the widget build its own. Without it, `horizonUrl` / `rpcUrl` and then `NETWORK_PRESETS[network]` are used as before.
+
+```tsx
+import { Horizon } from '@stellar/stellar-sdk';
+
+const horizon = new Horizon.Server('https://horizon.example.com', {
+  headers: { Authorization: 'Bearer …' },
+});
+
+<BalanceCard publicKey="G..." horizonServer={horizon} />;
+```
+
+### 5. Amounts and untrusted text
+
+The package also exports the helpers the widgets use:
+
+- `formatStellarAmount`, `compareStellarAmounts`, `stroopsToDisplayXlm` and `parseStellarAmount` format, sort and parse Stellar amounts exactly with `BigInt`, across the whole int64 stroop range.
+- `sanitizeImageUrl` allows only `https:` URLs and same-origin `/` paths, and `sanitizeDisplayText` strips BiDi spoofing and control characters from memos and asset codes.
+
+### 6. Content Security Policy
+
+The widgets run under a strict CSP with no `'unsafe-eval'` and no `'unsafe-inline'`. See [docs/SECURITY.md](docs/SECURITY.md) for an example policy and the Horizon and RPC hosts to allow in `connect-src`.
+
 ---
+
+### 4. Shadow DOM / iframe embedding
+
+Theme tokens are defined on `:root, :host` (and `:host([data-loom-theme='dark'])` for dark mode), so `--loom-*` variables resolve inside a shadow root. Wrap your tree in `LoomPortalProvider` to render overlay content (modals, popovers, toasts) inside a custom container instead of `document.body`:
+
+```tsx
+import { LoomPortal, LoomPortalProvider } from 'astral-loom-widgets';
+
+const host = document.querySelector('#widget-host')!;
+const shadowRoot = host.attachShadow({ mode: 'open' });
+
+<LoomPortalProvider container={shadowRoot}>
+  <LoomPortal>
+    <div role="dialog">Overlay inside the shadow root</div>
+  </LoomPortal>
+</LoomPortalProvider>;
+```
+
+Without a provider, `LoomPortal` renders into `document.body` as before — no breaking change for standard apps. The container also accepts any `HTMLElement`, e.g. a mount point inside an iframe document.
 
 ## 💡 Interactive Demo
 
-See [`examples/demo-app/`](examples/demo-app/) or visit [astral-loom-widgets.vercel.app](https://astral-loom-widgets.vercel.app).
+**New: [Cross-package kit + widgets starter](examples/kit-plus-widgets/)** — a React 19/Vite app connecting Freighter, Albedo, or xBull with `astral-loom-kit`, then passing the wallet address directly into the widgets. It also demonstrates kit Soroban reads, `mapStellarError`, and light/dark themes.
+
+See the [widgets-only demo](examples/demo-app/) or visit [astral-loom-widgets.vercel.app](https://astral-loom-widgets.vercel.app).
 
 ---
 
