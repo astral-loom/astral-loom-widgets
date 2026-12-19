@@ -1,30 +1,36 @@
-import { useState } from 'react'
-import 'astral-loom-widgets/styles.css'
+import { useState } from 'react';
+import 'astral-loom-widgets/styles.css';
 import {
   AssetBadge,
   BalanceCard,
   QRPaymentRequest,
   SorobanContractUI,
   TransactionHistory,
-} from 'astral-loom-widgets'
-import './App.css'
+} from 'astral-loom-widgets';
+import { SorobanSandbox } from './SorobanSandbox';
+import './styles/theme.css';
+import './App.css';
 
-const DEMO_PUBLIC_KEY = 'GDQSBJVACLYWVUCWIKHNEMWUOMCS5N44OBGKH4BFZKE53NDENXFAECST'
-const DEMO_USDC_ISSUER = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5'
-const DEMO_CONTRACT_ID = 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC'
+const DEMO_PUBLIC_KEY = 'GDQSBJVACLYWVUCWIKHNEMWUOMCS5N44OBGKH4BFZKE53NDENXFAECST';
+const DEMO_USDC_ISSUER = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
+const DEMO_CONTRACT_ID = 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC';
 
 function App() {
-  const [publicKey, setPublicKey] = useState(DEMO_PUBLIC_KEY)
-  const [darkTheme, setDarkTheme] = useState(true)
+  const [publicKey, setPublicKey] = useState(DEMO_PUBLIC_KEY);
+  const [darkTheme, setDarkTheme] = useState(true);
 
   return (
     <div className="page" data-loom-theme={darkTheme ? 'dark' : 'light'}>
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
       <header className="header">
         <div className="header-inner">
           <span className="logo">Astral Loom Widgets</span>
-          <nav className="header-links">
+          <nav className="header-links" aria-label="Main navigation">
             <button
               type="button"
+              aria-label={`Switch to ${darkTheme ? 'light' : 'dark'} theme`}
               onClick={() => setDarkTheme((prev) => !prev)}
               style={{
                 background: 'transparent',
@@ -55,14 +61,22 @@ function App() {
         </div>
       </header>
 
-      <main className="main">
+      <main className="main" id="main-content">
         <section className="intro">
           <h1>Astral Loom Widgets</h1>
           <p>
-            Interactive live showcase of all five Stellar &amp; Soroban React
-            widgets querying Stellar Testnet directly.
+            Interactive live showcase of all five Stellar &amp; Soroban React widgets querying
+            Stellar Testnet directly.
           </p>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center', marginTop: '12px' }}>
+          <div
+            style={{
+              display: 'flex',
+              gap: '8px',
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+              marginTop: '12px',
+            }}
+          >
             <AssetBadge assetCode="XLM" />
             <AssetBadge assetCode="USDC" issuer={DEMO_USDC_ISSUER} />
           </div>
@@ -89,20 +103,15 @@ function App() {
           }}
         >
           <BalanceCard publicKey={publicKey} network="testnet" />
-          <QRPaymentRequest
-            destination={publicKey}
-            amount="25"
-            memo="Astral Loom Demo"
-          />
-          <SorobanContractUI
-            contractId={DEMO_CONTRACT_ID}
-            network="testnet"
-          />
+          <QRPaymentRequest destination={publicKey} amount="25" memo="Astral Loom Demo" />
+          <SorobanContractUI contractId={DEMO_CONTRACT_ID} network="testnet" />
         </section>
 
         <section style={{ width: '100%', maxWidth: '1040px', marginTop: '24px' }}>
           <TransactionHistory publicKey={publicKey} network="testnet" limit={5} />
         </section>
+
+        <SorobanSandbox />
 
         <p className="disclaimer">Testnet demo — no real funds involved.</p>
       </main>
@@ -116,7 +125,7 @@ function App() {
         </p>
       </footer>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
