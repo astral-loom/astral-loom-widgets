@@ -55,6 +55,11 @@
   cursor: not-allowed;
 }
 
+.soroban-contract-ui :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
+}
+
 .soroban-contract-ui .error-box {
   margin-top: 12px;
   padding: 10px 12px;
