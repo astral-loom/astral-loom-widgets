@@ -218,3 +218,5 @@
   font-size: 0.72rem;
   color: var(--loom-text-muted, #64748b);
 }
+
+.loom-balance-controls{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:0 0 14px}.loom-balance-controls label{display:grid;gap:4px;font-size:.8rem;color:var(--loom-text-muted,#64748b)}.loom-balance-controls input[type=search],.loom-balance-controls select{max-width:100%;padding:7px 9px;border:1px solid var(--loom-border,#e2e8f0);border-radius:7px;background:var(--loom-surface,#f8fafc);color:var(--loom-text,#1a202c)}.loom-balance-controls .loom-balance-toggle{display:flex;align-items:center;gap:6px}.loom-balance-details{display:grid;gap:2px;margin-top:5px;font-size:.72rem;color:var(--loom-text-muted,#64748b)}.loom-balance-values{display:grid;justify-items:end;gap:3px}.loom-balance-fiat,.loom-balance-fiat-total{font-size:.78rem;color:var(--loom-text-muted,#64748b)}.loom-balance-fiat-total{display:flex;justify-content:space-between;padding:10px 0;margin-bottom:10px;border-block:1px solid var(--loom-border,#e2e8f0)}.loom-balance-fiat-total strong{color:var(--loom-text,#1a202c)}.loom-balance-price-error{font-size:.75rem;color:var(--loom-text-muted,#64748b)}
