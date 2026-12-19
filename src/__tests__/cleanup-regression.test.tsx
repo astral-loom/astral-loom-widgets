@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 /**
  * Timer and resource-cleanup regression suite.
  *
@@ -7,8 +8,13 @@
  * schedules `setTimeout`/`setInterval` work without clearing it on unmount, or
  * that keeps updating state after unmount, fails here.
  *
- * New widgets exported from `src/index.ts` must add at least one scenario to
- * `scenarios` below; the coverage test at the bottom enforces that.
+ * Every widget exported from `src/index.ts` needs at least one scenario; the
+ * coverage test at the bottom enforces that. Add scenarios to `scenarios`
+ * below, or keep them next to the widget's own tests in a `*.cleanup.tsx`
+ * file inside any `__tests__` folder under `src`. Its default export takes
+ * the `CleanupHarness` and returns `{ WidgetName: Scenario[] }`. Those files
+ * are picked up automatically, so a new widget does not have to edit this
+ * file.
  */
 import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest';
 import { render, screen, fireEvent, act, cleanup } from '@testing-library/react';
@@ -111,6 +117,32 @@ interface Scenario {
   name: string;
   run: () => Promise<void>;
 }
+
+/** Mocks and helpers handed to `*.cleanup.tsx` scenario files. */
+export interface CleanupHarness {
+  /** Mocked Horizon `accounts().accountId().call` and `operations()...call`, and RPC `simulateTransaction`. */
+  state: typeof state;
+  accountKey: string;
+  counterpartyKey: string;
+  deferred: typeof deferred;
+  flushAsync: typeof flushAsync;
+  expectNoPendingTimers: typeof expectNoPendingTimers;
+  mockClipboard: typeof mockClipboard;
+  payment: typeof payment;
+}
+
+type ScenarioFactory = (harness: CleanupHarness) => Record<string, Scenario[]>;
+
+const harness: CleanupHarness = {
+  state,
+  accountKey,
+  counterpartyKey,
+  deferred,
+  flushAsync,
+  expectNoPendingTimers,
+  mockClipboard,
+  payment,
+};
 
 const scenarios: Record<string, Scenario[]> = {
   BalanceCard: [
@@ -299,6 +331,21 @@ const scenarios: Record<string, Scenario[]> = {
     },
   ],
 };
+
+const scenarioFiles = import.meta.glob<{ default: ScenarioFactory }>(
+  '../**/__tests__/*.cleanup.tsx',
+  {
+    eager: true,
+  },
+);
+for (const [file, module] of Object.entries(scenarioFiles)) {
+  for (const [widget, widgetScenarios] of Object.entries(module.default(harness))) {
+    if (scenarios[widget]) {
+      throw new Error(`${file} redefines cleanup scenarios for ${widget}`);
+    }
+    scenarios[widget] = widgetScenarios;
+  }
+}
 
 describe('timer and resource cleanup on unmount', () => {
   let consoleError: MockInstance<typeof console.error>;
