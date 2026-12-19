@@ -41,6 +41,7 @@ Every widget must be covered by `src/__tests__/strict-mode.test.tsx`.
 - **Styling:** Use external CSS files with `--loom-*` CSS custom properties (`src/styles/theme.css`) so components support light/dark themes and consumer customization.
 - **Lifecycle Safety:** Always guard asynchronous `useEffect` requests against unmounting and prop changes.
 - **Accessibility:** Associate `<label htmlFor>` with inputs, use `role="alert"` for error states, and `role="status"` for loading indicators.
+- **Accessibility documentation:** Keep the [WCAG 2.2 AA and widget accessibility guide](docs/ACCESSIBILITY.md) accurate when changing a widget's roles, status messages, keyboard behavior, or theme tokens.
 - **Testing:** Mock `@stellar/stellar-sdk` Horizon/RPC calls in unit tests (never make live network calls in tests) and ensure zero React `act(...)` warnings.
 
 ## Pull Request Guidelines

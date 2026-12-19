@@ -118,6 +118,7 @@ For accounts with hundreds of trustlines or operations, turn on list virtualizat
 
 - **[Component API reference](docs/COMPONENTS.md)**: every prop, default value, usage example, and error state for each widget.
 - **[Theming guide](docs/THEMING.md)**: complete `--loom-*` token catalog, dark-mode recipes, Tailwind integration, RTL, density, and high-contrast setups.
+See [Accessibility and WCAG 2.2 AA guidance](docs/ACCESSIBILITY.md) for widget semantics, keyboard behavior, theme contrast requirements, and automated axe-core checks.
 
 ---
 

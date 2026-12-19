@@ -2,7 +2,15 @@ import { cancelOnAbort, withExponentialRetry } from '../utils/retry';
 import React, { useState, useEffect } from 'react';
 import { Horizon, StrKey } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName } from '../network';
-import { CopyButton, EmptyState, Skeleton, StatusBadge, TruncatedKey } from '../primitives';
+import {
+  CopyButton,
+  EmptyState,
+  Heading,
+  Skeleton,
+  StatusBadge,
+  TruncatedKey,
+} from '../primitives';
+import type { HeadingLevel } from '../primitives';
 import { VirtualList } from '../primitives/VirtualList';
 import { ErrorIcon, NetworkIcon } from './StatusIcons';
 import './BalanceCard.css';
@@ -20,6 +28,7 @@ export interface BalanceCardProps {
   virtualized?: boolean;
   /** Height in px of the scrollable balance list when `virtualized` is on (default 320). */
   maxHeight?: number;
+  headingLevel?: HeadingLevel;
 }
 
 type Balance = NonNullable<Horizon.AccountResponse['balances']>[number];
@@ -91,6 +100,7 @@ export function BalanceCard({
   className = '',
   virtualized = false,
   maxHeight = DEFAULT_LIST_MAX_HEIGHT,
+  headingLevel = 3,
 }: BalanceCardProps): React.ReactElement {
   const [balances, setBalances] = useState<Balance[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -151,7 +161,7 @@ export function BalanceCard({
   return (
     <div className={`loom-balance-card astral-balance-card ${className}`.trim()}>
       <div className="loom-balance-header">
-        <h3>Account Balance</h3>
+        <Heading level={headingLevel}>Account Balance</Heading>
         <StatusBadge variant="accent" className={`loom-network-pill loom-network-pill-${network}`}>
           <NetworkIcon />
           <span>{network}</span>

@@ -112,6 +112,16 @@ describe('BalanceCard', () => {
     expect(networkIcon?.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('defaults the heading to h3 and supports a custom heading level', async () => {
+    state.callMock.mockResolvedValue({ balances: [] });
+    const { rerender } = render(<BalanceCard publicKey={validKey} />);
+
+    expect(await screen.findByRole('heading', { name: 'Account Balance', level: 3 })).toBeTruthy();
+
+    rerender(<BalanceCard publicKey={validKey} headingLevel={1} />);
+    expect(screen.getByRole('heading', { name: 'Account Balance', level: 1 }).tagName).toBe('H1');
+  });
+
   it('copies the full public key to the clipboard when Copy is clicked', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {
