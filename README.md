@@ -210,24 +210,15 @@ The widgets run under a strict CSP with no `'unsafe-eval'` and no `'unsafe-inlin
 
 ---
 
-### 4. Shadow DOM / iframe embedding
+### RTL layout support
 
-Theme tokens are defined on `:root, :host` (and `:host([data-loom-theme='dark'])` for dark mode), so `--loom-*` variables resolve inside a shadow root. Wrap your tree in `LoomPortalProvider` to render overlay content (modals, popovers, toasts) inside a custom container instead of `document.body`:
+All component stylesheets use CSS logical properties (`margin-inline-start/end`, `padding-inline`, `text-align: start/end`), so widgets mirror correctly inside `dir="rtl"` containers (Arabic, Hebrew, Persian locales). Stellar StrKeys, hashes, and numeric amounts stay left-to-right via `direction: ltr; unicode-bidi: isolate`, so addresses never scramble:
 
 ```tsx
-import { LoomPortal, LoomPortalProvider } from 'astral-loom-widgets';
-
-const host = document.querySelector('#widget-host')!;
-const shadowRoot = host.attachShadow({ mode: 'open' });
-
-<LoomPortalProvider container={shadowRoot}>
-  <LoomPortal>
-    <div role="dialog">Overlay inside the shadow root</div>
-  </LoomPortal>
-</LoomPortalProvider>;
+<div dir="rtl" lang="ar">
+  <BalanceCard accountId="G..." />
+</div>
 ```
-
-Without a provider, `LoomPortal` renders into `document.body` as before — no breaking change for standard apps. The container also accepts any `HTMLElement`, e.g. a mount point inside an iframe document.
 
 ## 💡 Interactive Demo
 

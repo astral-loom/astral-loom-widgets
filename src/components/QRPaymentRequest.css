@@ -81,3 +81,11 @@
   overflow-wrap: anywhere;
 }
 }
+
+/* RTL: Stellar StrKeys, hashes, and numeric amounts always read LTR. */
+.loom-qr-amount,
+.loom-qr-dest-value,
+.loom-qr-memo-value {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
