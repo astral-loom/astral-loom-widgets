@@ -1,12 +1,21 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { AssetBadge } from '../components/AssetBadge';
-import accountSignerCss from '../components/AccountSignerEditor.css?raw';
-import assetBadgeCss from '../components/AssetBadge.css?raw';
-import balanceCardCss from '../components/BalanceCard.css?raw';
-import qrCss from '../components/QRPaymentRequest.css?raw';
-import sorobanCss from '../components/SorobanContractUI.css?raw';
-import txHistoryCss from '../components/TransactionHistory.css?raw';
+
+// Read stylesheets from disk: Vitest stubs CSS imports (including ?raw)
+// to empty strings when CSS processing is disabled.
+function readCss(name: string): string {
+  return readFileSync(join(process.cwd(), 'src', 'components', name), 'utf8');
+}
+
+const accountSignerCss = readCss('AccountSignerEditor.css');
+const assetBadgeCss = readCss('AssetBadge.css');
+const balanceCardCss = readCss('BalanceCard.css');
+const qrCss = readCss('QRPaymentRequest.css');
+const sorobanCss = readCss('SorobanContractUI.css');
+const txHistoryCss = readCss('TransactionHistory.css');
 
 const ALL_CSS: Record<string, string> = {
   AccountSignerEditor: accountSignerCss,
