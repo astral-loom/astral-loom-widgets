@@ -1,3 +1,4 @@
+import { cancelOnAbort, withExponentialRetry } from '../utils/retry';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   Account,
@@ -11,6 +12,7 @@ import {
   xdr,
 } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName, SIMULATION_SOURCE_ACCOUNT } from '../network';
+import { EmptyState, truncateKey } from '../primitives';
 import './SorobanContractUI.css';
 
 export interface SorobanContractUIProps {
@@ -30,27 +32,25 @@ function formatBigIntSafe(value: unknown): string {
   return JSON.stringify(value, (_key, val) => (typeof val === 'bigint' ? val.toString() : val), 2);
 }
 
-function truncateContract(contractId: string): string {
-  if (contractId.length <= 20) return contractId;
-  return `${contractId.substring(0, 8)}...${contractId.substring(contractId.length - 8)}`;
-}
-
 function toScValArg(raw: unknown): xdr.ScVal {
   if (typeof raw === 'string') {
     const prefixMatch = raw.match(
       /^(address|symbol|string|bool|u32|i32|u64|i64|u128|i128|void):(.*)$/,
     );
     if (prefixMatch) {
-      const [, type, val] = prefixMatch;
-      if (type === 'address') return new Address(val).toScVal();
-      if (type === 'void') return xdr.ScVal.scvVoid();
-      if (type === 'bool') return nativeToScVal(val === 'true', { type: 'bool' });
-      if (type === 'u32' || type === 'i32') return nativeToScVal(Number(val), { type });
-      if (type === 'u64' || type === 'i64' || type === 'u128' || type === 'i128') {
-        return nativeToScVal(BigInt(val), { type });
+      const type = prefixMatch[1];
+      const val = prefixMatch[2];
+      if (type !== undefined && val !== undefined) {
+        if (type === 'address') return new Address(val).toScVal();
+        if (type === 'void') return xdr.ScVal.scvVoid();
+        if (type === 'bool') return nativeToScVal(val === 'true', { type: 'bool' });
+        if (type === 'u32' || type === 'i32') return nativeToScVal(Number(val), { type });
+        if (type === 'u64' || type === 'i64' || type === 'u128' || type === 'i128') {
+          return nativeToScVal(BigInt(val), { type });
+        }
+        if (type === 'symbol') return nativeToScVal(val, { type: 'symbol' });
+        return nativeToScVal(val, { type: 'string' });
       }
-      if (type === 'symbol') return nativeToScVal(val, { type: 'symbol' });
-      return nativeToScVal(val, { type: 'string' });
     }
     if (StrKey.isValidEd25519PublicKey(raw) || StrKey.isValidContract(raw)) {
       return new Address(raw).toScVal();
@@ -74,14 +74,14 @@ export function SorobanContractUI({
 
   const methodInputId = useId();
   const argsInputId = useId();
-  const mountedRef = useRef(true);
+  const active = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
+    setLoading(false);
+    setError(null);
+    setResult(null);
+    return () => active.current?.abort();
+  }, [contractId, network, rpcUrl]);
 
   const isValidContract = StrKey.isValidContract(contractId);
 
@@ -90,6 +90,9 @@ export function SorobanContractUI({
     const trimmedMethod = method.trim();
     if (!trimmedMethod || !isValidContract) return;
 
+    active.current?.abort();
+    active.current = new AbortController();
+    const { signal } = active.current;
     setLoading(true);
     setError(null);
     setResult(null);
@@ -121,8 +124,11 @@ export function SorobanContractUI({
         .setTimeout(30)
         .build();
 
-      const simResult = await server.simulateTransaction(tx);
-      if (!mountedRef.current) return;
+      cancelOnAbort(server.httpClient, signal);
+      const simResult = await withExponentialRetry(() => server.simulateTransaction(tx), {
+        signal,
+      });
+      if (signal.aborted) return;
 
       if (rpc.Api.isSimulationError(simResult)) {
         throw new Error(simResult.error);
@@ -145,11 +151,11 @@ export function SorobanContractUI({
         throw new Error('Simulation failed or is not ready');
       }
     } catch (err: unknown) {
-      if (mountedRef.current) {
+      if (!signal.aborted) {
         setError(err instanceof Error ? err.message : String(err));
       }
     } finally {
-      if (mountedRef.current) {
+      if (!signal.aborted) {
         setLoading(false);
       }
     }
@@ -157,12 +163,15 @@ export function SorobanContractUI({
 
   if (!isValidContract) {
     return (
-      <div className={`soroban-contract-ui loom-soroban-ui ${className}`.trim()} role="alert">
+      <EmptyState
+        variant="error"
+        className={`soroban-contract-ui loom-soroban-ui ${className}`.trim()}
+      >
         <h3>Invalid Soroban Contract ID</h3>
         <p className="error-box">
           Expected a valid 56-character C-prefixed Soroban contract StrKey.
         </p>
-      </div>
+      </EmptyState>
     );
   }
 
@@ -171,7 +180,7 @@ export function SorobanContractUI({
       className={`soroban-contract-ui loom-soroban-ui ${className}`.trim()}
       onSubmit={simulateCall}
     >
-      <h3>Soroban Contract: {truncateContract(contractId)}</h3>
+      <h3>Soroban Contract: {truncateKey(contractId, 8, 8, 20)}</h3>
 
       <div className="form-group">
         <label htmlFor={methodInputId}>Method Name</label>
@@ -200,9 +209,9 @@ export function SorobanContractUI({
       </button>
 
       {error && (
-        <div className="error-box" role="alert">
+        <EmptyState variant="error" className="error-box">
           {error}
-        </div>
+        </EmptyState>
       )}
       {result && <pre className="result-box">{result}</pre>}
     </form>

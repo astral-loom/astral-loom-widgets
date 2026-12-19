@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { sanitizeDisplayText, sanitizeImageUrl } from '../utils/sanitize';
+import { TruncatedKey } from '../primitives';
 import './AssetBadge.css';
 
 export interface AssetBadgeProps {
@@ -21,11 +22,6 @@ export interface AssetBadgeProps {
 
 /** Stellar asset codes are at most 12 characters (alphanum12). */
 const MAX_ASSET_CODE_LENGTH = 12;
-
-function truncateIssuer(issuer: string): string {
-  if (issuer.length <= 12) return issuer;
-  return `${issuer.substring(0, 4)}...${issuer.substring(issuer.length - 4)}`;
-}
 
 const NativeStellarIcon: React.FC = () => (
   <svg
@@ -82,11 +78,7 @@ export function AssetBadge({
       )}
       <div className="loom-asset-info">
         <span className="loom-asset-code">{displayCode}</span>
-        {issuer && (
-          <span className="loom-asset-issuer" title={issuer}>
-            {truncateIssuer(issuer)}
-          </span>
-        )}
+        {issuer && <TruncatedKey value={issuer} className="loom-asset-issuer" />}
         {isNative && <span className="loom-asset-issuer">Native</span>}
       </div>
     </div>

@@ -3,6 +3,7 @@ import { StrKey } from '@stellar/stellar-sdk';
 import { QRCodeSVG } from 'qrcode.react';
 import { isPositiveStellarAmount } from '../utils/format';
 import { sanitizeDisplayText } from '../utils/sanitize';
+import { EmptyState, TruncatedKey } from '../primitives';
 import './QRPaymentRequest.css';
 
 export interface QRPaymentRequestProps {
@@ -55,13 +56,14 @@ export function QRPaymentRequest({
 }: QRPaymentRequestProps): React.ReactElement {
   if (!StrKey.isValidEd25519PublicKey(destination)) {
     return (
-      <div className={`loom-qr-request loom-qr-request--error ${className}`.trim()} role="alert">
-        <div className="loom-qr-error-title">Invalid Stellar address</div>
-        <p className="loom-qr-error-message">
-          The destination must be a valid Stellar public key: 56 characters starting with G, with a
-          valid checksum.
-        </p>
-      </div>
+      <EmptyState
+        variant="error"
+        className={`loom-qr-request loom-qr-request--error ${className}`.trim()}
+        title="Invalid Stellar address"
+        titleClassName="loom-qr-error-title"
+        message="The destination must be a valid Stellar public key: 56 characters starting with G, with a valid checksum."
+        messageClassName="loom-qr-error-message"
+      />
     );
   }
 
@@ -70,36 +72,45 @@ export function QRPaymentRequest({
 
   if (!isNative && (!assetIssuer || !StrKey.isValidEd25519PublicKey(assetIssuer))) {
     return (
-      <div className={`loom-qr-request loom-qr-request--error ${className}`.trim()} role="alert">
-        <div className="loom-qr-error-title">Invalid asset issuer</div>
-        <p className="loom-qr-error-message">
-          Non-native SEP-0007 asset requests ({normalizedAsset}) require a valid Stellar{' '}
-          <code>assetIssuer</code> public key.
-        </p>
-      </div>
+      <EmptyState
+        variant="error"
+        className={`loom-qr-request loom-qr-request--error ${className}`.trim()}
+        title="Invalid asset issuer"
+        titleClassName="loom-qr-error-title"
+        message={
+          <>
+            Non-native SEP-0007 asset requests ({normalizedAsset}) require a valid Stellar{' '}
+            <code>assetIssuer</code> public key.
+          </>
+        }
+        messageClassName="loom-qr-error-message"
+      />
     );
   }
 
   if (amount !== undefined && amount !== '' && !isValidAmount(amount)) {
     return (
-      <div className={`loom-qr-request loom-qr-request--error ${className}`.trim()} role="alert">
-        <div className="loom-qr-error-title">Invalid amount</div>
-        <p className="loom-qr-error-message">
-          Amount must be a positive number with at most 7 decimal places, no larger than
-          922337203685.4775807.
-        </p>
-      </div>
+      <EmptyState
+        variant="error"
+        className={`loom-qr-request loom-qr-request--error ${className}`.trim()}
+        title="Invalid amount"
+        titleClassName="loom-qr-error-title"
+        message="Amount must be a positive number with at most 7 decimal places, no larger than 922337203685.4775807."
+        messageClassName="loom-qr-error-message"
+      />
     );
   }
 
   if (memo && getUtf8ByteLength(memo) > MAX_MEMO_TEXT_BYTES) {
     return (
-      <div className={`loom-qr-request loom-qr-request--error ${className}`.trim()} role="alert">
-        <div className="loom-qr-error-title">Invalid memo</div>
-        <p className="loom-qr-error-message">
-          Stellar text memos cannot exceed {MAX_MEMO_TEXT_BYTES} UTF-8 bytes.
-        </p>
-      </div>
+      <EmptyState
+        variant="error"
+        className={`loom-qr-request loom-qr-request--error ${className}`.trim()}
+        title="Invalid memo"
+        titleClassName="loom-qr-error-title"
+        message={`Stellar text memos cannot exceed ${MAX_MEMO_TEXT_BYTES} UTF-8 bytes.`}
+        messageClassName="loom-qr-error-message"
+      />
     );
   }
 
@@ -138,9 +149,13 @@ export function QRPaymentRequest({
           </div>
         )}
         <div className="loom-qr-dest-label">Destination</div>
-        <div className="loom-qr-dest-value" title={destination}>
-          {destination.substring(0, 6)}...{destination.substring(destination.length - 6)}
-        </div>
+        <TruncatedKey
+          as="div"
+          value={destination}
+          startChars={6}
+          endChars={6}
+          className="loom-qr-dest-value"
+        />
         {memo && (
           <>
             <div className="loom-qr-memo-label">Memo</div>

@@ -115,6 +115,27 @@ describe('injected Horizon and Soroban clients (#169)', () => {
     expect(state.horizonUrls).toEqual([]);
   });
 
+  it('never installs cancellation interceptors on an injected, app-owned client', async () => {
+    // The widgets cancel their own clients through axios interceptors. A
+    // shared client must not get one: it would cancel the host app's later
+    // requests once this widget unmounts or refetches.
+    const use = vi.fn();
+    const httpClient = { CancelToken: class {}, interceptors: { request: { use } } };
+    const balances = fakeHorizon([{ asset_type: 'native', balance: '1.0000000' }]);
+    const shared = Object.assign(balances.server, { httpClient });
+    const ops = Object.assign(fakeOperations([{ records: [payment('1', '1.0000000')] }]), {
+      httpClient,
+    });
+
+    const { unmount } = render(<BalanceCard publicKey={account} horizonServer={shared} />);
+    expect(await screen.findByText('1.0000000')).toBeTruthy();
+    unmount();
+    render(<TransactionHistory publicKey={account} horizonServer={ops} />);
+    expect((await screen.findAllByTestId('tx-row')).length).toBe(1);
+
+    expect(use).not.toHaveBeenCalled();
+  });
+
   it('BalanceCard refetches through a newly injected server on prop update', async () => {
     const first = fakeHorizon([{ asset_type: 'native', balance: '1.0000000' }]);
     const second = fakeHorizon([{ asset_type: 'native', balance: '2.0000000' }]);
