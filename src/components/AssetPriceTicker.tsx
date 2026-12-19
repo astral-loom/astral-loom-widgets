@@ -148,7 +148,6 @@ export function AssetPriceTicker({
       clearInterval(interval);
     };
     // Asset identity is captured via codes/issuers below.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     horizon,
     refreshIntervalMs,
