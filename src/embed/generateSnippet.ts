@@ -319,14 +319,32 @@ export function parseEmbedSearchParams(search: string): EmbedConfig | null {
   }
 }
 
+export const DEFAULT_EMBED_BASE_URL = 'https://astral-loom-widgets.vercel.app';
+
+/**
+ * Validates that a base URL uses http(s) and returns its normalized origin.
+ */
+export function sanitizeEmbedBaseUrl(rawUrl?: string): string {
+  if (!rawUrl) return DEFAULT_EMBED_BASE_URL;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.origin;
+    }
+  } catch {
+    // Fall back to default origin if invalid
+  }
+  return DEFAULT_EMBED_BASE_URL;
+}
+
 /**
  * Generates a standalone HTML iframe embed snippet for host sites.
  */
 export function generateIframeSnippet(
   config: EmbedConfig,
-  embedBaseUrl = 'https://astral-loom-widgets.vercel.app',
+  embedBaseUrl = DEFAULT_EMBED_BASE_URL,
 ): string {
-  const normalizedBase = embedBaseUrl.replace(/\/+$/, '');
+  const normalizedBase = sanitizeEmbedBaseUrl(embedBaseUrl);
   const query = buildEmbedSearchParams(config);
   const src = `${normalizedBase}/?${query}`;
   const height =
@@ -340,7 +358,7 @@ export function generateIframeSnippet(
     `  height="${height}"`,
     `  style="border: 0; border-radius: 10px; overflow: hidden;"`,
     `  loading="lazy"`,
-    `  sandbox="allow-scripts allow-same-origin"`,
+    `  sandbox="allow-scripts"`,
     `></iframe>`,
   ].join('\n');
 }

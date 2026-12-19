@@ -11,6 +11,7 @@ import {
   generateIframeSnippet,
   generateJsxSnippet,
   getDefaultWidgetProps,
+  sanitizeEmbedBaseUrl,
   type AssetBadgeConfig,
   type BalanceCardConfig,
   type EmbedConfig,
@@ -64,15 +65,15 @@ export function EmbedGenerator({
   }, []);
 
   const resolvedEmbedBaseUrl = useMemo(() => {
-    if (embedBaseUrl) return embedBaseUrl;
+    if (embedBaseUrl) return sanitizeEmbedBaseUrl(embedBaseUrl);
     if (
       typeof window !== 'undefined' &&
       window.location?.origin &&
       window.location.origin !== 'null'
     ) {
-      return window.location.origin;
+      return sanitizeEmbedBaseUrl(window.location.origin);
     }
-    return 'https://astral-loom-widgets.vercel.app';
+    return sanitizeEmbedBaseUrl();
   }, [embedBaseUrl]);
 
   const currentConfig: EmbedConfig = useMemo(() => {
@@ -645,7 +646,7 @@ export function EmbedGenerator({
                 src={iframeSandboxSrc}
                 title={`Live Iframe Sandbox for ${selectedWidget}`}
                 height={selectedWidget === 'AssetBadge' ? 110 : 380}
-                sandbox="allow-scripts allow-same-origin"
+                sandbox="allow-scripts"
               />
             )}
           </div>

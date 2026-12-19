@@ -142,7 +142,7 @@ describe('iframe embed helpers', () => {
     expect(html).toContain('src="https://demo.example.com/?');
     expect(html).toContain('widget=AssetBadge');
     expect(html).toContain('theme=dark');
-    expect(html).toContain('sandbox="allow-scripts allow-same-origin"');
+    expect(html).toContain('sandbox="allow-scripts"');
 
     const query = buildEmbedSearchParams(config);
     const parsed = parseEmbedSearchParams(`?${query}`);
