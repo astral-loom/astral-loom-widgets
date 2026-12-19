@@ -77,9 +77,7 @@ describe('AssetPriceTicker', () => {
 
   it('refreshes on interval and cleans up on unmount', async () => {
     vi.useFakeTimers();
-    const fetchMock = mockFetch([
-      { timestamp: 't1', open: '1', close: '1', base_volume: '10' },
-    ]);
+    const fetchMock = mockFetch([{ timestamp: 't1', open: '1', close: '1', base_volume: '10' }]);
     vi.stubGlobal('fetch', fetchMock);
     const clearIntervalSpy = vi.spyOn(globalThis, 'clearInterval');
     const { unmount } = render(

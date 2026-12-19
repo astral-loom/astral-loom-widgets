@@ -1,117 +1,117 @@
 @layer loom {
-.soroban-contract-ui {
-  border: 1px solid var(--loom-border, #e2e8f0);
-  border-radius: var(--loom-radius, 10px);
-  padding: 18px;
-  max-width: 480px;
-  min-width: 0;
-  box-sizing: border-box;
-  overflow-wrap: anywhere;
-  background-color: var(--loom-bg, #ffffff);
-  color: var(--loom-text, #1a202c);
-  font-family: var(--loom-font, system-ui, sans-serif);
-  /* Respond to the widget's own width rather than the viewport. */
-  container-type: inline-size;
-}
+  .soroban-contract-ui {
+    border: 1px solid var(--loom-border, #e2e8f0);
+    border-radius: var(--loom-radius, 10px);
+    padding: 18px;
+    max-width: 480px;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    background-color: var(--loom-bg, #ffffff);
+    color: var(--loom-text, #1a202c);
+    font-family: var(--loom-font, system-ui, sans-serif);
+    /* Respond to the widget's own width rather than the viewport. */
+    container-type: inline-size;
+  }
 
-.soroban-contract-ui .loom-heading {
-  margin-bottom: 14px;
-  font-size: 1.05rem;
-  font-weight: 600;
-}
+  .soroban-contract-ui .loom-heading {
+    margin-bottom: 14px;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
 
-.soroban-contract-ui .form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 12px;
-}
+  .soroban-contract-ui .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
 
-.soroban-contract-ui label {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--loom-text-muted, #64748b);
-}
+  .soroban-contract-ui label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--loom-text-muted, #64748b);
+  }
 
-.soroban-contract-ui input {
-  padding: 8px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--loom-border, #e2e8f0);
-  background: var(--loom-surface, #f8fafc);
-  color: var(--loom-text, #1a202c);
-  font-size: 0.9rem;
-  width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-}
+  .soroban-contract-ui input {
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--loom-border, #e2e8f0);
+    background: var(--loom-surface, #f8fafc);
+    color: var(--loom-text, #1a202c);
+    font-size: 0.9rem;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
 
-.soroban-contract-ui button {
-  padding: 9px 16px;
-  border-radius: 6px;
-  border: none;
-  background: var(--loom-accent, #4f46e5);
-  color: #ffffff;
-  font-weight: 600;
-  cursor: pointer;
-}
+  .soroban-contract-ui button {
+    padding: 9px 16px;
+    border-radius: 6px;
+    border: none;
+    background: var(--loom-accent, #4f46e5);
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+  }
 
-.soroban-contract-ui button:hover:not(:disabled) {
-  background: var(--loom-accent-hover, #4338ca);
-}
+  .soroban-contract-ui button:hover:not(:disabled) {
+    background: var(--loom-accent-hover, #4338ca);
+  }
 
-.soroban-contract-ui button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
+  .soroban-contract-ui button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
 
-.soroban-contract-ui :is(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
-  outline-offset: var(--loom-focus-ring-offset, 2px);
-}
+  .soroban-contract-ui :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+    outline-offset: var(--loom-focus-ring-offset, 2px);
+  }
 
-.soroban-contract-ui .error-box {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: 12px;
-  padding: 10px 12px;
-  border-radius: 6px;
-  background: var(--loom-danger-bg, #fee2e2);
-  color: var(--loom-danger, #b91c1c);
-  font-size: 0.875rem;
-  overflow-wrap: anywhere;
-}
+  .soroban-contract-ui .error-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: var(--loom-danger-bg, #fee2e2);
+    color: var(--loom-danger, #b91c1c);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
 
-.soroban-contract-ui .result-box {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: 12px;
-  padding: 12px;
-  border-radius: 6px;
-  background: var(--loom-surface, #f8fafc);
-  border: 1px solid var(--loom-success, #15803d);
-  font-size: 0.82rem;
-  overflow-x: auto;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
+  .soroban-contract-ui .result-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 6px;
+    background: var(--loom-surface, #f8fafc);
+    border: 1px solid var(--loom-success, #15803d);
+    font-size: 0.82rem;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
 
-.soroban-contract-ui .result-box-content {
-  margin: 0;
-  font-family: inherit;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
+  .soroban-contract-ui .result-box-content {
+    margin: 0;
+    font-family: inherit;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
 
-.soroban-contract-ui .loom-icon {
-  flex-shrink: 0;
-  margin-top: 1px;
-}
+  .soroban-contract-ui .loom-icon {
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
 
-.soroban-contract-ui .loom-icon-success {
-  color: var(--loom-success, #15803d);
-}
+  .soroban-contract-ui .loom-icon-success {
+    color: var(--loom-success, #15803d);
+  }
 }
 
 .soroban-contract-ui input:focus-visible,
