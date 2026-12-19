@@ -11,6 +11,8 @@ import {
   TruncatedKey,
 } from '../primitives';
 import type { HeadingLevel } from '../primitives';
+import { STELLAR_DECIMALS, formatStellarAmount } from '../utils/format';
+import { sanitizeDisplayText } from '../utils/sanitize';
 import { VirtualList } from '../primitives/VirtualList';
 import { ErrorIcon, NetworkIcon } from './StatusIcons';
 import './BalanceCard.css';
@@ -19,6 +21,12 @@ export interface BalanceCardProps {
   publicKey: string;
   network?: NetworkName;
   horizonUrl?: string;
+  /**
+   * A pre-configured Horizon client to use instead of building one from
+   * `horizonUrl` / `network` (for example one behind an authenticated proxy, or
+   * shared with the rest of the app). When given, `horizonUrl` is ignored.
+   */
+  horizonServer?: Horizon.Server;
   className?: string;
   /**
    * Render only the balance rows that are scrolled into view (plus a small
@@ -35,7 +43,7 @@ type Balance = NonNullable<Horizon.AccountResponse['balances']>[number];
 
 function assetLabel(balance: Balance): string {
   if (balance.asset_type === 'native') return 'XLM';
-  if ('asset_code' in balance) return balance.asset_code;
+  if ('asset_code' in balance) return sanitizeDisplayText(balance.asset_code, 12);
   return 'LP Shares';
 }
 
@@ -88,7 +96,12 @@ const BalanceRow = React.memo(function BalanceRow({
         <strong>{code}</strong>
         {issuer && <TruncatedKey value={issuer} className="loom-balance-issuer" />}
       </div>
-      <span className="loom-balance-amount">{balance.balance}</span>
+      <span className="loom-balance-amount">
+        {formatStellarAmount(balance.balance, {
+          minDecimals: STELLAR_DECIMALS,
+          trimTrailingZeros: false,
+        })}
+      </span>
     </li>
   );
 });
@@ -97,6 +110,7 @@ export function BalanceCard({
   publicKey,
   network = 'testnet',
   horizonUrl,
+  horizonServer,
   className = '',
   virtualized = false,
   maxHeight = DEFAULT_LIST_MAX_HEIGHT,
@@ -128,9 +142,12 @@ export function BalanceCard({
       setError(null);
 
       try {
-        const url = horizonUrl || NETWORK_PRESETS[network].horizonUrl;
-        const server = new Horizon.Server(url);
-        cancelOnAbort(server.httpClient, signal);
+        const server =
+          horizonServer ?? new Horizon.Server(horizonUrl || NETWORK_PRESETS[network].horizonUrl);
+        // A widget-owned client is cancelled through its interceptors. An injected
+        // client is shared with the host app and is never modified: an abort only
+        // stops this widget waiting on it (withExponentialRetry races the signal).
+        if (!horizonServer) cancelOnAbort(server.httpClient, signal);
         const account = await withExponentialRetry(
           () => server.accounts().accountId(publicKey).call(),
           { signal },
@@ -156,7 +173,7 @@ export function BalanceCard({
     return () => {
       controller.abort();
     };
-  }, [publicKey, network, horizonUrl]);
+  }, [publicKey, network, horizonUrl, horizonServer]);
 
   return (
     <div className={`loom-balance-card astral-balance-card ${className}`.trim()}>

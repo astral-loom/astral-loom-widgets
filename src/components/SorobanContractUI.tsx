@@ -21,6 +21,12 @@ export interface SorobanContractUIProps {
   contractId: string;
   network?: NetworkName;
   rpcUrl?: string;
+  /**
+   * A pre-configured Soroban RPC client to use instead of building one from
+   * `rpcUrl` / `network`. When given, `rpcUrl` is ignored; `network` still
+   * selects the passphrase the simulated transaction is built for.
+   */
+  sorobanServer?: rpc.Server;
   className?: string;
   headingLevel?: HeadingLevel;
 }
@@ -60,6 +66,7 @@ export function SorobanContractUI({
   contractId,
   network = 'testnet',
   rpcUrl,
+  sorobanServer,
   className = '',
   headingLevel = 3,
 }: SorobanContractUIProps): React.ReactElement {
@@ -96,7 +103,7 @@ export function SorobanContractUI({
 
     try {
       const preset = NETWORK_PRESETS[network];
-      const server = new rpc.Server(rpcUrl ?? preset.rpcUrl);
+      const server = sorobanServer ?? new rpc.Server(rpcUrl ?? preset.rpcUrl);
 
       let parsedArgs: unknown[] = [];
       if (argsStr.trim()) {

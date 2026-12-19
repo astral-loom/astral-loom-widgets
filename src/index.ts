@@ -13,3 +13,15 @@ export { NETWORK_PRESETS, SIMULATION_SOURCE_ACCOUNT } from './network';
 export type { NetworkName, NetworkPreset } from './network';
 export * from './components/StellarErrorAlert';
 export * from './components/StellarPassphraseBadge';
+export {
+  STELLAR_DECIMALS,
+  MAX_STELLAR_STROOPS,
+  parseStellarAmount,
+  formatStellarAmount,
+  formatStroops,
+  compareStellarAmounts,
+  stroopsToDisplayXlm,
+  isPositiveStellarAmount,
+} from './utils/format';
+export type { FormatStellarAmountOptions } from './utils/format';
+export { sanitizeImageUrl, sanitizeDisplayText } from './utils/sanitize';

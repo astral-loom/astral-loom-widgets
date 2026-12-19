@@ -4,6 +4,8 @@ import { Horizon, StrKey } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName } from '../network';
 import { EmptyState, Heading, Skeleton, StatusBadge, truncateKey } from '../primitives';
 import type { HeadingLevel } from '../primitives';
+import { STELLAR_DECIMALS, formatStellarAmount } from '../utils/format';
+import { sanitizeDisplayText } from '../utils/sanitize';
 import { VirtualList } from '../primitives/VirtualList';
 import {
   AccountCreatedIcon,
@@ -22,6 +24,11 @@ export interface TransactionHistoryProps {
   network?: NetworkName;
   /** Optional custom Horizon URL, overrides the network preset */
   horizonUrl?: string;
+  /**
+   * A pre-configured Horizon client to use instead of building one from
+   * `horizonUrl` / `network`. When given, `horizonUrl` is ignored.
+   */
+  horizonServer?: Horizon.Server;
   /** Number of operations to fetch per page (default 10) */
   limit?: number;
   /** Optional extra CSS class */
@@ -74,6 +81,9 @@ const DEFAULT_TABLE_MAX_HEIGHT = 480;
 const VIRTUAL_ROW_STYLE: React.CSSProperties = { height: TX_ROW_HEIGHT };
 const COLUMN_COUNT = 5;
 
+/** Horizon amounts always carry seven decimals; keep them, but format exactly. */
+const EXACT_AMOUNT = { minDecimals: STELLAR_DECIMALS, trimTrailingZeros: false } as const;
+
 function renderTypeIcon(type: string): React.ReactElement {
   switch (type) {
     case 'Receive':
@@ -113,14 +123,14 @@ function processOperations(records: RawOperationRecord[], publicKey: string): Pr
       const isReceive = op.to === publicKey;
       type = isReceive ? 'Receive' : 'Send';
       direction = isReceive ? 'in' : 'out';
-      amount = op.amount ?? '-';
-      asset = op.asset_type === 'native' ? 'XLM' : (op.asset_code ?? '-');
+      amount = formatStellarAmount(op.amount, EXACT_AMOUNT);
+      asset = op.asset_type === 'native' ? 'XLM' : sanitizeDisplayText(op.asset_code, 12) || '-';
       counterparty = isReceive ? (op.from ?? op.source_account) : (op.to ?? '-');
     } else if (op.type === 'create_account') {
       const isFunder = op.funder === publicKey && op.account !== publicKey;
       type = isFunder ? 'Account Funded' : 'Account Created';
       direction = isFunder ? 'out' : 'in';
-      amount = op.starting_balance ?? '-';
+      amount = formatStellarAmount(op.starting_balance, EXACT_AMOUNT);
       asset = 'XLM';
       counterparty = isFunder ? (op.account ?? '-') : (op.funder ?? op.source_account);
     }
@@ -216,6 +226,7 @@ export function TransactionHistory({
   publicKey,
   network = 'testnet',
   horizonUrl,
+  horizonServer,
   limit = 10,
   className = '',
   virtualized = false,
@@ -257,9 +268,13 @@ export function TransactionHistory({
       try {
         setLoading(true);
         setError(null);
-        const server = new Horizon.Server(horizonUrl || NETWORK_PRESETS[network].horizonUrl);
+        const server =
+          horizonServer ?? new Horizon.Server(horizonUrl || NETWORK_PRESETS[network].horizonUrl);
 
-        cancelOnAbort(server.httpClient, signal);
+        // A widget-owned client is cancelled through its interceptors. An injected
+        // client is shared with the host app and is never modified: an abort only
+        // stops this widget waiting on it (withExponentialRetry races the signal).
+        if (!horizonServer) cancelOnAbort(server.httpClient, signal);
         const page = (await withExponentialRetry(
           () => server.operations().forAccount(publicKey).order('desc').limit(limit).call(),
           { signal },
@@ -287,7 +302,7 @@ export function TransactionHistory({
       controller.abort();
       signalRef.current = null;
     };
-  }, [publicKey, network, horizonUrl, limit]);
+  }, [publicKey, network, horizonUrl, horizonServer, limit]);
 
   const handleLoadMore = async () => {
     const signal = signalRef.current;
