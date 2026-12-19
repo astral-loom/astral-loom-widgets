@@ -27,6 +27,10 @@ export interface SorobanContractUIProps {
    * selects the passphrase the simulated transaction is built for.
    */
   sorobanServer?: rpc.Server;
+  /** Initial method name for embedding prefilled contract examples. */
+  initialMethod?: string;
+  /** Initial comma-separated arguments for embedding prefilled contract examples. */
+  initialArgs?: string;
   className?: string;
   headingLevel?: HeadingLevel;
 }
@@ -67,11 +71,13 @@ export function SorobanContractUI({
   network = 'testnet',
   rpcUrl,
   sorobanServer,
+  initialMethod = '',
+  initialArgs = '',
   className = '',
   headingLevel = 3,
 }: SorobanContractUIProps): React.ReactElement {
-  const [method, setMethod] = useState('');
-  const [argsStr, setArgsStr] = useState('');
+  const [method, setMethod] = useState(initialMethod);
+  const [argsStr, setArgsStr] = useState(initialArgs);
   const [result, setResult] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
