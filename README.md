@@ -29,6 +29,7 @@
 | `<SorobanContractUI />` | Interactive form for simulating Soroban smart contract calls with typed arguments (`address:`, `symbol:`, `u32:`, `i128:`, etc.), `scValToNative` BigInt-safe decoding, and restore detection. |
 | `<SorobanStorageViewer />` | Inspects instance, persistent, and temporary contract storage entries via Soroban RPC `getLedgerEntries`, with decoded values, TTL progress, and remaining ledgers/days until archival. |
 | `<AmountInput />` | Precision-safe amount field with 7-decimal enforcement, BigInt min/max validation, a Max button, asset badge, and live fiat preview. |
+| `<PortfolioSummaryCard />` | Aggregated multi-asset portfolio card with pluggable fiat pricing (`priceProvider`), allocation bars, and a zero-balance toggle. Without a price provider it shows a balance-only summary sorted by balance. |
 
 ### 🌍 Ecosystem Architecture
 
