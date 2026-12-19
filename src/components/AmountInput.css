@@ -1,0 +1,142 @@
+.loom-amount-input {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 440px;
+  font-family: var(--loom-font, system-ui, sans-serif);
+  color: var(--loom-text, #1a202c);
+}
+
+.loom-amount-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.loom-amount-required {
+  color: var(--loom-danger, #b91c1c);
+}
+
+.loom-amount-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: var(--loom-radius, 10px);
+  background-color: var(--loom-bg, #ffffff);
+  color: var(--loom-text, #1a202c);
+}
+
+.loom-amount-field:focus-within {
+  border-color: var(--loom-accent, #4f46e5);
+  box-shadow: 0 0 0 3px var(--loom-surface, #f8fafc);
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 1px;
+}
+
+.loom-amount-field--invalid {
+  border-color: var(--loom-danger, #b91c1c);
+}
+
+.loom-amount-field--invalid:focus-within {
+  border-color: var(--loom-danger, #b91c1c);
+  outline-color: var(--loom-danger, #b91c1c);
+}
+
+.loom-amount-field--disabled {
+  background-color: var(--loom-surface, #f8fafc);
+  color: var(--loom-text-muted, #64748b);
+  opacity: 0.65;
+}
+
+.loom-amount-control {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  padding: 4px 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.loom-amount-control:focus {
+  outline: none;
+}
+
+.loom-amount-control::placeholder {
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-amount-control:disabled {
+  cursor: not-allowed;
+}
+
+.loom-amount-asset {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+/* The badge sits inside the field, so drop its own pill chrome and
+   keep the issuer line out of the single-row layout. */
+.loom-amount-asset .loom-asset-badge {
+  border: none;
+  padding: 0;
+  background-color: transparent;
+}
+
+.loom-amount-asset .loom-asset-issuer {
+  display: none;
+}
+
+.loom-amount-max {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: 999px;
+  background: var(--loom-surface, #f8fafc);
+  color: var(--loom-accent, #4f46e5);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.loom-amount-max:hover:not(:disabled) {
+  border-color: var(--loom-accent, #4f46e5);
+  color: var(--loom-accent-hover, #4338ca);
+}
+
+.loom-amount-max:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
+}
+
+.loom-amount-max:disabled {
+  color: var(--loom-text-muted, #64748b);
+  cursor: not-allowed;
+}
+
+.loom-amount-fiat {
+  margin: 0;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-amount-helper {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-amount-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background-color: var(--loom-danger-bg, #fee2e2);
+  color: var(--loom-danger, #b91c1c);
+  font-size: 0.875rem;
+}
