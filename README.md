@@ -27,6 +27,7 @@
 | `<AssetBadge />` | Displays native XLM (inline SVG) or issued assets with truncated issuer keys, anti-spoofing native detection, and graceful icon fallbacks. |
 | `<PaymentForm />` | Send-payment composer with `G...`/`M...` destination validation, asset selection, 7-decimal amount and spendable-balance checks, reserve-aware XLM **Max**, and text/id/hash/return memo support. |
 | `<SorobanContractUI />` | Interactive form for simulating Soroban smart contract calls with typed arguments (`address:`, `symbol:`, `u32:`, `i128:`, etc.), `scValToNative` BigInt-safe decoding, and restore detection. |
+| `<PortfolioDashboard />` | Watch-only, multi-account dashboard: a keyboard-accessible account switcher over a responsive grid of `<BalanceCard />`, `<TransactionHistory />` and a toggleable `<QRPaymentRequest />` receive drawer. |
 | `<SorobanStorageViewer />` | Inspects instance, persistent, and temporary contract storage entries via Soroban RPC `getLedgerEntries`, with decoded values, TTL progress, and remaining ledgers/days until archival. |
 | `<AmountInput />` | Precision-safe amount field with 7-decimal enforcement, BigInt min/max validation, a Max button, asset badge, and live fiat preview. |
 | `<PortfolioSummaryCard />` | Aggregated multi-asset portfolio card with pluggable fiat pricing (`priceProvider`), allocation bars, and a zero-balance toggle. Without a price provider it shows a balance-only summary sorted by balance. |
@@ -121,10 +122,37 @@ export function WalletDashboard({ publicKey, contractId }: { publicKey: string; 
 }
 ```
 
+To watch several accounts at once, drop in `<PortfolioDashboard />`. Switching accounts updates the balances, history and receive QR together. It uses two columns when it is at least 720px wide and one column below that.
+
+```tsx
+import { PortfolioDashboard } from 'astral-loom-widgets';
+
+<PortfolioDashboard
+  accounts={[
+    { publicKey: 'GABC...', label: 'Treasury' },
+    { publicKey: 'GXYZ...', label: 'Savings' },
+  ]}
+  network="testnet"
+  showQrReceive
+  onAccountChange={(account, index) => console.log('Now viewing', account.publicKey, index)}
+/>;
+```
+
 ### 3. Theming
 
 Override any CSS custom property (`--loom-bg`, `--loom-surface`, `--loom-border`, `--loom-text`, `--loom-accent`, etc.) or add `data-loom-theme="dark"` to any parent container.
 
+To generate overrides in code, use the theme helpers:
+
+```tsx
+import { buildLoomThemeCss, loomThemeStyle } from 'astral-loom-widgets';
+
+const overrides = { '--loom-accent': '#ff0066', '--loom-radius': '4px' };
+buildLoomThemeCss(overrides); // ':root {\n  --loom-accent: #ff0066;\n  --loom-radius: 4px;\n}\n'
+<div style={loomThemeStyle(overrides) as React.CSSProperties}>{/* widgets */}</div>;
+```
+
+Try it live in the [Widget Playground](examples/demo-app/), which has a Theme Customizer with a **Copy CSS** button.
 ### 4. Large Accounts
 
 For accounts with hundreds of trustlines or operations, turn on list virtualization. Only the rows scrolled into view (plus a small buffer) are mounted, inside a keyboard-focusable scroll region of `maxHeight` pixels. Screen readers still hear the full size through `aria-setsize` / `aria-posinset` (balances) and `aria-rowcount` / `aria-rowindex` (transactions). Without `virtualized`, every row renders exactly as before.
@@ -182,27 +210,50 @@ The widgets run under a strict CSP with no `'unsafe-eval'` and no `'unsafe-inlin
 
 ---
 
-### 4. Shadow DOM / iframe embedding
+### RTL layout support
 
-Theme tokens are defined on `:root, :host` (and `:host([data-loom-theme='dark'])` for dark mode), so `--loom-*` variables resolve inside a shadow root. Wrap your tree in `LoomPortalProvider` to render overlay content (modals, popovers, toasts) inside a custom container instead of `document.body`:
+All component stylesheets use CSS logical properties (`margin-inline-start/end`, `padding-inline`, `text-align: start/end`), so widgets mirror correctly inside `dir="rtl"` containers (Arabic, Hebrew, Persian locales). Stellar StrKeys, hashes, and numeric amounts stay left-to-right via `direction: ltr; unicode-bidi: isolate`, so addresses never scramble:
 
 ```tsx
-import { LoomPortal, LoomPortalProvider } from 'astral-loom-widgets';
-
-const host = document.querySelector('#widget-host')!;
-const shadowRoot = host.attachShadow({ mode: 'open' });
-
-<LoomPortalProvider container={shadowRoot}>
-  <LoomPortal>
-    <div role="dialog">Overlay inside the shadow root</div>
-  </LoomPortal>
-</LoomPortalProvider>;
+<div dir="rtl" lang="ar">
+  <BalanceCard accountId="G..." />
+</div>
 ```
 
+<<<<<<< HEAD
+<<<<<<< HEAD
 Without a provider, `LoomPortal` renders into `document.body` as before — no breaking change for standard apps. The container also accepts any `HTMLElement`, e.g. a mount point inside an iframe document.
 
+### 4. Code snippets (XDR / JSON / CLI)
+
+`CopyableCodeBlock` renders long base64 XDR blobs, BigInt-formatted JSON, and CLI snippets with a copy button (with `aria-live` confirmation), word-wrap toggle, byte/character count badge, and optional `maxLines` collapsing:
+
+```tsx
+import { CopyableCodeBlock } from 'astral-loom-widgets';
+
+<CopyableCodeBlock code={envelopeXdr} language="xdr" title="Envelope XDR" defaultWrap />;
+<CopyableCodeBlock code={json} language="json" maxLines={10} />;
+```
+=======
+=======
+Without a provider, `LoomPortal` renders into `document.body` as before — no breaking change for standard apps. The container also accepts any `HTMLElement`, e.g. a mount point inside an iframe document.
+### 4. Live DEX price ticker
+
+`AssetPriceTicker` shows the last-trade price, 24h change (arrow + sign + color), and 24h base volume for a pair, sourced from Horizon's `/trade_aggregations` endpoint and refreshed on an interval:
+
+```tsx
+import { AssetPriceTicker } from 'astral-loom-widgets';
+
+<AssetPriceTicker
+  baseAsset={{ code: 'XLM' }}
+  counterAsset={{ code: 'USDC', issuer: 'GA5Z...' }}
+  network="public"
+  refreshIntervalMs={60000}
+/>;
+```
 ## 💡 Interactive Demo
 
+The [`examples/demo-app/`](examples/demo-app/) Widget Playground lets you edit theme tokens live, switch light / dark / high-contrast and networks, and load preset Testnet accounts and contracts in one click. Run it locally or visit [astral-loom-widgets.vercel.app](https://astral-loom-widgets.vercel.app).
 **New: [Cross-package kit + widgets starter](examples/kit-plus-widgets/)** — a React 19/Vite app connecting Freighter, Albedo, or xBull with `astral-loom-kit`, then passing the wallet address directly into the widgets. It also demonstrates kit Soroban reads, `mapStellarError`, and light/dark themes.
 
 See the [widgets-only demo](examples/demo-app/) or visit [astral-loom-widgets.vercel.app](https://astral-loom-widgets.vercel.app).

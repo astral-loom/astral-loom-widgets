@@ -10,6 +10,8 @@
   background-color: var(--loom-bg, #ffffff);
   color: var(--loom-text, #1a202c);
   font-family: var(--loom-font, system-ui, sans-serif);
+  /* Respond to the widget's own width rather than the viewport. */
+  container-type: inline-size;
 }
 
 .soroban-contract-ui .loom-heading {
@@ -60,6 +62,11 @@
 .soroban-contract-ui button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+.soroban-contract-ui :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .soroban-contract-ui .error-box {
@@ -156,4 +163,20 @@
 .soroban-contract-ui :focus-visible {
   outline: 2px solid var(--loom-accent, #4f46e5);
   outline-offset: 2px;
+}
+
+/* Very narrow containers: full-width controls; 16px inputs avoid iOS focus-zoom. */
+@container (max-width: 360px) {
+  .soroban-contract-ui input {
+    font-size: 1rem;
+  }
+
+  .soroban-contract-ui button[type='submit'] {
+    width: 100%;
+  }
+
+  .soroban-contract-ui .result-box,
+  .soroban-contract-ui .error-box {
+    overflow-wrap: anywhere;
+  }
 }

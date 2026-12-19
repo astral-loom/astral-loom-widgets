@@ -3,11 +3,24 @@ import './styles/theme.css';
 export * from './components/BalanceCard';
 export * from './components/TransactionHistory';
 export * from './components/QRPaymentRequest';
+export * from './components/QRPaymentScanner';
 export * from './components/AssetBadge';
 export * from './components/SorobanContractUI';
+export * from './components/EmbedGenerator';
+export * from './embed/generateSnippet';
 export * from './components/AccountSignerEditor';
+export * from './components/ContractMethodSelector';
+export * from './i18n/LoomLocaleProvider';
+export type { LoomMessages } from './i18n/defaultMessages';
 export * from './components/SponsorshipStatusBadge';
-export * from './components/AccountReserveCard';
+export {
+  AccountReserveCard,
+  AccountReserveCardProps,
+  ReserveSubentryRow,
+  ReserveBreakdown,
+  parseXlmToStroops,
+  calculateReserveBreakdown,
+} from './components/AccountReserveCard';
 export * from './theme/LoomIconProvider';
 export * from './components/SorobanStorageViewer';
 export * from './components/PaymentForm';
@@ -41,20 +54,23 @@ export {
 export type { LoomCache, CacheSnapshot } from './data/cache';
 export * from './components/AccountActivityChart';
 export * from './components/LoomErrorBoundary';
+export * from './components/CopyableCodeBlock';
+export * from './components/AssetPriceTicker';
+export {
+  BatchPaymentUploader,
+  RawBatchPaymentRow,
+  BatchPaymentRow,
+  ValidatedBatchRow,
+  AssetTotalSummary,
+  BatchPaymentSummary,
+  BatchParseResult,
+  BatchPaymentUploaderProps,
+  parseAmountToStroops,
+  parseCsvRows,
+  parseJsonRows,
+  parseBatchInput,
+  validateBatchRows,
+  summarizeBatchRows,
+} from './components/BatchPaymentUploader';
 export { NETWORK_PRESETS, SIMULATION_SOURCE_ACCOUNT } from './network';
 export type { NetworkName, NetworkPreset } from './network';
-export * from './components/StellarErrorAlert';
-export * from './components/StellarPassphraseBadge';
-export {
-  STELLAR_DECIMALS,
-  MAX_STELLAR_STROOPS,
-  parseStellarAmount,
-  formatStellarAmount,
-  formatStroops,
-  compareStellarAmounts,
-  stroopsToDisplayXlm,
-  isPositiveStellarAmount,
-} from './utils/format';
-export type { FormatStellarAmountOptions } from './utils/format';
-export { sanitizeImageUrl, sanitizeDisplayText } from './utils/sanitize';
-export * from './components/PortfolioSummaryCard';

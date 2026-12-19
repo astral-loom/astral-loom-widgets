@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Theme helpers `buildLoomThemeCss`, `loomThemeStyle`, `sanitizeLoomThemeOverrides`, `isLoomThemeToken`, `LOOM_THEME_TOKENS` and `LOOM_THEME_DEFAULTS` for generating `--loom-*` overrides (unknown tokens and values that could break out of a declaration are dropped).
+- `examples/demo-app` is now an interactive Widget Playground: collapsible Theme Customizer with live `--loom-accent` / `--loom-bg` / `--loom-surface` / `--loom-radius` editing, light / dark / high-contrast modes, Copy CSS, a network switcher, one-click Testnet account and contract presets, and every widget including `<AccountSignerEditor />` (closes #144).
+
+### Changed
+- `examples/demo-app` splits the Stellar SDK and React into separate chunks, so its production build no longer emits Vite's chunk-size warning.
 - `React.StrictMode` double-effect test suite for every widget and a React 18 / React 19 CI matrix (`test:react-compat`), closes #141.
 - Optional `horizonServer` prop on `<BalanceCard />` and `<TransactionHistory />`, and `sorobanServer` on `<SorobanContractUI />`, so apps can pass a pre-configured or shared SDK client; `horizonUrl` / `rpcUrl` and `NETWORK_PRESETS[network]` still apply when it is omitted (closes #169).
 - Exact amount utilities in `src/utils/format.ts` (`formatStellarAmount`, `compareStellarAmounts`, `stroopsToDisplayXlm`, `parseStellarAmount`), built on string and `BigInt` math across the full int64 stroop range (closes #167).
