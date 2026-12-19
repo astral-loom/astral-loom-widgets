@@ -24,6 +24,18 @@ We welcome contributions to `astral-loom-widgets`! Please follow these guideline
    npm run build
    ```
 
+### React 18 / React 19 compatibility
+
+The package supports `react >= 18`. CI runs the `react-compat` matrix job against both majors. To reproduce locally:
+
+```bash
+npm install --no-save react@18 react-dom@18 @types/react@18 @types/react-dom@18
+npm run test:react-compat   # typecheck + tests (incl. StrictMode suite) + build
+npm ci                      # restore React 19
+```
+
+Every widget must be covered by `src/__tests__/strict-mode.test.tsx`.
+
 ## Component Guidelines
 
 - **Styling:** Use external CSS files with `--loom-*` CSS custom properties (`src/styles/theme.css`) so components support light/dark themes and consumer customization.
