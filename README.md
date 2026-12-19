@@ -30,6 +30,7 @@
 | `<SorobanStorageViewer />` | Inspects instance, persistent, and temporary contract storage entries via Soroban RPC `getLedgerEntries`, with decoded values, TTL progress, and remaining ledgers/days until archival. |
 | `<AmountInput />` | Precision-safe amount field with 7-decimal enforcement, BigInt min/max validation, a Max button, asset badge, and live fiat preview. |
 | `<PortfolioSummaryCard />` | Aggregated multi-asset portfolio card with pluggable fiat pricing (`priceProvider`), allocation bars, and a zero-balance toggle. Without a price provider it shows a balance-only summary sorted by balance. |
+| `<FriendbotFaucetButton />` | Drop-in Testnet / Futurenet Friendbot funding button (mainnet is rejected) with `StrKey` validation, abort-on-unmount, friendly "already funded" and error messages, and a configurable cooldown. |
 
 ### 🌍 Ecosystem Architecture
 
@@ -93,6 +94,7 @@ import {
   SorobanContractUI,
   PaymentForm,
   AmountInput,
+  FriendbotFaucetButton,
 } from 'astral-loom-widgets';
 
 export function WalletDashboard({ publicKey, contractId }: { publicKey: string; contractId: string }) {
@@ -112,6 +114,7 @@ export function WalletDashboard({ publicKey, contractId }: { publicKey: string; 
         }}
       />
       <AmountInput assetCode="XLM" maxAmount="100" fiatRate={0.12} />
+      <FriendbotFaucetButton publicKey={publicKey} network="testnet" cooldownMs={30000} />
     </div>
   );
 }
