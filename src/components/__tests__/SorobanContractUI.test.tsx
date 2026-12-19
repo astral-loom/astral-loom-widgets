@@ -193,3 +193,63 @@ describe('SorobanContractUI', () => {
     );
   });
 });
+
+describe('SorobanContractUI accessibility', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('explains the disabled submit button and marks the method as required', () => {
+    render(<SorobanContractUI contractId={validContractId} />);
+    const submit = screen.getByRole('button', { name: 'Simulate Invocation' });
+    expect((submit as HTMLButtonElement).disabled).toBe(true);
+    const hintId = submit.getAttribute('aria-describedby') as string;
+    expect(document.getElementById(hintId)?.textContent).toContain('Enter a method name');
+    expect(screen.getByLabelText('Method Name').getAttribute('aria-required')).toBe('true');
+
+    fireEvent.change(screen.getByLabelText('Method Name'), { target: { value: 'balance' } });
+    expect(submit.hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  it('moves focus to the labelled result region after a successful simulation', async () => {
+    state.simulateMock.mockResolvedValueOnce({
+      id: '1',
+      latestLedger: 1,
+      minResourceFee: '1',
+      transactionData: {},
+      result: { retval: nativeToScVal(7, { type: 'u32' }), auth: [] },
+    });
+    render(<SorobanContractUI contractId={validContractId} />);
+    fireEvent.change(screen.getByLabelText('Method Name'), { target: { value: 'count' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Simulate Invocation' }));
+
+    const region = await screen.findByRole('region', { name: 'Simulation result' });
+    expect(region.textContent).toContain('Simulation Success');
+    expect(document.activeElement).toBe(region);
+  });
+
+  it('flags the form busy while simulating and announces it politely', async () => {
+    let finish!: () => void;
+    state.simulateMock.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = () => resolve({ id: '1', latestLedger: 1, error: 'boom' });
+      }),
+    );
+    const { container } = render(<SorobanContractUI contractId={validContractId} />);
+    fireEvent.change(screen.getByLabelText('Method Name'), { target: { value: 'count' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Simulate Invocation' }));
+
+    expect(container.querySelector('form')?.getAttribute('aria-busy')).toBe('true');
+    expect(screen.getByRole('status').textContent).toContain('Simulating');
+
+    await act(async () => {
+      finish();
+    });
+    expect((await screen.findByRole('alert')).textContent).toContain('boom');
+    expect(container.querySelector('form')?.getAttribute('aria-busy')).toBe('false');
+  });
+});

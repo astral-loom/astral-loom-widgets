@@ -84,7 +84,14 @@ export function SorobanContractUI({
 
   const methodInputId = useId();
   const argsInputId = useId();
+  const submitHintId = useId();
   const active = useRef<AbortController | null>(null);
+  const resultRef = useRef<HTMLPreElement | null>(null);
+
+  // Move focus to the result once a simulation completes so keyboard and screen-reader users land on it.
+  useEffect(() => {
+    if (result) resultRef.current?.focus();
+  }, [result]);
 
   useEffect(() => {
     setLoading(false);
@@ -98,7 +105,7 @@ export function SorobanContractUI({
   const simulateCall = async (e?: React.FormEvent) => {
     e?.preventDefault();
     const trimmedMethod = method.trim();
-    if (!trimmedMethod || !isValidContract) return;
+    if (!trimmedMethod || !isValidContract || loading) return;
 
     active.current?.abort();
     active.current = new AbortController();
@@ -190,6 +197,7 @@ export function SorobanContractUI({
     <form
       className={`soroban-contract-ui loom-soroban-ui ${className}`.trim()}
       onSubmit={simulateCall}
+      aria-busy={loading}
     >
       <Heading level={headingLevel}>Soroban Contract: {truncateKey(contractId, 8, 8, 20)}</Heading>
 
@@ -200,6 +208,8 @@ export function SorobanContractUI({
           type="text"
           value={method}
           onChange={(e) => setMethod(e.target.value)}
+          aria-required="true"
+          autoComplete="off"
           placeholder="e.g. balance"
         />
       </div>
@@ -211,13 +221,24 @@ export function SorobanContractUI({
           type="text"
           value={argsStr}
           onChange={(e) => setArgsStr(e.target.value)}
+          autoComplete="off"
           placeholder='e.g. "address:G...", "i128:1000", 42'
         />
       </div>
 
-      <button type="submit" disabled={loading || !method.trim()}>
+      <button
+        type="submit"
+        disabled={loading || !method.trim()}
+        aria-describedby={!method.trim() ? submitHintId : undefined}
+      >
         {loading ? 'Simulating...' : 'Simulate Invocation'}
       </button>
+      <span id={submitHintId} className="loom-sr-only">
+        Enter a method name to enable simulation.
+      </span>
+      <span className="loom-sr-only" role="status" aria-live="polite">
+        {loading ? 'Simulating contract call' : ''}
+      </span>
 
       {error && (
         <EmptyState variant="error" className="error-box">
@@ -228,7 +249,15 @@ export function SorobanContractUI({
       {result && (
         <div className="result-box" role="status">
           <SuccessIcon className="loom-icon-success" />
-          <pre className="result-box-content">{result}</pre>
+          <pre
+            ref={resultRef}
+            className="result-box-content"
+            tabIndex={-1}
+            role="region"
+            aria-label="Simulation result"
+          >
+            {result}
+          </pre>
         </div>
       )}
     </form>

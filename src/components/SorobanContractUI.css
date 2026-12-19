@@ -106,3 +106,10 @@
   color: var(--loom-success, #15803d);
 }
 }
+
+.soroban-contract-ui input:focus-visible,
+.soroban-contract-ui button:focus-visible,
+.soroban-contract-ui .result-box:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
+}

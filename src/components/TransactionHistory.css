@@ -138,4 +138,22 @@
   z-index: 1;
   background-color: var(--loom-bg, #ffffff);
 }
+
+.loom-tx-row-interactive {
+  cursor: pointer;
+}
+
+.loom-tx-row-interactive:hover {
+  background: var(--loom-surface, #f1f5f9);
+}
+
+.loom-tx-row-interactive:focus-visible,
+.loom-load-more-btn:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: -2px;
+}
+
+.loom-load-more-btn:focus-visible {
+  outline-offset: 2px;
+}
 }

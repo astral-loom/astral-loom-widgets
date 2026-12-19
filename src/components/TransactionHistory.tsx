@@ -43,6 +43,21 @@ export interface TransactionHistoryProps {
   maxHeight?: number;
   /** Heading level for the transaction history title (default 3) */
   headingLevel?: HeadingLevel;
+  /**
+   * Optional row action. When provided, rows become keyboard-interactive: a single Tab stop
+   * (roving tabindex), ArrowUp/ArrowDown/Home/End to move between rows, Enter/Space to activate.
+   */
+  onRowActivate?: (record: TransactionHistoryRecord) => void;
+}
+
+export interface TransactionHistoryRecord {
+  id: string;
+  date: string;
+  type: string;
+  direction: 'in' | 'out' | 'neutral';
+  amount: string;
+  asset: string;
+  counterparty: string;
 }
 
 interface ProcessedPayment {
@@ -151,11 +166,11 @@ function TableHead({ virtual }: { virtual: boolean }): React.ReactElement {
   return (
     <thead>
       <tr aria-rowindex={virtual ? 1 : undefined}>
-        <th>Date</th>
-        <th>Type</th>
-        <th>Counterparty</th>
-        <th>Asset</th>
-        <th>Amount</th>
+        <th scope="col">Date</th>
+        <th scope="col">Type</th>
+        <th scope="col">Counterparty</th>
+        <th scope="col">Asset</th>
+        <th scope="col">Amount</th>
       </tr>
     </thead>
   );
@@ -165,17 +180,38 @@ interface TxRowProps {
   payment: ProcessedPayment;
   /** 1-based row index within the whole table, set only when virtualized. */
   rowIndex?: number;
+  interactive?: boolean;
+  active?: boolean;
+  rowRef?: (el: HTMLTableRowElement | null) => void;
+  onFocus?: () => void;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLTableRowElement>) => void;
+  onActivate?: () => void;
 }
 
 /**
  * One operation row. Memoized so loading more pages or other state changes do
  * not re-render rows that are already on screen.
  */
-const TxRow = React.memo(function TxRow({ payment, rowIndex }: TxRowProps): React.ReactElement {
+const TxRow = React.memo(function TxRow({
+  payment,
+  rowIndex,
+  interactive = false,
+  active = false,
+  rowRef,
+  onFocus,
+  onKeyDown,
+  onActivate,
+}: TxRowProps): React.ReactElement {
   return (
     <tr
+      ref={rowRef}
       data-testid="tx-row"
       aria-rowindex={rowIndex}
+      className={interactive ? 'loom-tx-row-interactive' : undefined}
+      tabIndex={interactive ? (active ? 0 : -1) : undefined}
+      onFocus={onFocus}
+      onKeyDown={onKeyDown}
+      onClick={onActivate}
       style={rowIndex !== undefined ? VIRTUAL_ROW_STYLE : undefined}
     >
       <td>{payment.date}</td>
@@ -232,6 +268,7 @@ export function TransactionHistory({
   virtualized = false,
   maxHeight = DEFAULT_TABLE_MAX_HEIGHT,
   headingLevel = 3,
+  onRowActivate,
 }: TransactionHistoryProps): React.ReactElement {
   const [payments, setPayments] = useState<ProcessedPayment[]>([]);
   const [loading, setLoading] = useState(false);
@@ -240,6 +277,8 @@ export function TransactionHistory({
   const [error, setError] = useState<string | null>(null);
   const nextPageRef = useRef<(() => Promise<OperationsPage>) | null>(null);
   const signalRef = useRef<AbortSignal | null>(null);
+  const rowRefs = useRef<Array<HTMLTableRowElement | null>>([]);
+  const [activeRow, setActiveRow] = useState(0);
 
   useEffect(() => {
     setLoadingMore(false);
@@ -327,6 +366,44 @@ export function TransactionHistory({
     }
   };
 
+  const interactive = typeof onRowActivate === 'function';
+  const currentRow = Math.min(activeRow, Math.max(payments.length - 1, 0));
+
+  const focusRow = (index: number) => {
+    const target = Math.max(0, Math.min(index, payments.length - 1));
+    setActiveRow(target);
+    rowRefs.current[target]?.focus();
+  };
+
+  const handleRowKeyDown = (e: React.KeyboardEvent<HTMLTableRowElement>, index: number) => {
+    if (!interactive || e.target !== e.currentTarget) return;
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault();
+        focusRow(index + 1);
+        break;
+      case 'ArrowUp':
+        e.preventDefault();
+        focusRow(index - 1);
+        break;
+      case 'Home':
+        e.preventDefault();
+        focusRow(0);
+        break;
+      case 'End':
+        e.preventDefault();
+        focusRow(payments.length - 1);
+        break;
+      case 'Enter':
+      case ' ': {
+        e.preventDefault();
+        const record = payments[index];
+        if (record) onRowActivate?.(record);
+        break;
+      }
+    }
+  };
+
   if (!publicKey) {
     return (
       <EmptyState className={`loom-tx-history loom-empty ${className}`.trim()}>
@@ -376,12 +453,30 @@ export function TransactionHistory({
                   className="loom-tx-table loom-tx-table--virtual"
                   aria-rowcount={payments.length + 1}
                 >
+                  <caption className="loom-sr-only">
+                    Recent transactions for account {truncateKey(publicKey)}
+                  </caption>
                   <TableHead virtual />
                   <tbody>
                     <SpacerRow height={offsetBefore} />
-                    {payments.slice(start, end).map((payment, i) => (
-                      <TxRow key={payment.id} payment={payment} rowIndex={start + i + 2} />
-                    ))}
+                    {payments.slice(start, end).map((payment, i) => {
+                      const index = start + i;
+                      return (
+                        <TxRow
+                          key={payment.id}
+                          payment={payment}
+                          rowIndex={index + 2}
+                          interactive={interactive}
+                          active={index === currentRow}
+                          rowRef={(el) => {
+                            rowRefs.current[index] = el;
+                          }}
+                          onFocus={interactive ? () => setActiveRow(index) : undefined}
+                          onKeyDown={interactive ? (e) => handleRowKeyDown(e, index) : undefined}
+                          onActivate={interactive ? () => onRowActivate?.(payment) : undefined}
+                        />
+                      );
+                    })}
                     <SpacerRow height={offsetAfter} />
                   </tbody>
                 </table>
@@ -395,10 +490,24 @@ export function TransactionHistory({
               tabIndex={0}
             >
               <table className="loom-tx-table">
+                <caption className="loom-sr-only">
+                  Recent transactions for account {truncateKey(publicKey)}
+                </caption>
                 <TableHead virtual={false} />
                 <tbody>
-                  {payments.map((payment) => (
-                    <TxRow key={payment.id} payment={payment} />
+                  {payments.map((payment, index) => (
+                    <TxRow
+                      key={payment.id}
+                      payment={payment}
+                      interactive={interactive}
+                      active={index === currentRow}
+                      rowRef={(el) => {
+                        rowRefs.current[index] = el;
+                      }}
+                      onFocus={interactive ? () => setActiveRow(index) : undefined}
+                      onKeyDown={interactive ? (e) => handleRowKeyDown(e, index) : undefined}
+                      onActivate={interactive ? () => onRowActivate?.(payment) : undefined}
+                    />
                   ))}
                 </tbody>
               </table>
