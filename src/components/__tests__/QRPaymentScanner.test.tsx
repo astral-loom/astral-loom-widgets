@@ -12,8 +12,7 @@ function createMockStream() {
     stop: vi.fn(),
     kind: 'video',
   };
-  const stream =
-    typeof MediaStream !== 'undefined' ? new MediaStream() : ({} as MediaStream);
+  const stream = typeof MediaStream !== 'undefined' ? new MediaStream() : ({} as MediaStream);
   Object.defineProperty(stream, 'getTracks', {
     value: () => [track],
     configurable: true,
@@ -206,12 +205,7 @@ describe('QRPaymentScanner', () => {
     const onError = vi.fn();
 
     render(
-      <QRPaymentScanner
-        onScan={onScan}
-        onError={onError}
-        decoder={decoder}
-        defaultMode="camera"
-      />,
+      <QRPaymentScanner onScan={onScan} onError={onError} decoder={decoder} defaultMode="camera" />,
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Start Camera' }));

@@ -36,8 +36,7 @@ export interface Sep0007TxRequest {
 export type ParsedSep0007Request = Sep0007PayRequest | Sep0007TxRequest;
 
 export type Sep0007ParseResult =
-  | { ok: true; value: ParsedSep0007Request }
-  | { ok: false; error: string };
+  { ok: true; value: ParsedSep0007Request } | { ok: false; error: string };
 
 export type QRImageSource = HTMLVideoElement | ImageBitmap | HTMLImageElement | File | Blob;
 
@@ -203,7 +202,8 @@ export function parseSep0007Uri(rawUri: string): Sep0007ParseResult {
   if (!destination || !StrKey.isValidEd25519PublicKey(destination)) {
     return {
       ok: false,
-      error: 'Invalid destination: must be a valid 56-character Stellar public key starting with G.',
+      error:
+        'Invalid destination: must be a valid 56-character Stellar public key starting with G.',
     };
   }
 
@@ -344,8 +344,7 @@ export function QRPaymentScanner({
   const cameraSupported = hasCameraSupport(decoder);
   const imageDecoderSupported = hasImageDecoderSupport(decoder);
 
-  const initialMode: ScannerMode =
-    defaultMode ?? (cameraSupported ? 'camera' : 'paste');
+  const initialMode: ScannerMode = defaultMode ?? (cameraSupported ? 'camera' : 'paste');
 
   const [mode, setMode] = useState<ScannerMode>(initialMode);
   const [isScanning, setIsScanning] = useState(false);
@@ -593,10 +592,7 @@ export function QRPaymentScanner({
   };
 
   return (
-    <div
-      className={`loom-qr-scanner ${className}`.trim()}
-      aria-label="SEP-0007 QR Payment Scanner"
-    >
+    <div className={`loom-qr-scanner ${className}`.trim()} aria-label="SEP-0007 QR Payment Scanner">
       <div className="loom-qr-scanner-header">
         <h3 className="loom-qr-scanner-title">Scan Stellar Payment</h3>
         <div
@@ -732,10 +728,7 @@ export function QRPaymentScanner({
               value={pastedUri}
               onChange={(e) => setPastedUri(e.target.value)}
             />
-            <button
-              type="submit"
-              className="loom-qr-scanner-btn loom-qr-scanner-btn--primary"
-            >
+            <button type="submit" className="loom-qr-scanner-btn loom-qr-scanner-btn--primary">
               Parse URI
             </button>
           </form>
@@ -788,9 +781,7 @@ export function QRPaymentScanner({
               />
               {lastScanned.memo && (
                 <>
-                  <div className="loom-qr-scanner-field-label">
-                    Memo ({lastScanned.memoType})
-                  </div>
+                  <div className="loom-qr-scanner-field-label">Memo ({lastScanned.memoType})</div>
                   <div className="loom-qr-scanner-mono">{lastScanned.memo}</div>
                 </>
               )}
