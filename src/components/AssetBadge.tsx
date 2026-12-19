@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { sanitizeDisplayText, sanitizeImageUrl } from '../utils/sanitize';
+import { TruncatedKey } from '../primitives';
 import './AssetBadge.css';
 
 export interface AssetBadgeProps {
@@ -6,7 +8,11 @@ export interface AssetBadgeProps {
   assetCode: string;
   /** The asset issuer's public key (omit only for native XLM) */
   issuer?: string;
-  /** Optional URL to the asset's icon */
+  /**
+   * Optional URL to the asset's icon. Only `https:` URLs and same-origin `/` paths
+   * are rendered; anything else (script URLs, `data:` and so on) shows the
+   * fallback glyph instead.
+   */
   iconUrl?: string;
   /** Size of the badge */
   size?: 'sm' | 'md' | 'lg';
@@ -14,10 +20,8 @@ export interface AssetBadgeProps {
   className?: string;
 }
 
-function truncateIssuer(issuer: string): string {
-  if (issuer.length <= 12) return issuer;
-  return `${issuer.substring(0, 4)}...${issuer.substring(issuer.length - 4)}`;
-}
+/** Stellar asset codes are at most 12 characters (alphanum12). */
+const MAX_ASSET_CODE_LENGTH = 12;
 
 const NativeStellarIcon: React.FC = () => (
   <svg
@@ -48,15 +52,20 @@ export function AssetBadge({
 }: AssetBadgeProps): React.ReactElement {
   const [imgFailed, setImgFailed] = useState(false);
 
+  // Asset codes and icon URLs come from untrusted metadata (stellar.toml, the
+  // ledger), so both are sanitized before they reach the DOM.
+  const safeIconUrl = sanitizeImageUrl(iconUrl);
+  const displayCode = sanitizeDisplayText(assetCode, MAX_ASSET_CODE_LENGTH);
+
   // Only native when NO issuer is specified AND the asset code is XLM
-  const isNative = !issuer && assetCode.trim().toUpperCase() === 'XLM';
+  const isNative = !issuer && displayCode.toUpperCase() === 'XLM';
 
   return (
     <div className={`loom-asset-badge loom-asset-badge-${size} ${className}`.trim()}>
-      {iconUrl && !imgFailed ? (
+      {safeIconUrl && !imgFailed ? (
         <img
-          src={iconUrl}
-          alt={assetCode}
+          src={safeIconUrl}
+          alt={displayCode}
           className="loom-asset-icon"
           onError={() => setImgFailed(true)}
         />
@@ -64,16 +73,12 @@ export function AssetBadge({
         <NativeStellarIcon />
       ) : (
         <div className="loom-asset-icon-fallback" aria-hidden="true">
-          {assetCode.trim().substring(0, 1).toUpperCase() || '?'}
+          {Array.from(displayCode)[0]?.toUpperCase() || '?'}
         </div>
       )}
       <div className="loom-asset-info">
-        <span className="loom-asset-code">{assetCode}</span>
-        {issuer && (
-          <span className="loom-asset-issuer" title={issuer}>
-            {truncateIssuer(issuer)}
-          </span>
-        )}
+        <span className="loom-asset-code">{displayCode}</span>
+        {issuer && <TruncatedKey value={issuer} className="loom-asset-issuer" />}
         {isNative && <span className="loom-asset-issuer">Native</span>}
       </div>
     </div>

@@ -5,8 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "lint": "eslint src/",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"*.{json,html,ts}\" README.md",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^17.4.0",
@@ -15,10 +19,17 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
-    "@vitejs/plugin-react": "^4.3.1",
-    "typescript": "^5.5.3",
-    "vite": "^5.4.1"
+    "@vitejs/plugin-react": "^4.7.0",
+    "eslint": "^10.8.1",
+    "happy-dom": "^21.0.3",
+    "prettier": "^3.9.10",
+    "typescript": "^5.5.4",
+    "vite": "^6.4.0",
+    "vitest": "^5.1.2"
   }
 }
