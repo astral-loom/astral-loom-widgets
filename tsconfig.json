@@ -15,5 +15,5 @@
     "jsx": "react-jsx"
   },
   "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist", "**/__tests__", "**/*.test.ts", "**/*.test.tsx"]
+  "exclude": ["node_modules", "dist", "src/test-utils", "**/__tests__", "**/*.test.ts", "**/*.test.tsx"]
 }
