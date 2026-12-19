@@ -562,6 +562,7 @@ export function BatchPaymentUploader({
           accept=".csv,.json,text/csv,application/json"
           className="loom-batch-file-input"
           disabled={disabled || isSubmitting}
+          onClick={(e) => e.stopPropagation()}
           onChange={handleFileChange}
           aria-label="Choose CSV or JSON file"
         />

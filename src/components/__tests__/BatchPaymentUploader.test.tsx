@@ -194,8 +194,78 @@ describe('BatchPaymentUploader', () => {
     expect(parseAmountToStroops('-5')).toBeNull();
     expect(parseAmountToStroops('1.12345678')).toBeNull();
     expect(formatStroops(1n)).toBe('0.0000001');
+    expect(formatStroops(-1n)).toBe('-0.0000001');
     expect(formatStroops(123_450_000n)).toBe('12.345');
     expect(formatStroops(100_000_000n)).toBe('10');
     expect(parseBatchInput('').rows).toHaveLength(0);
+    expect(parseBatchInput('   \n  ').rows).toHaveLength(0);
+  });
+
+  it('handles drag-and-drop JSON upload, keyboard dropzone trigger, and Clear button', async () => {
+    render(<BatchPaymentUploader onConfirmBatch={vi.fn()} />);
+
+    const dropzone = screen.getByRole('button', { name: /Upload CSV or JSON file/i });
+    fireEvent.dragOver(dropzone);
+    fireEvent.dragLeave(dropzone);
+
+    const jsonContent = JSON.stringify([
+      { address: DEST_A, amount: 15.5, asset_code: 'USDC', asset_issuer: ISSUER_USDC },
+      'not-an-object',
+    ]);
+    const jsonFile = new File([jsonContent], 'payouts.json', { type: 'application/json' });
+
+    await act(async () => {
+      fireEvent.drop(dropzone, { dataTransfer: { files: [jsonFile] } });
+    });
+
+    expect(screen.getByTestId('uploaded-filename').textContent).toContain('payouts.json');
+    expect(screen.getByTestId('valid-count').textContent).toBe('1');
+    expect(screen.getByTestId('invalid-count').textContent).toBe('1');
+    expect(screen.getByText('Row must be a JSON object.')).toBeDefined();
+
+    // Keyboard activation on dropzone
+    fireEvent.keyDown(dropzone, { key: 'Enter' });
+    fireEvent.keyDown(dropzone, { key: ' ' });
+
+    // Clear resets state
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(screen.queryByTestId('batch-summary')).toBeNull();
+  });
+
+  it('validates escaped CSV quotes, CRLF, missing fields, invalid asset codes and issuers, and submit errors', async () => {
+    const onConfirmBatch = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('Network timeout'))
+      .mockRejectedValueOnce('unknown');
+
+    render(<BatchPaymentUploader onConfirmBatch={onConfirmBatch} skipInvalid />);
+
+    const csv = [
+      `"${DEST_A}","1.5","""BAD""","INVALID_ISSUER"`,
+      `,10`,
+      `${DEST_A},`,
+      `${DEST_B},2,USDC,${ISSUER_USDC}`,
+    ].join('\r\n');
+
+    const textarea = screen.getByLabelText(/Or paste CSV \/ JSON rows/i);
+    fireEvent.change(textarea, { target: { value: csv } });
+
+    expect(screen.getByText('Asset code must be 1–12 alphanumeric characters.')).toBeDefined();
+    expect(screen.getByText('Invalid asset issuer StrKey.')).toBeDefined();
+    expect(screen.getByText('Destination StrKey is required.')).toBeDefined();
+    expect(screen.getByText('Amount is required.')).toBeDefined();
+
+    const confirmBtn = screen.getByRole('button', { name: /Confirm Batch \(1\)/i });
+    await act(async () => {
+      fireEvent.click(confirmBtn);
+    });
+    expect(screen.getByTestId('submit-error').textContent).toContain('Network timeout');
+
+    await act(async () => {
+      fireEvent.click(confirmBtn);
+    });
+    expect(screen.getByTestId('submit-error').textContent).toContain(
+      'Failed to submit batch payment.',
+    );
   });
 });
