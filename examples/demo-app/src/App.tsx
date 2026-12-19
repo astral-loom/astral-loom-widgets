@@ -1,210 +1,119 @@
-import { useMemo, useState } from 'react'
-import type { CSSProperties } from 'react'
-import 'astral-loom-widgets/styles.css'
+import { useState } from 'react';
+import 'astral-loom-widgets/styles.css';
 import {
-  AccountSignerEditor,
   AssetBadge,
   BalanceCard,
   QRPaymentRequest,
   SorobanContractUI,
   TransactionHistory,
-  loomThemeStyle,
-} from 'astral-loom-widgets'
-import type {
-  AccountSigner,
-  AccountThresholds,
-  LoomThemeOverrides,
-  NetworkName,
-  SignerUpdatePlan,
-} from 'astral-loom-widgets'
-import { ThemeCustomizer } from './ThemeCustomizer'
-import {
-  DEMO_USDC_ISSUER,
-  HIGH_CONTRAST_TOKENS,
-  NETWORKS,
-  PRESET_ACCOUNTS,
-  PRESET_CONTRACTS,
-  type ThemeMode,
-} from './playground'
-import './App.css'
+} from 'astral-loom-widgets';
+import { SorobanSandbox } from './SorobanSandbox';
+import './styles/theme.css';
+import './App.css';
 
-const DEFAULT_ACCOUNT = PRESET_ACCOUNTS[0]!.publicKey
-const DEFAULT_CONTRACT = PRESET_CONTRACTS[0]!.contractId
-
-const SAMPLE_SIGNERS: AccountSigner[] = [
-  { key: DEMO_USDC_ISSUER, weight: 1 },
-]
-const SAMPLE_THRESHOLDS: AccountThresholds = {
-  masterWeight: 1,
-  lowThreshold: 0,
-  medThreshold: 1,
-  highThreshold: 2,
-}
+const DEMO_PUBLIC_KEY = 'GDQSBJVACLYWVUCWIKHNEMWUOMCS5N44OBGKH4BFZKE53NDENXFAECST';
+const DEMO_USDC_ISSUER = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
+const DEMO_CONTRACT_ID = 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC';
 
 function App() {
-  const [publicKey, setPublicKey] = useState(DEFAULT_ACCOUNT)
-  const [contractId, setContractId] = useState(DEFAULT_CONTRACT)
-  const [network, setNetwork] = useState<NetworkName>('testnet')
-  const [mode, setMode] = useState<ThemeMode>('dark')
-  const [overrides, setOverrides] = useState<LoomThemeOverrides>({})
-  const [signerPlan, setSignerPlan] = useState<SignerUpdatePlan | null>(null)
-
-  // Inline custom properties on the wrapper beat theme.css, so every widget
-  // below re-renders with the new tokens on the next paint.
-  const themeStyle = useMemo(
-    () =>
-      loomThemeStyle({
-        ...(mode === 'high-contrast' ? HIGH_CONTRAST_TOKENS : {}),
-        ...overrides,
-      }) as CSSProperties,
-    [mode, overrides],
-  )
-
-  const loadPreset = (key: string) => {
-    setPublicKey(key)
-    setNetwork('testnet')
-  }
+  const [publicKey, setPublicKey] = useState(DEMO_PUBLIC_KEY);
+  const [darkTheme, setDarkTheme] = useState(true);
 
   return (
-    <div className="page" data-loom-theme={mode} style={themeStyle}>
+    <div className="page" data-loom-theme={darkTheme ? 'dark' : 'light'}>
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
       <header className="header">
         <div className="header-inner">
           <span className="logo">Astral Loom Widgets</span>
-          <nav className="header-links" aria-label="Project links">
-            <a href="https://github.com/astral-loom/astral-loom-widgets" target="_blank" rel="noreferrer">
+          <nav className="header-links" aria-label="Main navigation">
+            <button
+              type="button"
+              aria-label={`Switch to ${darkTheme ? 'light' : 'dark'} theme`}
+              onClick={() => setDarkTheme((prev) => !prev)}
+              style={{
+                background: 'transparent',
+                border: '1px solid currentColor',
+                color: 'inherit',
+                borderRadius: '6px',
+                padding: '4px 10px',
+                cursor: 'pointer',
+              }}
+            >
+              {darkTheme ? 'Light Mode' : 'Dark Mode'}
+            </button>
+            <a
+              href="https://github.com/astral-loom/astral-loom-widgets"
+              target="_blank"
+              rel="noreferrer"
+            >
               GitHub
             </a>
-            <a href="https://www.npmjs.com/package/astral-loom-widgets" target="_blank" rel="noreferrer">
+            <a
+              href="https://www.npmjs.com/package/astral-loom-widgets"
+              target="_blank"
+              rel="noreferrer"
+            >
               npm
             </a>
           </nav>
         </div>
       </header>
 
-      <main className="main">
+      <main className="main" id="main-content">
         <section className="intro">
-          <h1>Widget Playground</h1>
+          <h1>Astral Loom Widgets</h1>
           <p>
-            Every Stellar &amp; Soroban widget, live against the network you pick. Tweak the theme
-            tokens and copy the CSS override when you like what you see.
+            Interactive live showcase of all five Stellar &amp; Soroban React widgets querying
+            Stellar Testnet directly.
           </p>
-          <div className="badge-row">
+          <div
+            style={{
+              display: 'flex',
+              gap: '8px',
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+              marginTop: '12px',
+            }}
+          >
             <AssetBadge assetCode="XLM" />
             <AssetBadge assetCode="USDC" issuer={DEMO_USDC_ISSUER} />
           </div>
+          <div style={{ marginTop: '16px' }}>
+            <input
+              type="text"
+              value={publicKey}
+              onChange={(e) => setPublicKey(e.target.value.trim())}
+              aria-label="Stellar Testnet Public Key"
+              style={{ width: '100%', maxWidth: '520px', padding: '8px 10px', borderRadius: '6px' }}
+            />
+          </div>
         </section>
 
-        <div className="playground">
-          <aside className="controls" aria-label="Playground controls">
-            <ThemeCustomizer
-              mode={mode}
-              onModeChange={setMode}
-              overrides={overrides}
-              onOverridesChange={setOverrides}
-            />
+        <section
+          className="card-container"
+          style={{
+            display: 'grid',
+            gap: '20px',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+            width: '100%',
+            maxWidth: '1040px',
+            alignItems: 'start',
+          }}
+        >
+          <BalanceCard publicKey={publicKey} network="testnet" />
+          <QRPaymentRequest destination={publicKey} amount="25" memo="Astral Loom Demo" />
+          <SorobanContractUI contractId={DEMO_CONTRACT_ID} network="testnet" />
+        </section>
 
-            <section className="control-card" aria-labelledby="data-heading">
-              <h2 id="data-heading">Data</h2>
+        <section style={{ width: '100%', maxWidth: '1040px', marginTop: '24px' }}>
+          <TransactionHistory publicKey={publicKey} network="testnet" limit={5} />
+        </section>
 
-              <label className="field" htmlFor="network-select">
-                Network
-                <select
-                  id="network-select"
-                  value={network}
-                  onChange={(e) => setNetwork(e.target.value as NetworkName)}
-                >
-                  {NETWORKS.map((n) => (
-                    <option key={n.value} value={n.value}>
-                      {n.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
+        <SorobanSandbox />
 
-              <fieldset className="preset-group">
-                <legend>Testnet accounts</legend>
-                {PRESET_ACCOUNTS.map((preset) => (
-                  <button
-                    key={preset.publicKey}
-                    type="button"
-                    className="demo-button demo-button--ghost"
-                    aria-pressed={publicKey === preset.publicKey && network === 'testnet'}
-                    onClick={() => loadPreset(preset.publicKey)}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </fieldset>
-
-              <label className="field" htmlFor="public-key-input">
-                Public key
-                <input
-                  id="public-key-input"
-                  type="text"
-                  spellCheck={false}
-                  value={publicKey}
-                  onChange={(e) => setPublicKey(e.target.value.trim())}
-                />
-              </label>
-
-              <fieldset className="preset-group">
-                <legend>Testnet contracts</legend>
-                {PRESET_CONTRACTS.map((preset) => (
-                  <button
-                    key={preset.contractId}
-                    type="button"
-                    className="demo-button demo-button--ghost"
-                    aria-pressed={contractId === preset.contractId && network === 'testnet'}
-                    onClick={() => {
-                      setContractId(preset.contractId)
-                      setNetwork('testnet')
-                    }}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </fieldset>
-
-              <label className="field" htmlFor="contract-id-input">
-                Contract ID
-                <input
-                  id="contract-id-input"
-                  type="text"
-                  spellCheck={false}
-                  value={contractId}
-                  onChange={(e) => setContractId(e.target.value.trim())}
-                />
-              </label>
-
-              {network !== 'testnet' && (
-                <p className="hint">The presets live on Testnet. On {network}, enter your own keys.</p>
-              )}
-            </section>
-          </aside>
-
-          <section className="widgets" aria-label="Widgets">
-            <BalanceCard publicKey={publicKey} network={network} />
-            <QRPaymentRequest destination={publicKey} amount="25" memo="Astral Loom Demo" />
-            <SorobanContractUI contractId={contractId} network={network} />
-            <div className="widget-wide">
-              <TransactionHistory publicKey={publicKey} network={network} limit={5} />
-            </div>
-            <div className="widget-wide">
-              <AccountSignerEditor
-                currentSigners={SAMPLE_SIGNERS}
-                currentThresholds={SAMPLE_THRESHOLDS}
-                onSubmit={(plan) => setSignerPlan(plan)}
-              />
-              {signerPlan && (
-                <pre className="snippet" aria-label="Signer update plan">
-                  <code>{JSON.stringify(signerPlan, null, 2)}</code>
-                </pre>
-              )}
-            </div>
-          </section>
-        </div>
-
-        <p className="disclaimer">Testnet demo: no real funds involved. Nothing is signed or submitted.</p>
+        <p className="disclaimer">Testnet demo — no real funds involved.</p>
       </main>
 
       <footer className="footer">
@@ -216,7 +125,7 @@ function App() {
         </p>
       </footer>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
