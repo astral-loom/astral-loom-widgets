@@ -1,0 +1,6 @@
+.loom-ledger-ticker { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 11px; border: 1px solid var(--loom-border, #e2e8f0); border-radius: var(--loom-radius, 10px); background: var(--loom-bg, #fff); color: var(--loom-text, #1a202c); font: .8rem var(--loom-font, system-ui, sans-serif); font-variant-numeric: tabular-nums; }
+.loom-ledger-health { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+.loom-ledger-health-healthy { color: var(--loom-success, #15803d); }
+.loom-ledger-health-degraded { color: #b45309; }
+.loom-ledger-health-offline, .loom-ledger-error { color: var(--loom-danger, #b91c1c); }
+.loom-ledger-ticker strong { font-weight: 650; }

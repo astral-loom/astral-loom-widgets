@@ -1,0 +1,26 @@
+.loom-virtual-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 6px;
+}
+
+/* Dark scrollbars to match the dark theme. */
+[data-loom-theme='dark'] .loom-virtual-list {
+  color-scheme: dark;
+}
+
+.loom-virtual-list:focus {
+  outline: none;
+}
+
+.loom-virtual-list:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
+}
+
+/* Spacer rows stand in for table rows that are scrolled out of view. */
+.loom-virtual-spacer,
+.loom-virtual-spacer > td {
+  padding: 0;
+  border: 0;
+}

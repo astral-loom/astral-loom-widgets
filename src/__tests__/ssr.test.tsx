@@ -1,0 +1,140 @@
+// @vitest-environment node
+import { describe, it, expect } from 'vitest';
+import { renderToString } from 'react-dom/server';
+import React from 'react';
+import * as widgets from '../index';
+import { BalanceCard } from '../components/BalanceCard';
+import { TransactionHistory } from '../components/TransactionHistory';
+import { QRPaymentRequest } from '../components/QRPaymentRequest';
+import { AssetBadge } from '../components/AssetBadge';
+import { SorobanContractUI } from '../components/SorobanContractUI';
+import { AccountSignerEditor } from '../components/AccountSignerEditor';
+
+/**
+ * Valid StrKey values used across the SSR cases. They are hard-coded so the
+ * suite exercises rendering only (no Horizon / Soroban RPC traffic).
+ */
+const PUBLIC_KEY = 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';
+const CONTRACT_ID = 'CADQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQP5KR';
+const ISSUER = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
+
+/** Every prop set below is deliberately the smallest valid one for the widget. */
+const cases: Array<{ name: string; element: React.ReactElement }> = [
+  { name: 'BalanceCard', element: <BalanceCard publicKey={PUBLIC_KEY} /> },
+  { name: 'BalanceCard (missing key)', element: <BalanceCard publicKey="" /> },
+  { name: 'BalanceCard (invalid key)', element: <BalanceCard publicKey="not-a-key" /> },
+  { name: 'TransactionHistory', element: <TransactionHistory publicKey={PUBLIC_KEY} /> },
+  { name: 'TransactionHistory (missing key)', element: <TransactionHistory publicKey="" /> },
+  { name: 'QRPaymentRequest', element: <QRPaymentRequest destination={PUBLIC_KEY} /> },
+  {
+    name: 'QRPaymentRequest (full request)',
+    element: (
+      <QRPaymentRequest
+        destination={PUBLIC_KEY}
+        amount="12.5"
+        assetCode="USDC"
+        assetIssuer={ISSUER}
+        memo="invoice 42"
+      />
+    ),
+  },
+  {
+    name: 'QRPaymentRequest (invalid address)',
+    element: <QRPaymentRequest destination="GBAD" />,
+  },
+  { name: 'AssetBadge (native)', element: <AssetBadge assetCode="XLM" /> },
+  { name: 'AssetBadge (issued)', element: <AssetBadge assetCode="USDC" issuer={ISSUER} /> },
+  { name: 'SorobanContractUI', element: <SorobanContractUI contractId={CONTRACT_ID} /> },
+  {
+    name: 'AccountSignerEditor',
+    element: (
+      <AccountSignerEditor
+        currentSigners={[]}
+        currentThresholds={{ masterWeight: 1, lowThreshold: 1, medThreshold: 1, highThreshold: 1 }}
+        onSubmit={() => undefined}
+      />
+    ),
+  },
+  {
+    name: 'AccountSignerEditor (disabled)',
+    element: (
+      <AccountSignerEditor
+        currentSigners={[{ key: PUBLIC_KEY, weight: 1 }]}
+        currentThresholds={{ masterWeight: 1, lowThreshold: 0, medThreshold: 0, highThreshold: 0 }}
+        onSubmit={() => undefined}
+        disabled
+      />
+    ),
+  },
+];
+
+describe('server rendering (no browser globals)', () => {
+  it('runs in a pure node environment', () => {
+    expect(typeof window).toBe('undefined');
+    expect(typeof document).toBe('undefined');
+    expect(typeof localStorage).toBe('undefined');
+  });
+
+  it.each(cases)('renders $name to non-empty html', ({ element }) => {
+    const html = renderToString(element);
+
+    expect(typeof html).toBe('string');
+    expect(html.length).toBeGreaterThan(0);
+    expect(html).toMatch(/class="/);
+  });
+
+  it.each(cases)('renders $name identically twice (no hydration mismatch)', ({ element }) => {
+    expect(renderToString(element)).toBe(renderToString(element));
+  });
+
+  it('renders the expected static content for each widget', () => {
+    expect(renderToString(<BalanceCard publicKey={PUBLIC_KEY} />)).toContain('Account Balance');
+    expect(renderToString(<TransactionHistory publicKey={PUBLIC_KEY} />)).toContain(
+      'Recent Transactions',
+    );
+    expect(renderToString(<AssetBadge assetCode="XLM" />)).toContain('XLM');
+    expect(renderToString(<SorobanContractUI contractId={CONTRACT_ID} />)).toContain(
+      CONTRACT_ID.substring(0, 8),
+    );
+  });
+
+  it('renders the empty and invalid states without throwing', () => {
+    // Data fetching lives in `useEffect`, so server rendering shows the neutral
+    // empty state; the same markup is produced by the first client render.
+    expect(renderToString(<BalanceCard publicKey="" />)).toContain('No balances found.');
+    expect(renderToString(<TransactionHistory publicKey="" />)).toContain('No public key provided');
+    expect(renderToString(<QRPaymentRequest destination="GBAD" />)).toContain(
+      'Invalid Stellar address',
+    );
+  });
+
+  it('keeps useId output deterministic across renders', () => {
+    const first = renderToString(<SorobanContractUI contractId={CONTRACT_ID} />);
+    const second = renderToString(<SorobanContractUI contractId={CONTRACT_ID} />);
+    const extractIds = (html: string) =>
+      Array.from(html.matchAll(/id="([^"]+)"/g)).map((m) => m[1]);
+
+    const ids = extractIds(first);
+
+    expect(ids.length).toBeGreaterThan(0);
+    expect(extractIds(second)).toEqual(ids);
+  });
+});
+
+describe('SSR export coverage', () => {
+  /**
+   * Guards the suite itself: a new widget exported from `src/index.ts` without
+   * an SSR case above would otherwise silently skip server rendering.
+   */
+  const covered = new Set(cases.map(({ name }) => name.split(' ')[0]));
+
+  it('has an SSR case for every exported component', () => {
+    const componentExports = Object.keys(widgets).filter(
+      (name) =>
+        /^[A-Z]/.test(name) && typeof (widgets as Record<string, unknown>)[name] === 'function',
+    );
+
+    expect(componentExports.length).toBeGreaterThan(0);
+    expect(componentExports.filter((name) => !covered.has(name))).toEqual([]);
+  });
+});
