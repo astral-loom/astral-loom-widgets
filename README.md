@@ -114,6 +114,10 @@ For accounts with hundreds of trustlines or operations, turn on list virtualizat
 <BalanceCard publicKey={publicKey} virtualized maxHeight={320} />
 <TransactionHistory publicKey={publicKey} limit={100} virtualized maxHeight={480} />
 ```
+### 4. Documentation
+
+- **[Component API reference](docs/COMPONENTS.md)**: every prop, default value, usage example, and error state for each widget.
+- **[Theming guide](docs/THEMING.md)**: complete `--loom-*` token catalog, dark-mode recipes, Tailwind integration, RTL, density, and high-contrast setups.
 
 ---
 
