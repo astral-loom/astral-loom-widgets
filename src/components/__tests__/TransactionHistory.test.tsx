@@ -2,31 +2,14 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import { Keypair } from '@stellar/stellar-sdk';
 
-const state = vi.hoisted(() => ({
-  callMock: vi.fn(),
-}));
+const horizon = await vi.hoisted(async () => {
+  const m = await import('../../test-utils/stellar-mocks');
+  return m.createHorizonMock();
+});
 
 vi.mock('@stellar/stellar-sdk', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@stellar/stellar-sdk')>();
-  return {
-    ...actual,
-    Horizon: {
-      ...actual.Horizon,
-      Server: class MockHorizonServer {
-        operations() {
-          return {
-            forAccount: () => ({
-              order: () => ({
-                limit: () => ({
-                  call: state.callMock,
-                }),
-              }),
-            }),
-          };
-        }
-      },
-    },
-  };
+  const { mockStellarSdk } = await import('../../test-utils/stellar-mocks');
+  return mockStellarSdk(await importOriginal<typeof import('@stellar/stellar-sdk')>(), { horizon });
 });
 
 import { TransactionHistory } from '../TransactionHistory';
@@ -37,6 +20,7 @@ const otherKey = Keypair.random().publicKey();
 describe('TransactionHistory', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    horizon.reset();
   });
 
   afterEach(() => {
@@ -64,7 +48,7 @@ describe('TransactionHistory', () => {
             });
         }),
     );
-    state.callMock
+    horizon.operationsCall
       .mockResolvedValueOnce({
         records: [
           {
@@ -95,16 +79,16 @@ describe('TransactionHistory', () => {
   it('handles missing and invalid public keys without hitting Horizon', () => {
     render(<TransactionHistory publicKey="" />);
     expect(screen.getByText('No public key provided')).toBeTruthy();
-    expect(state.callMock).not.toHaveBeenCalled();
+    expect(horizon.operationsCall).not.toHaveBeenCalled();
 
     cleanup();
     render(<TransactionHistory publicKey="NOT_VALID" />);
     expect(screen.getByRole('alert').textContent).toContain('Invalid Stellar public key');
-    expect(state.callMock).not.toHaveBeenCalled();
+    expect(horizon.operationsCall).not.toHaveBeenCalled();
   });
 
   it('distinguishes Receive, Send, Account Created (+), and Account Funded (-)', async () => {
-    state.callMock.mockResolvedValueOnce({
+    horizon.operationsCall.mockResolvedValueOnce({
       records: [
         {
           id: '1',
@@ -198,7 +182,7 @@ describe('TransactionHistory', () => {
       ],
     });
 
-    state.callMock.mockResolvedValueOnce({
+    horizon.operationsCall.mockResolvedValueOnce({
       records: [
         {
           id: 'page1-1',
@@ -237,19 +221,19 @@ describe('TransactionHistory', () => {
   });
 
   it('renders error alert when Horizon request fails', async () => {
-    state.callMock.mockRejectedValueOnce(new Error('Rate limited'));
+    horizon.operationsCall.mockRejectedValueOnce(new Error('Rate limited'));
     render(<TransactionHistory publicKey={myKey} />);
     expect((await screen.findByRole('alert')).textContent).toContain('Rate limited');
   });
 
   it('renders empty state, neutral operations, and Load More error handling', async () => {
-    state.callMock.mockResolvedValueOnce({ records: [] });
+    horizon.operationsCall.mockResolvedValueOnce({ records: [] });
     render(<TransactionHistory publicKey={myKey} />);
     expect(await screen.findByText('No recent transactions found.')).toBeTruthy();
 
     cleanup();
     const failingNext = vi.fn().mockRejectedValueOnce(new Error('Pagination failed'));
-    state.callMock.mockResolvedValueOnce({
+    horizon.operationsCall.mockResolvedValueOnce({
       records: [
         {
           id: 'neutral-1',

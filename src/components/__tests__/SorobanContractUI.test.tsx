@@ -2,27 +2,14 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { Keypair, StrKey, nativeToScVal } from '@stellar/stellar-sdk';
 
-const state = vi.hoisted(() => ({
-  rpcUrl: '',
-  simulateMock: vi.fn(),
-}));
+const rpc = await vi.hoisted(async () => {
+  const m = await import('../../test-utils/stellar-mocks');
+  return m.createRpcMock();
+});
 
 vi.mock('@stellar/stellar-sdk', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@stellar/stellar-sdk')>();
-  return {
-    ...actual,
-    rpc: {
-      ...actual.rpc,
-      Server: class MockRpcServer {
-        constructor(url: string) {
-          state.rpcUrl = url;
-        }
-        simulateTransaction(tx: unknown) {
-          return state.simulateMock(tx);
-        }
-      },
-    },
-  };
+  const { mockStellarSdk } = await import('../../test-utils/stellar-mocks');
+  return mockStellarSdk(await importOriginal<typeof import('@stellar/stellar-sdk')>(), { rpc });
 });
 
 import { SorobanContractUI } from '../SorobanContractUI';
@@ -33,7 +20,7 @@ const validAccount = Keypair.random().publicKey();
 describe('SorobanContractUI', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    state.rpcUrl = '';
+    rpc.reset();
   });
 
   afterEach(() => {
@@ -43,7 +30,7 @@ describe('SorobanContractUI', () => {
   it('cancels simulation backoff on an RPC change and permits another submission', async () => {
     vi.useFakeTimers();
     try {
-      state.simulateMock.mockRejectedValueOnce({ status: 503 });
+      rpc.simulateTransaction.mockRejectedValueOnce({ status: 503 });
       const view = render(<SorobanContractUI contractId={validContractId} />);
       fireEvent.change(screen.getByLabelText('Method Name'), { target: { value: 'balance' } });
       fireEvent.click(screen.getByRole('button', { name: 'Simulate Invocation' }));
@@ -55,7 +42,7 @@ describe('SorobanContractUI', () => {
       await act(async () => {
         await vi.advanceTimersByTimeAsync(5000);
       });
-      expect(state.simulateMock).toHaveBeenCalledOnce();
+      expect(rpc.simulateTransaction).toHaveBeenCalledOnce();
       expect(screen.queryByRole('alert')).toBeNull();
       expect(
         (screen.getByRole('button', { name: 'Simulate Invocation' }) as HTMLButtonElement).disabled,
@@ -82,7 +69,7 @@ describe('SorobanContractUI', () => {
   });
 
   it('simulates contract call with typed args and decodes BigInt ScVal safely', async () => {
-    state.simulateMock.mockResolvedValueOnce({
+    rpc.simulateTransaction.mockResolvedValueOnce({
       id: '1',
       latestLedger: 1200,
       minResourceFee: '999',
@@ -107,7 +94,7 @@ describe('SorobanContractUI', () => {
 
     const resultBox = await screen.findByText(/123456789012345/);
     expect(resultBox.textContent).toContain('Simulation Success:');
-    expect(state.rpcUrl).toBe('https://soroban-testnet.stellar.org');
+    expect(rpc.lastUrl).toBe('https://soroban-testnet.stellar.org');
 
     const successIcon = document.querySelector('.result-box svg');
     expect(successIcon).toBeTruthy();
@@ -123,7 +110,7 @@ describe('SorobanContractUI', () => {
 
     expect((await screen.findByRole('alert')).textContent).toContain('valid JSON values');
 
-    state.simulateMock.mockResolvedValueOnce({
+    rpc.simulateTransaction.mockResolvedValueOnce({
       id: '2',
       latestLedger: 1200,
       error: 'HostError: Error(Contract, #2)',
@@ -132,9 +119,9 @@ describe('SorobanContractUI', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Simulate Invocation' }));
 
     expect((await screen.findByRole('alert')).textContent).toContain('HostError');
-    expect(state.rpcUrl).toBe('https://mainnet.sorobanrpc.com');
+    expect(rpc.lastUrl).toBe('https://mainnet.sorobanrpc.com');
 
-    state.simulateMock.mockResolvedValueOnce({
+    rpc.simulateTransaction.mockResolvedValueOnce({
       id: '3',
       latestLedger: 1200,
       minResourceFee: '100',
@@ -147,7 +134,7 @@ describe('SorobanContractUI', () => {
   });
 
   it('encodes all typed prefixes and raw Stellar addresses, and handles void/fallback simulation results', async () => {
-    state.simulateMock.mockResolvedValueOnce({
+    rpc.simulateTransaction.mockResolvedValueOnce({
       id: '4',
       latestLedger: 1200,
       minResourceFee: '100',
@@ -182,9 +169,9 @@ describe('SorobanContractUI', () => {
 
     const noRetvalBox = await screen.findByText(/Simulation Success: \(no return value\)/);
     expect(noRetvalBox).toBeTruthy();
-    expect(state.rpcUrl).toBe('https://custom.soroban.rpc');
+    expect(rpc.lastUrl).toBe('https://custom.soroban.rpc');
 
-    state.simulateMock.mockResolvedValueOnce({
+    rpc.simulateTransaction.mockResolvedValueOnce({
       id: '5',
       latestLedger: 1200,
     });
