@@ -8,6 +8,7 @@ import { TransactionHistory } from '../components/TransactionHistory';
 import { QRPaymentRequest } from '../components/QRPaymentRequest';
 import { AssetBadge } from '../components/AssetBadge';
 import { SorobanContractUI } from '../components/SorobanContractUI';
+import { AccountSignerEditor } from '../components/AccountSignerEditor';
 
 /**
  * Valid StrKey values used across the SSR cases. They are hard-coded so the
@@ -44,6 +45,27 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
   { name: 'AssetBadge (native)', element: <AssetBadge assetCode="XLM" /> },
   { name: 'AssetBadge (issued)', element: <AssetBadge assetCode="USDC" issuer={ISSUER} /> },
   { name: 'SorobanContractUI', element: <SorobanContractUI contractId={CONTRACT_ID} /> },
+  {
+    name: 'AccountSignerEditor',
+    element: (
+      <AccountSignerEditor
+        currentSigners={[]}
+        currentThresholds={{ masterWeight: 1, lowThreshold: 1, medThreshold: 1, highThreshold: 1 }}
+        onSubmit={() => undefined}
+      />
+    ),
+  },
+  {
+    name: 'AccountSignerEditor (disabled)',
+    element: (
+      <AccountSignerEditor
+        currentSigners={[{ key: PUBLIC_KEY, weight: 1 }]}
+        currentThresholds={{ masterWeight: 1, lowThreshold: 0, medThreshold: 0, highThreshold: 0 }}
+        onSubmit={() => undefined}
+        disabled
+      />
+    ),
+  },
 ];
 
 describe('server rendering (no browser globals)', () => {
