@@ -18,11 +18,11 @@ export function processOperations(records: RawOperationRecord[], publicKey: stri
  return records.map((op) => {
   const date=new Date(op.created_at).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
   let type=op.type, category:ProcessedPayment['category']='account', direction:ProcessedPayment['direction']='neutral', amount='-', asset='-', counterparty='-';
-  if (['payment','path_payment_strict_receive','path_payment_strict_send','create_claimable_balance','claim_claimable_balance'].includes(op.type)) {
+  if (['payment','create_claimable_balance','claim_claimable_balance'].includes(op.type)) {
    category='payments'; const receive=op.to===publicKey || op.type==='claim_claimable_balance';
    type=receive?'Receive':'Send'; direction=receive?'in':'out'; amount=op.amount??'-'; asset=op.asset_type==='native'?'XLM':(op.asset_code??'-');
    counterparty=receive?(op.from??op.source_account):(op.to??'-');
-  } else if (op.type==='create_account') {
+  } else if (op.type==='path_payment_strict_receive' || op.type==='path_payment_strict_send') {\n   category='swaps'; type='Swap'; direction='neutral'; amount=op.amount??'-'; asset=op.asset_type==='native'?'XLM':(op.asset_code??'-'); counterparty=op.source_account;\n  } else if (op.type==='create_account') {
    category='account'; const funder=op.funder===publicKey&&op.account!==publicKey; type=funder?'Account Funded':'Account Created'; direction=funder?'out':'in'; amount=op.starting_balance??'-'; asset='XLM'; counterparty=funder?(op.account??'-'):(op.funder??op.source_account);
   } else if (op.type==='invoke_host_function' || op.type==='extend_footprint_ttl' || op.type==='restore_footprint') {
    category='soroban'; type='Soroban Call'; counterparty=op.source_account;
