@@ -1,3 +1,4 @@
+@layer loom {
 .loom-qr-request {
   display: flex;
   flex-direction: column;
@@ -7,6 +8,8 @@
   border-radius: var(--loom-radius, 10px);
   padding: 20px;
   max-width: 320px;
+  min-width: 0;
+  box-sizing: border-box;
   background-color: var(--loom-bg, #ffffff);
   color: var(--loom-text, #1a202c);
   font-family: var(--loom-font, system-ui, sans-serif);
@@ -28,6 +31,7 @@
   margin: 0;
   font-size: 0.85rem;
   line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 .loom-qr-container {
@@ -35,11 +39,24 @@
   padding: 8px;
   border-radius: 8px;
   border: 1px solid var(--loom-border, #e2e8f0);
+  max-width: 100%;
+  box-sizing: border-box;
+  line-height: 0;
+}
+
+/* Scale the QR down (keeping its square aspect ratio) when `size` is wider
+   than the container. */
+.loom-qr-container svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 
 .loom-qr-details {
   width: 100%;
+  min-width: 0;
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .loom-qr-amount {
@@ -61,4 +78,6 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.85rem;
   word-break: break-all;
+  overflow-wrap: anywhere;
+}
 }
