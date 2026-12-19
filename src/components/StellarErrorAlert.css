@@ -1,0 +1,121 @@
+.loom-error-alert {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 1px solid var(--loom-danger, #b91c1c);
+  border-left-width: 4px;
+  border-radius: var(--loom-radius, 10px);
+  background-color: var(--loom-danger-bg, #fee2e2);
+  color: var(--loom-text, #1a202c);
+  font-family: var(--loom-font, system-ui, sans-serif);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.loom-error-alert:focus-within {
+  outline: 2px solid var(--loom-danger, #b91c1c);
+  outline-offset: 2px;
+}
+
+.loom-error-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 999px;
+  background-color: var(--loom-danger, #b91c1c);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+.loom-error-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.loom-error-title {
+  margin: 0 0 2px;
+  font-weight: 600;
+  color: var(--loom-danger, #b91c1c);
+}
+
+.loom-error-message {
+  margin: 0;
+  color: var(--loom-text, #1a202c);
+}
+
+.loom-error-hint {
+  margin: 6px 0 0;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.loom-error-btn {
+  padding: 5px 12px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: 999px;
+  background-color: var(--loom-bg, #ffffff);
+  color: var(--loom-text, #1a202c);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.loom-error-btn:hover {
+  border-color: var(--loom-danger, #b91c1c);
+}
+
+.loom-error-btn:focus-visible {
+  outline: 2px solid var(--loom-danger, #b91c1c);
+  outline-offset: 2px;
+}
+
+.loom-error-btn-primary {
+  border-color: var(--loom-danger, #b91c1c);
+  background-color: var(--loom-danger, #b91c1c);
+  color: #ffffff;
+}
+
+.loom-error-btn-primary:hover {
+  filter: brightness(1.1);
+}
+
+.loom-error-btn-ghost {
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--loom-danger, #b91c1c);
+  text-decoration: underline;
+}
+
+.loom-error-details {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  max-height: 220px;
+  overflow: auto;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: 8px;
+  background-color: var(--loom-surface, #f8fafc);
+  color: var(--loom-text, #1a202c);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.loom-error-details:focus-visible {
+  outline: 2px solid var(--loom-danger, #b91c1c);
+  outline-offset: 2px;
+}

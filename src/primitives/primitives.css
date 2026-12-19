@@ -1,3 +1,13 @@
+@layer loom {
+.loom-heading {
+  margin: 0;
+  font-family: var(--loom-font);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: normal;
+}
+
+
 .loom-primitive-copy-btn {
   display: inline-flex;
   align-items: center;
@@ -87,6 +97,7 @@
 .loom-primitive-empty-state {
   font-family: var(--loom-font);
   color: var(--loom-text-muted);
+  overflow-wrap: anywhere;
 }
 
 .loom-primitive-empty-state--error {
@@ -103,4 +114,5 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
 }

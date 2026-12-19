@@ -5,6 +5,8 @@
   background-color: var(--loom-bg, #ffffff);
   color: var(--loom-text, #1a202c);
   font-family: var(--loom-font, system-ui, sans-serif);
+  /* Size the table layout to the widget's own container, not the viewport (narrow sidebars). */
+  container-type: inline-size;
 }
 
 .loom-tx-history h3 {
@@ -96,4 +98,60 @@
 .loom-load-more-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* Narrow containers (sidebars, wallet popups): stack each row into a labeled key-value card. */
+@container (max-width: 480px) {
+  .loom-tx-table,
+  .loom-tx-table tbody,
+  .loom-tx-table tr,
+  .loom-tx-table td {
+    display: block;
+  }
+
+  /* Keep the header row for assistive tech, but hide it visually. */
+  .loom-tx-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .loom-tx-table tr {
+    margin-bottom: 10px;
+    padding: 4px 12px;
+    border: 1px solid var(--loom-border, #e2e8f0);
+    border-radius: var(--loom-radius, 10px);
+    background: var(--loom-surface, #f8fafc);
+  }
+
+  .loom-tx-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: none;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .loom-tx-table td::before {
+    /* The "/ ''" alt text keeps the label out of the accessibility tree where supported, so
+       screen readers (which already announce the column header) do not read it twice. */
+    content: attr(data-label);
+    content: attr(data-label) / '';
+    flex: none;
+    color: var(--loom-text-muted, #64748b);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-align: left;
+    text-transform: uppercase;
+  }
 }

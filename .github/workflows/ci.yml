@@ -21,6 +21,28 @@ jobs:
     - run: npm run build
     - run: npm run test:coverage
 
+  react-compat:
+    name: React ${{ matrix.react }} compatibility
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        react: ['18', '19']
+    steps:
+    - uses: actions/checkout@v7
+    - name: Use Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: '22'
+        cache: 'npm'
+    - run: npm ci
+    - name: Install React ${{ matrix.react }}
+      run: npm install --no-save react@${{ matrix.react }} react-dom@${{ matrix.react }} @types/react@${{ matrix.react }} @types/react-dom@${{ matrix.react }}
+    - name: Verify installed React major
+      run: node -e "const v=require('react/package.json').version; if(v.split('.')[0]!=='${{ matrix.react }}') throw new Error('Got React '+v)"
+    - name: Typecheck, test (incl. StrictMode suite) and build
+      run: npm run test:react-compat
+
   security-scan:
     name: Security Scan
     runs-on: ubuntu-latest
