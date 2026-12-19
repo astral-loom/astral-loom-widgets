@@ -24,6 +24,7 @@
   },
   "scripts": {
     "build": "tsup && tsc --emitDeclarationOnly",
+    "check:bundle": "node scripts/check-bundle-size.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src/",
     "format": "prettier --write \"src/**/*.{ts,tsx}\"",
