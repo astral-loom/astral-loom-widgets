@@ -17,6 +17,7 @@ export * from './components/MuxedAccountInput';
 export * from './components/FederationLookup';
 export * from './components/TransactionToast';
 export * from './components/WalletStatusPill';
+export * from './components/TrustlineManager';
 export { NETWORK_PRESETS, SIMULATION_SOURCE_ACCOUNT } from './network';
 export type { NetworkName, NetworkPreset } from './network';
 export * from './components/StellarErrorAlert';
