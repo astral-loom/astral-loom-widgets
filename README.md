@@ -26,6 +26,7 @@
 | `<QRPaymentRequest />` | Generates spec-compliant **SEP-0007** (`web+stellar:pay`) QR codes with `StrKey` validation, `assetIssuer` enforcement for non-native assets, `MEMO_TEXT` encoding, and 28-byte memo validation. |
 | `<AssetBadge />` | Displays native XLM (inline SVG) or issued assets with truncated issuer keys, anti-spoofing native detection, and graceful icon fallbacks. |
 | `<SorobanContractUI />` | Interactive form for simulating Soroban smart contract calls with typed arguments (`address:`, `symbol:`, `u32:`, `i128:`, etc.), `scValToNative` BigInt-safe decoding, and restore detection. |
+| `<PortfolioSummaryCard />` | Aggregated multi-asset portfolio card with pluggable fiat pricing (`priceProvider`), allocation bars, and a zero-balance toggle. Without a price provider it shows a balance-only summary sorted by balance. |
 
 ### 🌍 Ecosystem Architecture
 
