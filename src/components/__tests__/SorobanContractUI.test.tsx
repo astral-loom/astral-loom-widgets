@@ -105,4 +105,54 @@ describe('SorobanContractUI', () => {
 
     expect((await screen.findByRole('alert')).textContent).toContain('must be restored first');
   });
+
+  it('encodes all typed prefixes and raw Stellar addresses, and handles void/fallback simulation results', async () => {
+    state.simulateMock.mockResolvedValueOnce({
+      id: '4',
+      latestLedger: 1200,
+      minResourceFee: '100',
+      transactionData: {},
+      result: { auth: [] },
+    });
+
+    render(<SorobanContractUI contractId={validContractId} rpcUrl="https://custom.soroban.rpc" />);
+
+    const methodInput = screen.getByLabelText('Method Name');
+    const argsInput = screen.getByLabelText(/Arguments/i);
+    const submitBtn = screen.getByRole('button', { name: 'Simulate Invocation' });
+
+    fireEvent.change(methodInput, { target: { value: 'multi_arg' } });
+    fireEvent.change(argsInput, {
+      target: {
+        value: [
+          '"void:"',
+          '"bool:true"',
+          '"u32:7"',
+          '"i32:-3"',
+          '"u64:42"',
+          '"i128:-99"',
+          '"symbol:ok"',
+          '"string:hello"',
+          `"${validAccount}"`,
+          `"${validContractId}"`,
+        ].join(', '),
+      },
+    });
+    fireEvent.click(submitBtn);
+
+    const noRetvalBox = await screen.findByText(/Simulation Success: \(no return value\)/);
+    expect(noRetvalBox).toBeTruthy();
+    expect(state.rpcUrl).toBe('https://custom.soroban.rpc');
+
+    state.simulateMock.mockResolvedValueOnce({
+      id: '5',
+      latestLedger: 1200,
+    });
+    fireEvent.change(argsInput, { target: { value: '' } });
+    fireEvent.click(submitBtn);
+
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'Simulation failed or is not ready',
+    );
+  });
 });

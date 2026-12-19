@@ -172,4 +172,33 @@ describe('TransactionHistory', () => {
     render(<TransactionHistory publicKey={myKey} />);
     expect((await screen.findByRole('alert')).textContent).toContain('Rate limited');
   });
+
+  it('renders empty state, neutral operations, and Load More error handling', async () => {
+    state.callMock.mockResolvedValueOnce({ records: [] });
+    render(<TransactionHistory publicKey={myKey} />);
+    expect(await screen.findByText('No recent transactions found.')).toBeTruthy();
+
+    cleanup();
+    const failingNext = vi.fn().mockRejectedValueOnce(new Error('Pagination failed'));
+    state.callMock.mockResolvedValueOnce({
+      records: [
+        {
+          id: 'neutral-1',
+          created_at: '2026-10-01T14:00:00Z',
+          type: 'manage_data',
+          source_account: myKey,
+        },
+      ],
+      next: failingNext,
+    });
+
+    render(<TransactionHistory publicKey={myKey} limit={1} />);
+    const rows = await screen.findAllByTestId('tx-row');
+    expect(rows).toHaveLength(1);
+    expect(rows[0].textContent).toContain('manage_data');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Load More' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('Pagination failed');
+    expect(failingNext).toHaveBeenCalledTimes(1);
+  });
 });
