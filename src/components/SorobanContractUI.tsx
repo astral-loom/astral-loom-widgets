@@ -12,6 +12,7 @@ import {
   xdr,
 } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName, SIMULATION_SOURCE_ACCOUNT } from '../network';
+import { EmptyState, truncateKey } from '../primitives';
 import './SorobanContractUI.css';
 
 export interface SorobanContractUIProps {
@@ -23,11 +24,6 @@ export interface SorobanContractUIProps {
 
 function formatBigIntSafe(value: unknown): string {
   return JSON.stringify(value, (_key, val) => (typeof val === 'bigint' ? val.toString() : val), 2);
-}
-
-function truncateContract(contractId: string): string {
-  if (contractId.length <= 20) return contractId;
-  return `${contractId.substring(0, 8)}...${contractId.substring(contractId.length - 8)}`;
 }
 
 function toScValArg(raw: unknown): xdr.ScVal {
@@ -157,12 +153,15 @@ export function SorobanContractUI({
 
   if (!isValidContract) {
     return (
-      <div className={`soroban-contract-ui loom-soroban-ui ${className}`.trim()} role="alert">
+      <EmptyState
+        variant="error"
+        className={`soroban-contract-ui loom-soroban-ui ${className}`.trim()}
+      >
         <h3>Invalid Soroban Contract ID</h3>
         <p className="error-box">
           Expected a valid 56-character C-prefixed Soroban contract StrKey.
         </p>
-      </div>
+      </EmptyState>
     );
   }
 
@@ -171,7 +170,7 @@ export function SorobanContractUI({
       className={`soroban-contract-ui loom-soroban-ui ${className}`.trim()}
       onSubmit={simulateCall}
     >
-      <h3>Soroban Contract: {truncateContract(contractId)}</h3>
+      <h3>Soroban Contract: {truncateKey(contractId, 8, 8, 20)}</h3>
 
       <div className="form-group">
         <label htmlFor={methodInputId}>Method Name</label>
@@ -200,9 +199,9 @@ export function SorobanContractUI({
       </button>
 
       {error && (
-        <div className="error-box" role="alert">
+        <EmptyState variant="error" className="error-box">
           {error}
-        </div>
+        </EmptyState>
       )}
       {result && <pre className="result-box">{result}</pre>}
     </form>
