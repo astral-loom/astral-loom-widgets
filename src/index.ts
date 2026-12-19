@@ -19,6 +19,7 @@ export * from './components/TransactionToast';
 export * from './components/WalletStatusPill';
 export * from './components/TrustlineManager';
 export * from './components/FriendbotFaucetButton';
+export * from './components/LoomPortal';
 export { NETWORK_PRESETS, SIMULATION_SOURCE_ACCOUNT } from './network';
 export type { NetworkName, NetworkPreset } from './network';
 export * from './components/StellarErrorAlert';

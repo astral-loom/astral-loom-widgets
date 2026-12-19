@@ -181,6 +181,25 @@ The widgets run under a strict CSP with no `'unsafe-eval'` and no `'unsafe-inlin
 
 ---
 
+### 4. Shadow DOM / iframe embedding
+
+Theme tokens are defined on `:root, :host` (and `:host([data-loom-theme='dark'])` for dark mode), so `--loom-*` variables resolve inside a shadow root. Wrap your tree in `LoomPortalProvider` to render overlay content (modals, popovers, toasts) inside a custom container instead of `document.body`:
+
+```tsx
+import { LoomPortal, LoomPortalProvider } from 'astral-loom-widgets';
+
+const host = document.querySelector('#widget-host')!;
+const shadowRoot = host.attachShadow({ mode: 'open' });
+
+<LoomPortalProvider container={shadowRoot}>
+  <LoomPortal>
+    <div role="dialog">Overlay inside the shadow root</div>
+  </LoomPortal>
+</LoomPortalProvider>;
+```
+
+Without a provider, `LoomPortal` renders into `document.body` as before — no breaking change for standard apps. The container also accepts any `HTMLElement`, e.g. a mount point inside an iframe document.
+
 ## 💡 Interactive Demo
 
 **New: [Cross-package kit + widgets starter](examples/kit-plus-widgets/)** — a React 19/Vite app connecting Freighter, Albedo, or xBull with `astral-loom-kit`, then passing the wallet address directly into the widgets. It also demonstrates kit Soroban reads, `mapStellarError`, and light/dark themes.
