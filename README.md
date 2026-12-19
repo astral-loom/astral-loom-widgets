@@ -108,6 +108,16 @@ Override any CSS custom property (`--loom-bg`, `--loom-surface`, `--loom-border`
 
 ---
 
+### RTL layout support
+
+All component stylesheets use CSS logical properties (`margin-inline-start/end`, `padding-inline`, `text-align: start/end`), so widgets mirror correctly inside `dir="rtl"` containers (Arabic, Hebrew, Persian locales). Stellar StrKeys, hashes, and numeric amounts stay left-to-right via `direction: ltr; unicode-bidi: isolate`, so addresses never scramble:
+
+```tsx
+<div dir="rtl" lang="ar">
+  <BalanceCard accountId="G..." />
+</div>
+```
+
 ## 💡 Interactive Demo
 
 See [`examples/demo-app/`](examples/demo-app/) or visit [astral-loom-widgets.vercel.app](https://astral-loom-widgets.vercel.app).

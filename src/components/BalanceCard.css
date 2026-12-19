@@ -111,3 +111,11 @@
   font-variant-numeric: tabular-nums;
   font-weight: 500;
 }
+
+/* RTL: Stellar StrKeys, hashes, and numeric amounts always read LTR. */
+.loom-balance-amount,
+.loom-balance-issuer,
+.loom-balance-key {
+  direction: ltr;
+  unicode-bidi: isolate;
+}

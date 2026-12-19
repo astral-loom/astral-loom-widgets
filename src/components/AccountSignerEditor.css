@@ -214,3 +214,9 @@
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* RTL: Stellar StrKeys, hashes, and numeric amounts always read LTR. */
+.loom-signer-key {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
