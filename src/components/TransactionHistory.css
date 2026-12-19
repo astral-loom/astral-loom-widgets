@@ -92,3 +92,5 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.loom-tx-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.loom-tx-heading h3{margin:0 0 12px}.loom-tx-stream-warning{margin:0 0 10px;padding:8px 10px;border-radius:6px;background:var(--loom-danger-bg);color:var(--loom-danger);font-size:.82rem}.loom-tx-row-new{animation:loom-tx-highlight 1.2s ease-out}@keyframes loom-tx-highlight{from{background:var(--loom-success-bg)}to{background:transparent}}@media(prefers-reduced-motion:reduce){.loom-tx-row-new{animation:none}}
