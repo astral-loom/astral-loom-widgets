@@ -26,6 +26,7 @@
 | `<QRPaymentRequest />` | Generates spec-compliant **SEP-0007** (`web+stellar:pay`) QR codes with `StrKey` validation, `assetIssuer` enforcement for non-native assets, `MEMO_TEXT` encoding, and 28-byte memo validation. |
 | `<AssetBadge />` | Displays native XLM (inline SVG) or issued assets with truncated issuer keys, anti-spoofing native detection, and graceful icon fallbacks. |
 | `<SorobanContractUI />` | Interactive form for simulating Soroban smart contract calls with typed arguments (`address:`, `symbol:`, `u32:`, `i128:`, etc.), `scValToNative` BigInt-safe decoding, and restore detection. |
+| `<AmountInput />` | Precision-safe amount field with 7-decimal enforcement, BigInt min/max validation, a Max button, asset badge, and live fiat preview. |
 
 ### 🌍 Ecosystem Architecture
 
@@ -87,6 +88,7 @@ import {
   QRPaymentRequest,
   AssetBadge,
   SorobanContractUI,
+  AmountInput,
 } from 'astral-loom-widgets';
 
 export function WalletDashboard({ publicKey, contractId }: { publicKey: string; contractId: string }) {
@@ -97,6 +99,7 @@ export function WalletDashboard({ publicKey, contractId }: { publicKey: string; 
       <TransactionHistory publicKey={publicKey} network="testnet" limit={10} />
       <QRPaymentRequest destination={publicKey} amount="25" memo="Invoice #42" />
       <SorobanContractUI contractId={contractId} network="testnet" />
+      <AmountInput assetCode="XLM" maxAmount="100" fiatRate={0.12} />
     </div>
   );
 }
