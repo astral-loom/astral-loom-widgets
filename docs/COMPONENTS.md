@@ -232,6 +232,58 @@ the decoded return value.
 
 ---
 
+## `<AccountSignerEditor />`
+
+Form that edits an account's multisig signers and master/low/medium/high
+thresholds and hands back the minimal diff to submit.
+
+```tsx
+<AccountSignerEditor
+  currentSigners={signers}
+  currentThresholds={{ masterWeight: 1, lowThreshold: 1, medThreshold: 1, highThreshold: 1 }}
+  onSubmit={(plan) => submitSetOptionsTx(plan)}
+/>
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `currentSigners` | `AccountSigner[]` (`{ key, weight }`) | none | yes | Signers currently on the account, excluding the master key. Seeded into the editable draft. |
+| `currentThresholds` | `AccountThresholds` (`{ masterWeight, lowThreshold, medThreshold, highThreshold }`) | none | yes | Current weights used both to seed the draft and to compute the diff. |
+| `onSubmit` | `(plan: SignerUpdatePlan) => Promise<void> \| void` | none | yes | Receives `{ added, updated, removed, thresholds, thresholdsChanged }` on submit. A returned promise puts the form in its submitting state until it settles. |
+| `disabled` | `boolean` | `false` | no | Disables threshold inputs, signer rows, the add-signer row and the submit button. |
+| `className` | `string` | `''` | no | Extra class names on the root `.loom-signer-editor`. |
+
+### Behavior
+
+- Thresholds are integers in `0..255`; signer weights are integers in `1..255`.
+  Out-of-range or non-numeric input is rejected before submit, never silently
+  coerced.
+- New signer keys are validated with `StrKey.isValidEd25519PublicKey`, so a typo
+  cannot be added to the draft.
+- `computeSignerUpdatePlan(currentSigners, nextSigners, currentThresholds,
+  nextThresholds)` is exported alongside the component and returns only what
+  changed: `added`, `updated` (weight changed), `removed` (key gone), the next
+  `thresholds` and a `thresholdsChanged` flag. Submitting an unchanged form
+  therefore produces an empty plan.
+- The header shows the live `Total Weight` (master weight plus every signer
+  weight); the sum is recomputed on each edit.
+- All inputs are labelled with `useId()` ids, so the markup is stable across
+  server and client renders.
+
+### Error states
+
+| Situation | Rendered output |
+| --- | --- |
+| Threshold not an integer in `0..255` | `role="alert"` under the field: `Must be an integer 0-255.` |
+| Signer weight not an integer in `1..255` | `role="alert"` under the field: `Signer weight must be an integer 1-255.` (after an edit to that row) |
+| New signer key is not a valid Ed25519 public key | `role="alert"` under the add row: `Signer key must be a valid 56-character G-prefixed Stellar public key.` |
+| Total weight below the high threshold | `Account Lockout Risk:` banner (`data-testid="lockout-alert"`) listing every reason and advising more weight or lower thresholds |
+| No additional signers | `No additional signers configured.` in place of the signer list |
+
+---
+
 ## Testing recipes
 
 ```tsx
