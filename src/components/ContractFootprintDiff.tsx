@@ -19,18 +19,18 @@ function safeString(value: unknown): string {
 
 function decodeKey(key: xdr.LedgerKey): { durability: string; preview: string } {
   let durability = 'Ledger';
-  let preview = key.switch().name;
+  let preview = (key as any).switch().name;
   try {
-    if (key.switch().name === 'contractData') {
-      const data = key.contractData();
+    if ((key as any).switch().name === 'contractData') {
+      const data = (key as any).contractData();
       durability = data.durability().name;
       const native = scValToNative(data.key());
       preview = `Contract data key: ${safeString(native)}`;
-    } else if (key.switch().name === 'contractCode') {
+    } else if ((key as any).switch().name === 'contractCode') {
       durability = 'WasmCode';
-      preview = `Contract code: ${BufferLike(key.contractCode().hash())}`;
+      preview = `Contract code: ${BufferLike((key as any).contractCode().hash())}`;
     } else {
-      preview = `${key.switch().name}: ${safeString(key.toXDR('base64'))}`;
+      preview = `${(key as any).switch().name}: ${safeString(key.toXDR('base64'))}`;
     }
   } catch {
     preview = safeString(key.toXDR('base64'));
@@ -56,7 +56,7 @@ function changePreview(change: unknown): string {
 
 export function ContractFootprintDiff({ simulation, className = '' }: ContractFootprintDiffProps): React.ReactElement {
   const [tab, setTab] = useState<Tab>('readOnly');
-  const footprint = simulation.transactionData.resources.footprint;
+  const footprint = simulation.transactionData.getFootprint();
   const readOnly = useMemo(() => footprint.readOnly.map(decodeKey), [footprint]);
   const readWrite = useMemo(() => footprint.readWrite.map(decodeKey), [footprint]);
   const changes = (simulation as unknown as { stateChanges?: unknown[] }).stateChanges ?? [];
@@ -76,9 +76,9 @@ export function ContractFootprintDiff({ simulation, className = '' }: ContractFo
       </div>
       <div id="footprint-panel" role="tabpanel" aria-labelledby={`footprint-tab-${tab}`}>
         {tab === 'changes' ? (
-          changes.length ? <ul>{changes.map((change, index) => <li key={index}><pre>{changePreview(change)}</pre></li>)}</ul> : <p className="loom-footprint-empty">No state changes were reported by this simulation.</p>
+          changes.length ? <ul>{changes.map((change: unknown, index: number) => <li key={index}><pre>{changePreview(change)}</pre></li>)}</ul> : <p className="loom-footprint-empty">No state changes were reported by this simulation.</p>
         ) : entries.length ? (
-          <ul>{entries.map((entry, index) => <li key={index}><span className="loom-footprint-durability">{entry.durability}</span><code>{entry.preview}</code></li>)}</ul>
+          <ul>{entries.map((entry: { durability: string; preview: string }, index: number) => <li key={index}><span className="loom-footprint-durability">{entry.durability}</span><code>{entry.preview}</code></li>)}</ul>
         ) : (
           <p className="loom-footprint-empty">{tab === 'readOnly' ? 'No read-only ledger keys were accessed.' : 'No read-write keys. This read-only call did not mutate storage.'}</p>
         )}

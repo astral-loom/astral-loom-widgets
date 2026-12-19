@@ -73,13 +73,13 @@ export function PortfolioDashboard({
 
   // Stay in range if the parent removes accounts.
   const activeIndex = Math.min(selectedIndex, accounts.length - 1);
-  const account = accounts[activeIndex];
+  const account = accounts[activeIndex]!;
   const name = accountName(account);
 
   const selectAccount = (index: number) => {
     if (index === activeIndex) return;
     setSelectedIndex(index);
-    onAccountChange?.(accounts[index], index);
+    onAccountChange?.(accounts[index]!, index);
   };
 
   // Tabs use manual activation: arrow keys move focus, Enter or Space selects.
@@ -188,7 +188,7 @@ export function PortfolioDashboard({
             key={account.publicKey}
             publicKey={account.publicKey}
             network={network}
-            horizonUrl={horizonUrl}
+            {...(horizonUrl ? { horizonUrl } : {})}
           />
 
           {showQrReceive && (
@@ -223,7 +223,7 @@ export function PortfolioDashboard({
             key={account.publicKey}
             publicKey={account.publicKey}
             network={network}
-            horizonUrl={horizonUrl}
+            {...(horizonUrl ? { horizonUrl } : {})}
           />
         </div>
       </div>
