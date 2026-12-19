@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Optional `horizonServer` prop on `<BalanceCard />` and `<TransactionHistory />`, and `sorobanServer` on `<SorobanContractUI />`, so apps can pass a pre-configured or shared SDK client; `horizonUrl` / `rpcUrl` and `NETWORK_PRESETS[network]` still apply when it is omitted (closes #169).
+- Exact amount utilities in `src/utils/format.ts` (`formatStellarAmount`, `compareStellarAmounts`, `stroopsToDisplayXlm`, `parseStellarAmount`), built on string and `BigInt` math across the full int64 stroop range (closes #167).
+- `sanitizeImageUrl` and `sanitizeDisplayText` in `src/utils/sanitize.ts` (closes #166).
+- Static CSP compliance test (`src/__tests__/csp-compliance.test.ts`) over `src/` and `dist/`, and a host-application CSP guide in `docs/SECURITY.md` (closes #165).
+
+### Fixed
+- `<AssetBadge />` no longer renders `iconUrl` values outside `https:` and same-origin paths; script, `data:` (including SVG) and `http:` URLs fall back to the letter glyph (closes #166).
+- BiDi override and control characters are stripped from displayed memos and asset codes (closes #166).
+- `<QRPaymentRequest />` validates amounts with `BigInt` and rejects values above the int64 maximum (`922337203685.4775807`); `<BalanceCard />` and `<TransactionHistory />` format amounts exactly and show `-` for a malformed amount (closes #167).
+
 ## [0.2.0] - 2026-12-06
 
 ### Added

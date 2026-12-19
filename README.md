@@ -106,6 +106,31 @@ export function WalletDashboard({ publicKey, contractId }: { publicKey: string; 
 
 Override any CSS custom property (`--loom-bg`, `--loom-surface`, `--loom-border`, `--loom-text`, `--loom-accent`, etc.) or add `data-loom-theme="dark"` to any parent container.
 
+### 4. Bring your own SDK client
+
+`<BalanceCard />` and `<TransactionHistory />` accept an optional `horizonServer`, and `<SorobanContractUI />` an optional `sorobanServer`. Pass one to reuse a pre-configured client (an authenticated proxy, custom headers, or a client shared with the rest of your app) instead of having the widget build its own. Without it, `horizonUrl` / `rpcUrl` and then `NETWORK_PRESETS[network]` are used as before.
+
+```tsx
+import { Horizon } from '@stellar/stellar-sdk';
+
+const horizon = new Horizon.Server('https://horizon.example.com', {
+  headers: { Authorization: 'Bearer …' },
+});
+
+<BalanceCard publicKey="G..." horizonServer={horizon} />;
+```
+
+### 5. Amounts and untrusted text
+
+The package also exports the helpers the widgets use:
+
+- `formatStellarAmount`, `compareStellarAmounts`, `stroopsToDisplayXlm` and `parseStellarAmount` format, sort and parse Stellar amounts exactly with `BigInt`, across the whole int64 stroop range.
+- `sanitizeImageUrl` allows only `https:` URLs and same-origin `/` paths, and `sanitizeDisplayText` strips BiDi spoofing and control characters from memos and asset codes.
+
+### 6. Content Security Policy
+
+The widgets run under a strict CSP with no `'unsafe-eval'` and no `'unsafe-inline'`. See [docs/SECURITY.md](docs/SECURITY.md) for an example policy and the Horizon and RPC hosts to allow in `connect-src`.
+
 ---
 
 ## 💡 Interactive Demo
