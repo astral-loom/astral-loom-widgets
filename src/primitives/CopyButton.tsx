@@ -8,6 +8,8 @@ export interface CopyButtonProps {
   label?: string;
   /** Visible text after a successful copy (default: 'Copied!') */
   copiedLabel?: string;
+  /** Accessible live-region text after a successful copy */
+  copySuccessStatus?: string;
   /** Accessible button label (default: 'Copy to clipboard') */
   ariaLabel?: string;
   /** Duration in ms before resetting copied state (default: 1800) */
@@ -24,6 +26,7 @@ export function CopyButton({
   value,
   label = 'Copy',
   copiedLabel = 'Copied!',
+  copySuccessStatus = 'Copied to clipboard.',
   ariaLabel = 'Copy to clipboard',
   resetDelayMs = 1800,
   className = '',
@@ -84,7 +87,7 @@ export function CopyButton({
         {copied ? copiedLabel : label}
       </button>
       <span className="loom-sr-only" role="status" aria-live="polite" aria-atomic="true">
-        {copied ? 'Copied to clipboard.' : ''}
+        {copied ? copySuccessStatus : ''}
       </span>
     </>
   );

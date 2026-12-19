@@ -14,6 +14,8 @@ import {
 import { NETWORK_PRESETS, NetworkName, SIMULATION_SOURCE_ACCOUNT } from '../network';
 import { EmptyState, truncateKey } from '../primitives';
 import './SorobanContractUI.css';
+import { interpolate } from '../i18n/defaultMessages';
+import { useLoomLocale } from '../i18n/LoomLocaleProvider';
 
 export interface SorobanContractUIProps {
   contractId: string;
@@ -59,6 +61,7 @@ export function SorobanContractUI({
   rpcUrl,
   className = '',
 }: SorobanContractUIProps): React.ReactElement {
+  const { messages } = useLoomLocale();
   const [method, setMethod] = useState('');
   const [argsStr, setArgsStr] = useState('');
   const [result, setResult] = useState<string | null>(null);
@@ -99,7 +102,7 @@ export function SorobanContractUI({
         try {
           parsedArgs = JSON.parse(`[${argsStr}]`) as unknown[];
         } catch (parseErr) {
-          throw new Error('Arguments must be valid JSON values separated by commas', {
+          throw new Error(messages.invalidArguments, {
             cause: parseErr,
           });
         }
@@ -129,19 +132,19 @@ export function SorobanContractUI({
 
       if (rpc.Api.isSimulationRestore(simResult)) {
         throw new Error(
-          `Contract state has expired and must be restored first (min restore fee: ${simResult.restorePreamble.minResourceFee} stroops).`,
+          interpolate(messages.restoreRequired, { fee: simResult.restorePreamble.minResourceFee }),
         );
       }
 
       if (rpc.Api.isSimulationSuccess(simResult)) {
         if (simResult.result?.retval) {
           const decoded = scValToNative(simResult.result.retval);
-          setResult(`Simulation Success:\n${formatBigIntSafe(decoded)}`);
+          setResult(`${messages.simulationSuccess}\n${formatBigIntSafe(decoded)}`);
         } else {
-          setResult('Simulation Success: (no return value)');
+          setResult(messages.simulationSuccessNoReturn);
         }
       } else {
-        throw new Error('Simulation failed or is not ready');
+        throw new Error(messages.simulationFailed);
       }
     } catch (err: unknown) {
       if (!signal.aborted) {
@@ -160,10 +163,8 @@ export function SorobanContractUI({
         variant="error"
         className={`soroban-contract-ui loom-soroban-ui ${className}`.trim()}
       >
-        <h3>Invalid Soroban Contract ID</h3>
-        <p className="error-box">
-          Expected a valid 56-character C-prefixed Soroban contract StrKey.
-        </p>
+        <h3>{messages.invalidContractTitle}</h3>
+        <p className="error-box">{messages.invalidContractMessage}</p>
       </EmptyState>
     );
   }
@@ -173,32 +174,34 @@ export function SorobanContractUI({
       className={`soroban-contract-ui loom-soroban-ui ${className}`.trim()}
       onSubmit={simulateCall}
     >
-      <h3>Soroban Contract: {truncateKey(contractId, 8, 8, 20)}</h3>
+      <h3>
+        {interpolate(messages.contractTitle, { contractId: truncateKey(contractId, 8, 8, 20) })}
+      </h3>
 
       <div className="form-group">
-        <label htmlFor={methodInputId}>Method Name</label>
+        <label htmlFor={methodInputId}>{messages.methodName}</label>
         <input
           id={methodInputId}
           type="text"
           value={method}
           onChange={(e) => setMethod(e.target.value)}
-          placeholder="e.g. balance"
+          placeholder={messages.methodPlaceholder}
         />
       </div>
 
       <div className="form-group">
-        <label htmlFor={argsInputId}>Arguments (comma-separated JSON or typed prefixes)</label>
+        <label htmlFor={argsInputId}>{messages.argumentsLabel}</label>
         <input
           id={argsInputId}
           type="text"
           value={argsStr}
           onChange={(e) => setArgsStr(e.target.value)}
-          placeholder='e.g. "address:G...", "i128:1000", 42'
+          placeholder={messages.argumentsPlaceholder}
         />
       </div>
 
       <button type="submit" disabled={loading || !method.trim()}>
-        {loading ? 'Simulating...' : 'Simulate Invocation'}
+        {loading ? messages.simulating : messages.simulateInvocation}
       </button>
 
       {error && (

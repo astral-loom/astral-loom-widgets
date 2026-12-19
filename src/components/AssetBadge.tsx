@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { TruncatedKey } from '../primitives';
 import './AssetBadge.css';
+import { useLoomLocale } from '../i18n/LoomLocaleProvider';
 
 export interface AssetBadgeProps {
   /** The asset code (e.g., 'XLM', 'USDC') */
@@ -22,7 +23,7 @@ const NativeStellarIcon: React.FC = () => (
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
     role="img"
-    aria-label="Stellar XLM"
+    aria-label={useLoomLocale().messages.stellarXlm}
   >
     <circle cx="16" cy="16" r="16" fill="#0f172a" />
     <path
@@ -42,6 +43,7 @@ export function AssetBadge({
   size = 'md',
   className = '',
 }: AssetBadgeProps): React.ReactElement {
+  const { messages } = useLoomLocale();
   const [imgFailed, setImgFailed] = useState(false);
 
   // Only native when NO issuer is specified AND the asset code is XLM
@@ -66,7 +68,7 @@ export function AssetBadge({
       <div className="loom-asset-info">
         <span className="loom-asset-code">{assetCode}</span>
         {issuer && <TruncatedKey value={issuer} className="loom-asset-issuer" />}
-        {isNative && <span className="loom-asset-issuer">Native</span>}
+        {isNative && <span className="loom-asset-issuer">{messages.native}</span>}
       </div>
     </div>
   );
