@@ -1,28 +1,39 @@
+@layer loom {
 .loom-balance-card {
   border: 1px solid var(--loom-border, #e2e8f0);
   border-radius: var(--loom-radius, 10px);
   padding: 16px;
   max-width: 440px;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
   font-family: var(--loom-font, system-ui, sans-serif);
   background-color: var(--loom-bg, #ffffff);
   color: var(--loom-text, #1a202c);
+  /* Respond to the widget's own width rather than the viewport. */
+  container-type: inline-size;
 }
 
 .loom-balance-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 8px;
 }
 
-.loom-balance-header h3 {
+.loom-balance-header .loom-heading {
   margin: 0;
   font-size: 1.1rem;
   font-weight: 600;
+  min-width: 0;
 }
 
 .loom-network-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 2px 8px;
   border-radius: 999px;
   background-color: var(--loom-surface, #f1f5f9);
@@ -33,9 +44,24 @@
   color: var(--loom-text-muted, #64748b);
 }
 
+.loom-network-pill-mainnet {
+  border-color: var(--loom-accent, #4f46e5);
+  color: var(--loom-text, #1a202c);
+}
+
+.loom-network-pill-testnet,
+.loom-network-pill-futurenet {
+  border-style: dashed;
+}
+
+.loom-icon {
+  flex-shrink: 0;
+}
+
 .loom-balance-key-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 0 0 16px;
 }
@@ -45,7 +71,9 @@
   font-size: 0.8rem;
   color: var(--loom-text-muted, #64748b);
   word-break: break-all;
-  flex: 1;
+  overflow-wrap: anywhere;
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .loom-copy-btn {
@@ -63,6 +91,11 @@
   border-color: var(--loom-accent, #4f46e5);
 }
 
+.loom-balance-card :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
+}
+
 .loom-balance-status {
   color: var(--loom-text-muted, #64748b);
   font-size: 0.9rem;
@@ -70,11 +103,15 @@
 }
 
 .loom-balance-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   padding: 10px 12px;
   background-color: var(--loom-danger-bg, #fee2e2);
   color: var(--loom-danger, #b91c1c);
   border-radius: 6px;
   font-size: 0.875rem;
+  overflow-wrap: anywhere;
 }
 
 .loom-balance-list {
@@ -89,7 +126,8 @@
   align-items: center;
   padding: 10px 0;
   border-bottom: 1px solid var(--loom-border, #e2e8f0);
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 4px 12px;
 }
 
 .loom-balance-item:last-child {
@@ -99,6 +137,8 @@
 .loom-balance-asset {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .loom-balance-issuer {
@@ -110,4 +150,36 @@
 .loom-balance-amount {
   font-variant-numeric: tabular-nums;
   font-weight: 500;
+  min-width: 0;
+  margin-left: auto;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Keep amounts clear of the scrollbar in a virtualized list. */
+.loom-balance-list--virtual {
+  padding-right: 8px;
+}
+}
+
+/* Very narrow containers: stack the key row and each balance's asset/amount. */
+@container (max-width: 360px) {
+  .loom-balance-header {
+    flex-wrap: wrap;
+  }
+
+  .loom-balance-key-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .loom-balance-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .loom-balance-amount {
+    overflow-wrap: anywhere;
+  }
 }

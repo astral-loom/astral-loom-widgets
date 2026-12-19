@@ -1,0 +1,13 @@
+.loom-network-selector { display: inline-flex; flex-direction: column; gap: 6px; color: var(--loom-text, #1a202c); font-family: var(--loom-font, system-ui, sans-serif); }
+.loom-network-selector-label { font-size: .8rem; font-weight: 600; color: var(--loom-text-muted, #64748b); }
+.loom-network-selector select { min-height: 38px; padding: 7px 32px 7px 10px; border: 1px solid var(--loom-border, #e2e8f0); border-radius: 7px; background: var(--loom-bg, #fff); color: var(--loom-text, #1a202c); font: inherit; }
+.loom-network-options { display: inline-flex; flex-wrap: wrap; gap: 5px; padding: 4px; border: 1px solid var(--loom-border, #e2e8f0); border-radius: 9px; background: var(--loom-surface, #f8fafc); }
+.loom-network-options button { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--loom-text, #1a202c); font: inherit; cursor: pointer; }
+.loom-network-options button.is-selected { border-color: var(--loom-border, #e2e8f0); background: var(--loom-bg, #fff); box-shadow: 0 1px 2px rgb(0 0 0 / 8%); }
+.loom-network-options button:focus-visible, .loom-network-selector select:focus-visible { outline: 2px solid var(--loom-accent, #4f46e5); outline-offset: 2px; }
+.loom-network-options button:disabled, .loom-network-selector select:disabled { opacity: .55; cursor: not-allowed; }
+.loom-network-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #64748b; }
+.loom-network-dot-mainnet { background: #d97706; }
+.loom-network-dot-testnet, .loom-network-dot-futurenet { background: #16a34a; }
+.loom-network-safety { font-size: .65rem; color: var(--loom-text-muted, #64748b); }
+.loom-network-passphrase { font-size: .7rem; color: var(--loom-text-muted, #64748b); }

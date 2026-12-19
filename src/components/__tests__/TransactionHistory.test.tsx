@@ -2,31 +2,14 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import { Keypair } from '@stellar/stellar-sdk';
 
-const state = vi.hoisted(() => ({
-  callMock: vi.fn(),
-}));
+const horizon = await vi.hoisted(async () => {
+  const m = await import('../../test-utils/stellar-mocks');
+  return m.createHorizonMock();
+});
 
 vi.mock('@stellar/stellar-sdk', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@stellar/stellar-sdk')>();
-  return {
-    ...actual,
-    Horizon: {
-      ...actual.Horizon,
-      Server: class MockHorizonServer {
-        operations() {
-          return {
-            forAccount: () => ({
-              order: () => ({
-                limit: () => ({
-                  call: state.callMock,
-                }),
-              }),
-            }),
-          };
-        }
-      },
-    },
-  };
+  const { mockStellarSdk } = await import('../../test-utils/stellar-mocks');
+  return mockStellarSdk(await importOriginal<typeof import('@stellar/stellar-sdk')>(), { horizon });
 });
 
 import { TransactionHistory } from '../TransactionHistory';
@@ -37,6 +20,7 @@ const otherKey = Keypair.random().publicKey();
 describe('TransactionHistory', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    horizon.reset();
   });
 
   afterEach(() => {
@@ -64,7 +48,7 @@ describe('TransactionHistory', () => {
             });
         }),
     );
-    state.callMock
+    horizon.operationsCall
       .mockResolvedValueOnce({
         records: [
           {
@@ -95,16 +79,16 @@ describe('TransactionHistory', () => {
   it('handles missing and invalid public keys without hitting Horizon', () => {
     render(<TransactionHistory publicKey="" />);
     expect(screen.getByText('No public key provided')).toBeTruthy();
-    expect(state.callMock).not.toHaveBeenCalled();
+    expect(horizon.operationsCall).not.toHaveBeenCalled();
 
     cleanup();
     render(<TransactionHistory publicKey="NOT_VALID" />);
     expect(screen.getByRole('alert').textContent).toContain('Invalid Stellar public key');
-    expect(state.callMock).not.toHaveBeenCalled();
+    expect(horizon.operationsCall).not.toHaveBeenCalled();
   });
 
   it('distinguishes Receive, Send, Account Created (+), and Account Funded (-)', async () => {
-    state.callMock.mockResolvedValueOnce({
+    horizon.operationsCall.mockResolvedValueOnce({
       records: [
         {
           id: '1',
@@ -160,6 +144,26 @@ describe('TransactionHistory', () => {
     expect(rows[2].textContent).toContain('-10.0000000');
     expect(rows[3].textContent).toContain('Account Created');
     expect(rows[3].textContent).toContain('+10000.0000000');
+
+    for (const row of rows) {
+      const icon = row.querySelector('.loom-badge svg');
+      expect(icon).toBeTruthy();
+      expect(icon?.getAttribute('aria-hidden')).toBe('true');
+    }
+  });
+
+  it('defaults the heading to h3 and supports a custom heading level', async () => {
+    horizon.operationsCall.mockResolvedValue({ records: [] });
+    const { rerender } = render(<TransactionHistory publicKey={myKey} />);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Recent Transactions', level: 3 }),
+    ).toBeTruthy();
+
+    rerender(<TransactionHistory publicKey={myKey} headingLevel={5} />);
+    expect(screen.getByRole('heading', { name: 'Recent Transactions', level: 5 }).tagName).toBe(
+      'H5',
+    );
   });
 
   it('supports Load More cursor pagination from Horizon', async () => {
@@ -178,7 +182,7 @@ describe('TransactionHistory', () => {
       ],
     });
 
-    state.callMock.mockResolvedValueOnce({
+    horizon.operationsCall.mockResolvedValueOnce({
       records: [
         {
           id: 'page1-1',
@@ -217,19 +221,19 @@ describe('TransactionHistory', () => {
   });
 
   it('renders error alert when Horizon request fails', async () => {
-    state.callMock.mockRejectedValueOnce(new Error('Rate limited'));
+    horizon.operationsCall.mockRejectedValueOnce(new Error('Rate limited'));
     render(<TransactionHistory publicKey={myKey} />);
     expect((await screen.findByRole('alert')).textContent).toContain('Rate limited');
   });
 
   it('renders empty state, neutral operations, and Load More error handling', async () => {
-    state.callMock.mockResolvedValueOnce({ records: [] });
+    horizon.operationsCall.mockResolvedValueOnce({ records: [] });
     render(<TransactionHistory publicKey={myKey} />);
     expect(await screen.findByText('No recent transactions found.')).toBeTruthy();
 
     cleanup();
     const failingNext = vi.fn().mockRejectedValueOnce(new Error('Pagination failed'));
-    state.callMock.mockResolvedValueOnce({
+    horizon.operationsCall.mockResolvedValueOnce({
       records: [
         {
           id: 'neutral-1',
@@ -249,5 +253,91 @@ describe('TransactionHistory', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Load More' }));
     expect((await screen.findByRole('alert')).textContent).toContain('Pagination failed');
     expect(failingNext).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('TransactionHistory accessibility', () => {
+  const records = ['a', 'b', 'c'].map((id, i) => ({
+    id,
+    type: 'payment',
+    from: otherKey,
+    to: myKey,
+    amount: String(i + 1),
+    asset_type: 'native',
+    created_at: '2026-10-01T10:00:00Z',
+  }));
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    horizon.reset();
+    horizon.operationsCall.mockResolvedValue({ records });
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('exposes a caption and column headers with scope="col"', async () => {
+    render(<TransactionHistory publicKey={myKey} />);
+    const table = await screen.findByRole('table');
+    expect(table.querySelector('caption')?.textContent).toContain('Recent transactions');
+    const headers = screen.getAllByRole('columnheader');
+    expect(headers).toHaveLength(5);
+    headers.forEach((th) => expect(th.getAttribute('scope')).toBe('col'));
+  });
+
+  it('keeps rows out of the tab order when no row action is provided', async () => {
+    render(<TransactionHistory publicKey={myKey} />);
+    const rows = await screen.findAllByTestId('tx-row');
+    rows.forEach((row) => expect(row.hasAttribute('tabindex')).toBe(false));
+  });
+
+  it('uses a roving tabindex and moves focus with arrow, Home and End keys', async () => {
+    render(<TransactionHistory publicKey={myKey} onRowActivate={vi.fn()} />);
+    const rows = await screen.findAllByTestId('tx-row');
+    expect(rows.map((r) => r.getAttribute('tabindex'))).toEqual(['0', '-1', '-1']);
+
+    await act(async () => {
+      rows[0]?.focus();
+    });
+    await act(async () => {
+      fireEvent.keyDown(rows[0] as HTMLElement, { key: 'ArrowDown' });
+    });
+    expect(document.activeElement).toBe(rows[1]);
+    expect(rows.map((r) => r.getAttribute('tabindex'))).toEqual(['-1', '0', '-1']);
+
+    await act(async () => {
+      fireEvent.keyDown(rows[1] as HTMLElement, { key: 'End' });
+    });
+    expect(document.activeElement).toBe(rows[2]);
+
+    await act(async () => {
+      fireEvent.keyDown(rows[2] as HTMLElement, { key: 'ArrowDown' });
+    });
+    expect(document.activeElement).toBe(rows[2]);
+
+    await act(async () => {
+      fireEvent.keyDown(rows[2] as HTMLElement, { key: 'ArrowUp' });
+    });
+    expect(document.activeElement).toBe(rows[1]);
+
+    await act(async () => {
+      fireEvent.keyDown(rows[1] as HTMLElement, { key: 'Home' });
+    });
+    expect(document.activeElement).toBe(rows[0]);
+  });
+
+  it('activates the focused row with Enter and Space', async () => {
+    const onRowActivate = vi.fn();
+    render(<TransactionHistory publicKey={myKey} onRowActivate={onRowActivate} />);
+    const rows = await screen.findAllByTestId('tx-row');
+
+    fireEvent.keyDown(rows[1] as HTMLElement, { key: 'Enter' });
+    fireEvent.keyDown(rows[2] as HTMLElement, { key: ' ' });
+    fireEvent.keyDown(rows[0] as HTMLElement, { key: 'a' });
+
+    expect(onRowActivate).toHaveBeenCalledTimes(2);
+    expect(onRowActivate.mock.calls[0]?.[0]).toMatchObject({ id: 'b', amount: '2.0000000' });
+    expect(onRowActivate.mock.calls[1]?.[0]).toMatchObject({ id: 'c', amount: '3.0000000' });
   });
 });
