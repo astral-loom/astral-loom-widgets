@@ -78,8 +78,8 @@ export function summarizeAggregations(records: TradeAggregationRecord[]): Ticker
   if (usable.length === 0) {
     return { status: 'empty' };
   }
-  const firstOpen = Number(usable[0].open);
-  const latestClose = Number(usable[usable.length - 1].close);
+  const firstOpen = Number(usable[0]!.open);
+  const latestClose = Number(usable[usable.length - 1]!.close);
   const baseVolume = usable.reduce((sum, record) => sum + (Number(record.base_volume) || 0), 0);
   const changePercent =
     Number.isFinite(firstOpen) && firstOpen !== 0
@@ -148,14 +148,7 @@ export function AssetPriceTicker({
       clearInterval(interval);
     };
     // Asset identity is captured via codes/issuers below.
-  }, [
-    horizon,
-    refreshIntervalMs,
-    baseCode,
-    baseAsset.issuer,
-    counterCode,
-    counterAsset.issuer,
-  ]);
+  }, [horizon, refreshIntervalMs, baseCode, baseAsset.issuer, counterCode, counterAsset.issuer]);
 
   const change = state.changePercent ?? 0;
   const direction = change > 0 ? 'up' : change < 0 ? 'down' : 'flat';
@@ -164,7 +157,11 @@ export function AssetPriceTicker({
 
   return (
     <span className={`loom-price-ticker ${className}`.trim()}>
-      <AssetBadge assetCode={baseCode} issuer={baseAsset.issuer} size="sm" />
+      <AssetBadge
+        assetCode={baseCode}
+        {...(baseAsset.issuer ? { issuer: baseAsset.issuer } : {})}
+        size="sm"
+      />
       <span className="loom-price-ticker-pair">
         {baseCode} / {counterCode}
       </span>
@@ -191,7 +188,8 @@ export function AssetPriceTicker({
             {Math.abs(change).toFixed(2)}%
           </span>
           <span className="loom-price-ticker-muted">
-            24h vol {(state.baseVolume ?? 0).toLocaleString(undefined, {
+            24h vol{' '}
+            {(state.baseVolume ?? 0).toLocaleString(undefined, {
               maximumFractionDigits: 2,
             })}{' '}
             {baseCode}

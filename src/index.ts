@@ -13,7 +13,14 @@ export * from './components/ContractMethodSelector';
 export * from './i18n/LoomLocaleProvider';
 export type { LoomMessages } from './i18n/defaultMessages';
 export * from './components/SponsorshipStatusBadge';
-export * from './components/AccountReserveCard';
+export {
+  AccountReserveCard,
+  AccountReserveCardProps,
+  ReserveSubentryRow,
+  ReserveBreakdown,
+  parseXlmToStroops,
+  calculateReserveBreakdown,
+} from './components/AccountReserveCard';
 export * from './theme/LoomIconProvider';
 export * from './components/SorobanStorageViewer';
 export * from './components/PaymentForm';
@@ -47,12 +54,23 @@ export {
 export type { LoomCache, CacheSnapshot } from './data/cache';
 export * from './components/AccountActivityChart';
 export * from './components/LoomErrorBoundary';
-<<<<<<< HEAD
 export * from './components/CopyableCodeBlock';
-=======
-<<<<<<< HEAD
 export * from './components/AssetPriceTicker';
-=======
-export * from './components/BatchPaymentUploader';
+export {
+  BatchPaymentUploader,
+  RawBatchPaymentRow,
+  BatchPaymentRow,
+  ValidatedBatchRow,
+  AssetTotalSummary,
+  BatchPaymentSummary,
+  BatchParseResult,
+  BatchPaymentUploaderProps,
+  parseAmountToStroops,
+  parseCsvRows,
+  parseJsonRows,
+  parseBatchInput,
+  validateBatchRows,
+  summarizeBatchRows,
+} from './components/BatchPaymentUploader';
 export { NETWORK_PRESETS, SIMULATION_SOURCE_ACCOUNT } from './network';
 export type { NetworkName, NetworkPreset } from './network';
