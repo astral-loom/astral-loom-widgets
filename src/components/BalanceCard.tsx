@@ -4,6 +4,7 @@ import { Horizon, StrKey } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName } from '../network';
 import { CopyButton, EmptyState, Skeleton, StatusBadge, TruncatedKey } from '../primitives';
 import { VirtualList } from '../primitives/VirtualList';
+import { ErrorIcon, NetworkIcon } from './StatusIcons';
 import './BalanceCard.css';
 
 export interface BalanceCardProps {
@@ -151,8 +152,9 @@ export function BalanceCard({
     <div className={`loom-balance-card astral-balance-card ${className}`.trim()}>
       <div className="loom-balance-header">
         <h3>Account Balance</h3>
-        <StatusBadge variant="accent" className="loom-network-pill">
-          {network}
+        <StatusBadge variant="accent" className={`loom-network-pill loom-network-pill-${network}`}>
+          <NetworkIcon />
+          <span>{network}</span>
         </StatusBadge>
       </div>
 
@@ -167,7 +169,8 @@ export function BalanceCard({
 
       {error && (
         <EmptyState variant="error" className="loom-balance-error">
-          {error}
+          <ErrorIcon />
+          <span>{error}</span>
         </EmptyState>
       )}
 

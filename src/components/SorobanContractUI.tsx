@@ -13,6 +13,7 @@ import {
 } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName, SIMULATION_SOURCE_ACCOUNT } from '../network';
 import { EmptyState, truncateKey } from '../primitives';
+import { ErrorIcon, SuccessIcon } from './StatusIcons';
 import './SorobanContractUI.css';
 
 export interface SorobanContractUIProps {
@@ -162,7 +163,8 @@ export function SorobanContractUI({
       >
         <h3>Invalid Soroban Contract ID</h3>
         <p className="error-box">
-          Expected a valid 56-character C-prefixed Soroban contract StrKey.
+          <ErrorIcon />
+          <span>Expected a valid 56-character C-prefixed Soroban contract StrKey.</span>
         </p>
       </EmptyState>
     );
@@ -203,10 +205,16 @@ export function SorobanContractUI({
 
       {error && (
         <EmptyState variant="error" className="error-box">
-          {error}
+          <ErrorIcon />
+          <span>{error}</span>
         </EmptyState>
       )}
-      {result && <pre className="result-box">{result}</pre>}
+      {result && (
+        <div className="result-box" role="status">
+          <SuccessIcon className="loom-icon-success" />
+          <pre className="result-box-content">{result}</pre>
+        </div>
+      )}
     </form>
   );
 }

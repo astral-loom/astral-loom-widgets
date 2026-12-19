@@ -106,6 +106,10 @@ describe('BalanceCard', () => {
     expect(screen.getByText('USDC')).toBeTruthy();
     expect(screen.getByText('LP Shares')).toBeTruthy();
     expect(state.horizonUrl).toBe('https://horizon-testnet.stellar.org');
+
+    const networkIcon = document.querySelector('.loom-network-pill svg');
+    expect(networkIcon).toBeTruthy();
+    expect(networkIcon?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('copies the full public key to the clipboard when Copy is clicked', async () => {
