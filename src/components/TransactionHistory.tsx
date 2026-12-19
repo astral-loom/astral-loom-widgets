@@ -235,11 +235,11 @@ export function TransactionHistory({
             <table className="loom-tx-table">
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Type</th>
-                  <th>Counterparty</th>
-                  <th>Asset</th>
-                  <th>Amount</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Counterparty</th>
+                  <th scope="col">Asset</th>
+                  <th scope="col">Amount</th>
                 </tr>
               </thead>
               <tbody>
