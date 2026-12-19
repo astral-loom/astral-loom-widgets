@@ -1,0 +1,231 @@
+@layer loom {
+.loom-signer-editor {
+  background: var(--loom-bg);
+  color: var(--loom-text);
+  border: 1px solid var(--loom-border);
+  border-radius: var(--loom-radius);
+  padding: 18px;
+  font-family: var(--loom-font);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+.loom-signer-editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.loom-signer-editor-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.loom-signer-weight-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--loom-surface);
+  color: var(--loom-text);
+  border: 1px solid var(--loom-border);
+}
+
+.loom-signer-weight-pill--danger {
+  background: var(--loom-danger-bg);
+  color: var(--loom-danger);
+  border-color: var(--loom-danger);
+}
+
+.loom-signer-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.loom-signer-section h4 {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--loom-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.loom-threshold-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.loom-signer-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.loom-signer-field label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--loom-text-muted);
+}
+
+.loom-signer-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--loom-border);
+  background: var(--loom-surface);
+  color: var(--loom-text);
+  font-family: var(--loom-font);
+  font-size: 0.88rem;
+}
+
+.loom-signer-input:focus-visible {
+  outline: 2px solid var(--loom-accent);
+  outline-offset: 1px;
+}
+
+.loom-signer-input[aria-invalid='true'] {
+  border-color: var(--loom-danger);
+}
+
+.loom-signer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.loom-signer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--loom-surface);
+  border: 1px solid var(--loom-border);
+  flex-wrap: wrap;
+}
+
+.loom-signer-key {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.84rem;
+  word-break: break-all;
+}
+
+.loom-signer-row-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.loom-signer-weight-input {
+  width: 80px;
+}
+
+.loom-signer-add-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+/* The key field takes the full row when there is no room beside it. */
+.loom-signer-add-row > :first-child {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.loom-signer-add-row > :nth-child(2) {
+  flex: 0 1 96px;
+}
+
+.loom-signer-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--loom-border);
+  background: var(--loom-surface);
+  color: var(--loom-text);
+  font-family: var(--loom-font);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.loom-signer-btn:hover:not(:disabled) {
+  border-color: var(--loom-accent);
+  color: var(--loom-accent);
+}
+
+.loom-signer-btn:focus-visible {
+  outline: 2px solid var(--loom-accent);
+  outline-offset: 2px;
+}
+
+.loom-signer-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.loom-signer-btn--primary {
+  background: var(--loom-accent);
+  border-color: var(--loom-accent);
+  color: #ffffff;
+}
+
+.loom-signer-btn--primary:hover:not(:disabled) {
+  background: var(--loom-accent-hover);
+  border-color: var(--loom-accent-hover);
+  color: #ffffff;
+}
+
+.loom-signer-btn--danger {
+  color: var(--loom-danger);
+  border-color: var(--loom-danger);
+  background: transparent;
+}
+
+.loom-signer-btn--danger:hover:not(:disabled) {
+  background: var(--loom-danger-bg);
+  color: var(--loom-danger);
+}
+
+.loom-signer-alert {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--loom-danger-bg);
+  color: var(--loom-danger);
+  border: 1px solid var(--loom-danger);
+  font-size: 0.85rem;
+}
+
+.loom-signer-inline-error {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--loom-danger);
+}
+
+.loom-signer-empty {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--loom-text-muted);
+}
+
+.loom-signer-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+}

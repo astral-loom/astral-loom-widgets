@@ -145,8 +145,8 @@ export function EmbedGenerator({
           <BalanceCard
             publicKey={p.publicKey}
             network={p.network}
-            horizonUrl={p.horizonUrl.trim() || undefined}
-            className={p.className.trim() || undefined}
+            {...(p.horizonUrl.trim() ? { horizonUrl: p.horizonUrl.trim() } : {})}
+            {...(p.className.trim() ? { className: p.className.trim() } : {})}
           />
         );
       }
@@ -156,9 +156,9 @@ export function EmbedGenerator({
           <TransactionHistory
             publicKey={p.publicKey}
             network={p.network}
-            horizonUrl={p.horizonUrl.trim() || undefined}
             limit={p.limit}
-            className={p.className.trim() || undefined}
+            {...(p.horizonUrl.trim() ? { horizonUrl: p.horizonUrl.trim() } : {})}
+            {...(p.className.trim() ? { className: p.className.trim() } : {})}
           />
         );
       }
@@ -167,12 +167,12 @@ export function EmbedGenerator({
         return (
           <QRPaymentRequest
             destination={p.destination}
-            amount={p.amount.trim() || undefined}
-            assetCode={p.assetCode.trim() || undefined}
-            assetIssuer={p.assetIssuer.trim() || undefined}
-            memo={p.memo.trim() || undefined}
             size={p.size}
-            className={p.className.trim() || undefined}
+            {...(p.amount.trim() ? { amount: p.amount.trim() } : {})}
+            {...(p.assetCode.trim() ? { assetCode: p.assetCode.trim() } : {})}
+            {...(p.assetIssuer.trim() ? { assetIssuer: p.assetIssuer.trim() } : {})}
+            {...(p.memo.trim() ? { memo: p.memo.trim() } : {})}
+            {...(p.className.trim() ? { className: p.className.trim() } : {})}
           />
         );
       }
@@ -181,10 +181,10 @@ export function EmbedGenerator({
         return (
           <AssetBadge
             assetCode={p.assetCode}
-            issuer={p.issuer.trim() || undefined}
-            iconUrl={p.iconUrl.trim() || undefined}
             size={p.size}
-            className={p.className.trim() || undefined}
+            {...(p.issuer.trim() ? { issuer: p.issuer.trim() } : {})}
+            {...(p.iconUrl.trim() ? { iconUrl: p.iconUrl.trim() } : {})}
+            {...(p.className.trim() ? { className: p.className.trim() } : {})}
           />
         );
       }
@@ -194,8 +194,8 @@ export function EmbedGenerator({
           <SorobanContractUI
             contractId={p.contractId}
             network={p.network}
-            rpcUrl={p.rpcUrl.trim() || undefined}
-            className={p.className.trim() || undefined}
+            {...(p.rpcUrl.trim() ? { rpcUrl: p.rpcUrl.trim() } : {})}
+            {...(p.className.trim() ? { className: p.className.trim() } : {})}
           />
         );
       }

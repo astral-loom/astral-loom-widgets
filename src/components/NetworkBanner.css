@@ -1,0 +1,142 @@
+.loom-network-banner {
+  /* Warning tokens are not part of theme.css yet, so they are consumed with
+     inline fallbacks; apps may define --loom-warning / --loom-warning-bg to
+     override them. */
+  --loom-network-banner-warning: var(--loom-warning, #b45309);
+  --loom-network-banner-warning-bg: var(--loom-warning-bg, #fffbeb);
+  --loom-network-banner-danger: var(--loom-danger, #b91c1c);
+  --loom-network-banner-danger-bg: var(--loom-danger-bg, #fee2e2);
+
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: var(--loom-radius, 10px);
+  font-family: var(--loom-font, system-ui, sans-serif);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--loom-text, #1a202c);
+  background-color: var(--loom-surface, #f8fafc);
+}
+
+[data-loom-theme='dark'] .loom-network-banner {
+  --loom-network-banner-warning: var(--loom-warning, #fbbf24);
+  --loom-network-banner-warning-bg: var(--loom-warning-bg, #451a03);
+  --loom-network-banner-danger: var(--loom-danger, #f87171);
+  --loom-network-banner-danger-bg: var(--loom-danger-bg, #450a0a);
+}
+
+/* High-priority mismatch: danger tokens, strong border. */
+.loom-network-banner-mismatch {
+  background-color: var(--loom-network-banner-danger-bg);
+  border-color: var(--loom-network-banner-danger);
+  border-left: 4px solid var(--loom-network-banner-danger);
+  color: var(--loom-text, #1a202c);
+}
+
+.loom-network-banner-mismatch .loom-network-banner-icon {
+  color: var(--loom-network-banner-danger);
+}
+
+.loom-network-banner-mismatch .loom-network-banner-title {
+  color: var(--loom-network-banner-danger);
+}
+
+/* Gentle informational banner for testnet/futurenet. */
+.loom-network-banner-info {
+  background-color: var(--loom-network-banner-warning-bg);
+  border-left: 4px solid var(--loom-network-banner-warning);
+}
+
+.loom-network-banner-info .loom-network-banner-icon {
+  color: var(--loom-network-banner-warning);
+}
+
+.loom-network-banner-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.loom-network-banner-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.loom-network-banner-title {
+  font-weight: 700;
+}
+
+.loom-network-banner-message {
+  color: var(--loom-text, #1a202c);
+}
+
+.loom-network-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.loom-network-banner-switch {
+  padding: 6px 14px;
+  border: 1px solid var(--loom-network-banner-danger);
+  border-radius: 8px;
+  background-color: var(--loom-network-banner-danger);
+  /* --loom-bg flips with the theme, keeping contrast on the danger fill in
+     both light (white on dark red) and dark (dark on light red) modes. */
+  color: var(--loom-bg, #ffffff);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.loom-network-banner-switch:hover {
+  filter: brightness(0.92);
+}
+
+.loom-network-banner-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--loom-text-muted, #64748b);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.loom-network-banner-dismiss:hover {
+  color: var(--loom-text, #1a202c);
+  border-color: var(--loom-border, #e2e8f0);
+  background-color: var(--loom-bg, #ffffff);
+}
+
+.loom-network-banner-switch:focus-visible,
+.loom-network-banner-dismiss:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .loom-network-banner {
+    flex-wrap: wrap;
+  }
+
+  .loom-network-banner-actions {
+    margin-left: 30px;
+  }
+}
