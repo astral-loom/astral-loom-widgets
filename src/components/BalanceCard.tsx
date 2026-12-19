@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Horizon, StrKey } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName } from '../network';
 import { CopyButton, EmptyState, Skeleton, StatusBadge, TruncatedKey } from '../primitives';
+import { VirtualList } from '../primitives/VirtualList';
 import './BalanceCard.css';
 
 export interface BalanceCardProps {
@@ -10,6 +11,14 @@ export interface BalanceCardProps {
   network?: NetworkName;
   horizonUrl?: string;
   className?: string;
+  /**
+   * Render only the balance rows that are scrolled into view (plus a small
+   * buffer) inside a scrollable list. Useful for accounts with 100+ trustlines.
+   * Off by default, which renders every row.
+   */
+  virtualized?: boolean;
+  /** Height in px of the scrollable balance list when `virtualized` is on (default 320). */
+  maxHeight?: number;
 }
 
 type Balance = NonNullable<Horizon.AccountResponse['balances']>[number];
@@ -31,11 +40,56 @@ function balanceKey(balance: Balance): string {
   return 'unknown';
 }
 
+/** Fixed row height used by the virtualized list, in px. */
+const BALANCE_ROW_HEIGHT = 56;
+const DEFAULT_LIST_MAX_HEIGHT = 320;
+const VIRTUAL_ROW_STYLE: React.CSSProperties = {
+  height: BALANCE_ROW_HEIGHT,
+  boxSizing: 'border-box',
+};
+
+interface BalanceRowProps {
+  balance: Balance;
+  /** 1-based position and list size, set only when the list is virtualized. */
+  position?: number;
+  setSize?: number;
+}
+
+/**
+ * One balance row. Memoized so state changes elsewhere in the card (such as
+ * the Copy button) do not re-render every row.
+ */
+const BalanceRow = React.memo(function BalanceRow({
+  balance,
+  position,
+  setSize,
+}: BalanceRowProps): React.ReactElement {
+  const code = assetLabel(balance);
+  const issuer = 'asset_issuer' in balance ? balance.asset_issuer : undefined;
+  const virtual = position !== undefined;
+  return (
+    <li
+      className="loom-balance-item"
+      aria-posinset={position}
+      aria-setsize={setSize}
+      style={virtual ? VIRTUAL_ROW_STYLE : undefined}
+    >
+      <div className="loom-balance-asset">
+        <strong>{code}</strong>
+        {issuer && <TruncatedKey value={issuer} className="loom-balance-issuer" />}
+      </div>
+      <span className="loom-balance-amount">{balance.balance}</span>
+    </li>
+  );
+});
+
 export function BalanceCard({
   publicKey,
   network = 'testnet',
   horizonUrl,
   className = '',
+  virtualized = false,
+  maxHeight = DEFAULT_LIST_MAX_HEIGHT,
 }: BalanceCardProps): React.ReactElement {
   const [balances, setBalances] = useState<Balance[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -123,22 +177,38 @@ export function BalanceCard({
         </EmptyState>
       )}
 
-      {!loading && !error && balances.length > 0 && (
+      {!loading && !error && balances.length > 0 && !virtualized && (
         <ul className="loom-balance-list">
-          {balances.map((b) => {
-            const code = assetLabel(b);
-            const issuer = 'asset_issuer' in b ? b.asset_issuer : undefined;
-            return (
-              <li key={balanceKey(b)} className="loom-balance-item">
-                <div className="loom-balance-asset">
-                  <strong>{code}</strong>
-                  {issuer && <TruncatedKey value={issuer} className="loom-balance-issuer" />}
-                </div>
-                <span className="loom-balance-amount">{b.balance}</span>
-              </li>
-            );
-          })}
+          {balances.map((b) => (
+            <BalanceRow key={balanceKey(b)} balance={b} />
+          ))}
         </ul>
+      )}
+
+      {!loading && !error && balances.length > 0 && virtualized && (
+        <VirtualList
+          itemCount={balances.length}
+          itemHeight={BALANCE_ROW_HEIGHT}
+          maxHeight={maxHeight}
+          label={`Balances (${balances.length})`}
+          className="loom-balance-viewport"
+        >
+          {({ start, end, offsetBefore, offsetAfter }) => (
+            <ul
+              className="loom-balance-list loom-balance-list--virtual"
+              style={{ paddingTop: offsetBefore, paddingBottom: offsetAfter }}
+            >
+              {balances.slice(start, end).map((b, i) => (
+                <BalanceRow
+                  key={balanceKey(b)}
+                  balance={b}
+                  position={start + i + 1}
+                  setSize={balances.length}
+                />
+              ))}
+            </ul>
+          )}
+        </VirtualList>
       )}
     </div>
   );

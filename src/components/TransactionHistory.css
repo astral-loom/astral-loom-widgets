@@ -92,3 +92,11 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* Keep column headings visible while a virtualized table scrolls. */
+.loom-tx-table--virtual th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--loom-bg, #ffffff);
+}

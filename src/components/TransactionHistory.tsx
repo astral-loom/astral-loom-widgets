@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Horizon, StrKey } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName } from '../network';
 import { EmptyState, Skeleton, StatusBadge, truncateKey } from '../primitives';
+import { VirtualList } from '../primitives/VirtualList';
 import './TransactionHistory.css';
 
 export interface TransactionHistoryProps {
@@ -16,6 +17,14 @@ export interface TransactionHistoryProps {
   limit?: number;
   /** Optional extra CSS class */
   className?: string;
+  /**
+   * Render only the table rows that are scrolled into view (plus a small
+   * buffer) inside a scrollable region. Useful once Load More has pulled in
+   * hundreds of operations. Off by default, which renders every row.
+   */
+  virtualized?: boolean;
+  /** Height in px of the scrollable table when `virtualized` is on (default 480). */
+  maxHeight?: number;
 }
 
 interface ProcessedPayment {
@@ -47,6 +56,12 @@ interface OperationsPage {
   records: RawOperationRecord[];
   next?: () => Promise<OperationsPage>;
 }
+
+/** Fixed row height used by the virtualized table, in px. */
+const TX_ROW_HEIGHT = 41;
+const DEFAULT_TABLE_MAX_HEIGHT = 480;
+const VIRTUAL_ROW_STYLE: React.CSSProperties = { height: TX_ROW_HEIGHT };
+const COLUMN_COUNT = 5;
 
 function processOperations(records: RawOperationRecord[], publicKey: string): ProcessedPayment[] {
   return records.map((op) => {
@@ -96,12 +111,80 @@ function processOperations(records: RawOperationRecord[], publicKey: string): Pr
   });
 }
 
+function TableHead({ virtual }: { virtual: boolean }): React.ReactElement {
+  return (
+    <thead>
+      <tr aria-rowindex={virtual ? 1 : undefined}>
+        <th>Date</th>
+        <th>Type</th>
+        <th>Counterparty</th>
+        <th>Asset</th>
+        <th>Amount</th>
+      </tr>
+    </thead>
+  );
+}
+
+interface TxRowProps {
+  payment: ProcessedPayment;
+  /** 1-based row index within the whole table, set only when virtualized. */
+  rowIndex?: number;
+}
+
+/**
+ * One operation row. Memoized so loading more pages or other state changes do
+ * not re-render rows that are already on screen.
+ */
+const TxRow = React.memo(function TxRow({ payment, rowIndex }: TxRowProps): React.ReactElement {
+  return (
+    <tr
+      data-testid="tx-row"
+      aria-rowindex={rowIndex}
+      style={rowIndex !== undefined ? VIRTUAL_ROW_STYLE : undefined}
+    >
+      <td>{payment.date}</td>
+      <td>
+        <StatusBadge
+          variant={
+            payment.direction === 'in'
+              ? 'success'
+              : payment.direction === 'out'
+                ? 'danger'
+                : 'neutral'
+          }
+          className={`loom-badge loom-badge-${payment.type.toLowerCase().replace(/\s+/g, '-')}`}
+        >
+          {payment.type}
+        </StatusBadge>
+      </td>
+      <td title={payment.counterparty}>{truncateKey(payment.counterparty)}</td>
+      <td>{payment.asset}</td>
+      <td className={payment.direction === 'in' ? 'loom-text-success' : ''}>
+        {payment.direction === 'in' ? '+' : ''}
+        {payment.direction === 'out' ? '-' : ''}
+        {payment.amount}
+      </td>
+    </tr>
+  );
+});
+
+function SpacerRow({ height }: { height: number }): React.ReactElement | null {
+  if (height <= 0) return null;
+  return (
+    <tr className="loom-virtual-spacer" aria-hidden="true" style={{ height }}>
+      <td colSpan={COLUMN_COUNT} />
+    </tr>
+  );
+}
+
 export function TransactionHistory({
   publicKey,
   network = 'testnet',
   horizonUrl,
   limit = 10,
   className = '',
+  virtualized = false,
+  maxHeight = DEFAULT_TABLE_MAX_HEIGHT,
 }: TransactionHistoryProps): React.ReactElement {
   const [payments, setPayments] = useState<ProcessedPayment[]>([]);
   const [loading, setLoading] = useState(false);
@@ -227,47 +310,43 @@ export function TransactionHistory({
         </EmptyState>
       ) : (
         <>
-          <div className="loom-tx-table-wrap">
-            <table className="loom-tx-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Type</th>
-                  <th>Counterparty</th>
-                  <th>Asset</th>
-                  <th>Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                {payments.map((payment) => (
-                  <tr key={payment.id} data-testid="tx-row">
-                    <td>{payment.date}</td>
-                    <td>
-                      <StatusBadge
-                        variant={
-                          payment.direction === 'in'
-                            ? 'success'
-                            : payment.direction === 'out'
-                              ? 'danger'
-                              : 'neutral'
-                        }
-                        className={`loom-badge loom-badge-${payment.type.toLowerCase().replace(/\s+/g, '-')}`}
-                      >
-                        {payment.type}
-                      </StatusBadge>
-                    </td>
-                    <td title={payment.counterparty}>{truncateKey(payment.counterparty)}</td>
-                    <td>{payment.asset}</td>
-                    <td className={payment.direction === 'in' ? 'loom-text-success' : ''}>
-                      {payment.direction === 'in' ? '+' : ''}
-                      {payment.direction === 'out' ? '-' : ''}
-                      {payment.amount}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {virtualized ? (
+            <VirtualList
+              itemCount={payments.length}
+              itemHeight={TX_ROW_HEIGHT}
+              maxHeight={maxHeight}
+              label={`Recent transactions (${payments.length})`}
+              className="loom-tx-table-wrap"
+            >
+              {({ start, end, offsetBefore, offsetAfter }) => (
+                // Header row is row 1, so data rows start at aria-rowindex 2.
+                <table
+                  className="loom-tx-table loom-tx-table--virtual"
+                  aria-rowcount={payments.length + 1}
+                >
+                  <TableHead virtual />
+                  <tbody>
+                    <SpacerRow height={offsetBefore} />
+                    {payments.slice(start, end).map((payment, i) => (
+                      <TxRow key={payment.id} payment={payment} rowIndex={start + i + 2} />
+                    ))}
+                    <SpacerRow height={offsetAfter} />
+                  </tbody>
+                </table>
+              )}
+            </VirtualList>
+          ) : (
+            <div className="loom-tx-table-wrap">
+              <table className="loom-tx-table">
+                <TableHead virtual={false} />
+                <tbody>
+                  {payments.map((payment) => (
+                    <TxRow key={payment.id} payment={payment} />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           {hasMore && (
             <button
               type="button"
