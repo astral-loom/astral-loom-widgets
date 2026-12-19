@@ -35,16 +35,19 @@ function toScValArg(raw: unknown): xdr.ScVal {
       /^(address|symbol|string|bool|u32|i32|u64|i64|u128|i128|void):(.*)$/,
     );
     if (prefixMatch) {
-      const [, type, val] = prefixMatch;
-      if (type === 'address') return new Address(val).toScVal();
-      if (type === 'void') return xdr.ScVal.scvVoid();
-      if (type === 'bool') return nativeToScVal(val === 'true', { type: 'bool' });
-      if (type === 'u32' || type === 'i32') return nativeToScVal(Number(val), { type });
-      if (type === 'u64' || type === 'i64' || type === 'u128' || type === 'i128') {
-        return nativeToScVal(BigInt(val), { type });
+      const type = prefixMatch[1];
+      const val = prefixMatch[2];
+      if (type !== undefined && val !== undefined) {
+        if (type === 'address') return new Address(val).toScVal();
+        if (type === 'void') return xdr.ScVal.scvVoid();
+        if (type === 'bool') return nativeToScVal(val === 'true', { type: 'bool' });
+        if (type === 'u32' || type === 'i32') return nativeToScVal(Number(val), { type });
+        if (type === 'u64' || type === 'i64' || type === 'u128' || type === 'i128') {
+          return nativeToScVal(BigInt(val), { type });
+        }
+        if (type === 'symbol') return nativeToScVal(val, { type: 'symbol' });
+        return nativeToScVal(val, { type: 'string' });
       }
-      if (type === 'symbol') return nativeToScVal(val, { type: 'symbol' });
-      return nativeToScVal(val, { type: 'string' });
     }
     if (StrKey.isValidEd25519PublicKey(raw) || StrKey.isValidContract(raw)) {
       return new Address(raw).toScVal();
