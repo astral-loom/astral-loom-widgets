@@ -24,6 +24,7 @@ export * from './components/MemoInput';
 export * from './components/FeeSelector';
 export * from './components/SorobanEventFeed';
 export * from './components/SorobanResourceEstimator';
+export * from './components/ScValArgBuilder';
 export { NETWORK_PRESETS, SIMULATION_SOURCE_ACCOUNT } from './network';
 export type { NetworkName, NetworkPreset } from './network';
 export * from './components/StellarErrorAlert';
