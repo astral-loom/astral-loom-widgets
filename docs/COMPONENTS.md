@@ -1,0 +1,303 @@
+# Component API Reference
+
+Every widget in `astral-loom-widgets` is a named export from the package root:
+
+```tsx
+import {
+  BalanceCard,
+  TransactionHistory,
+  QRPaymentRequest,
+  AssetBadge,
+  SorobanContractUI,
+} from 'astral-loom-widgets';
+import 'astral-loom-widgets/styles.css';
+```
+
+All widgets are client components. Data fetching happens inside `useEffect`, so
+they render safely with `react-dom/server` (`renderToString`) and hydrate without
+mismatches. They never throw on missing or invalid props: each one renders an
+accessible error state instead.
+
+Shared conventions:
+
+- `className?: string` is accepted by every widget and appended to the root
+  element's own classes, so composition with utility frameworks works.
+- `network?: 'mainnet' | 'testnet' | 'futurenet'` defaults to `'testnet'` and is
+  resolved through `NETWORK_PRESETS` from `src/network.ts`.
+- No widget exposes a callback prop today. Interactions (copy, pagination,
+  simulation) are handled internally and surfaced through `role="status"` /
+  `role="alert"` regions.
+- Every widget is keyboard operable and screen-reader labelled; colours come
+  from `--loom-*` tokens so light and dark themes both work. See
+  [THEMING.md](./THEMING.md).
+
+---
+
+## `<BalanceCard />`
+
+Live account balances from Horizon, with `StrKey` validation and
+copy-to-clipboard on the truncated public key.
+
+```tsx
+<BalanceCard publicKey={publicKey} network="testnet" />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `publicKey` | `string` | none | yes | Stellar account (`G…`, 56 chars). Validated with `StrKey.isValidEd25519PublicKey`. |
+| `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'` | no | Selects the Horizon endpoint from `NETWORK_PRESETS`. |
+| `horizonUrl` | `string` | `NETWORK_PRESETS[network].horizonUrl` | no | Overrides the Horizon endpoint (local standalone nodes, private Horizon). |
+| `className` | `string` | `''` | no | Extra class names on the root `.loom-balance-card`. |
+
+### Behavior
+
+- Renders native (`XLM`), issued asset (`asset_code` + truncated issuer) and
+  liquidity pool (`LP Shares`) rows, each keyed deterministically.
+- The **Copy** button writes the full public key to the clipboard and shows
+  `Copied!` for 1.8s. Clipboard access is guarded, so it is a no-op in SSR and
+  in runtimes without `navigator.clipboard`.
+- While the request is in flight the card renders a `role="status"` region with
+  `aria-busy="true"`.
+
+### Error states
+
+| Situation | Rendered output |
+| --- | --- |
+| No `publicKey` | `role="alert"`: `No Stellar public key provided.` |
+| Malformed key | `role="alert"`: `Invalid Stellar public key.` |
+| Horizon request failed | `role="alert"` with the Horizon error message. |
+| Empty account | Neutral `No balances found.` status row. |
+
+---
+
+## `<TransactionHistory />`
+
+Recent payment and account-creation operations for an account, with
+cursor-based pagination.
+
+```tsx
+<TransactionHistory publicKey={publicKey} network="testnet" limit={10} />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `publicKey` | `string` | none | yes | Stellar account (`G…`, 56 chars). Validated with `StrKey`. |
+| `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'` | no | Selects the Horizon endpoint. |
+| `horizonUrl` | `string` | `NETWORK_PRESETS[network].horizonUrl` | no | Overrides the Horizon endpoint. |
+| `limit` | `number` | `10` | no | Operations fetched per page; also drives the **Load More** cursor. |
+| `className` | `string` | `''` | no | Extra class names on the root `.loom-tx-history`. |
+
+### Behavior
+
+- Maps `payment`, `path_payment_strict_receive`, `path_payment_strict_send` and
+  `create_account` operations into `Receive`, `Send`, `Account Created` and
+  `Account Funded` rows with `+` / `-` amounts and directional colouring.
+- Dates are rendered with `toLocaleDateString` inside the effect, never during
+  the first render, so server and client markup match.
+- **Load More** follows Horizon's cursor and appends pages; it is only shown
+  when a next page exists and the page was full.
+
+### Error states
+
+| Situation | Rendered output |
+| --- | --- |
+| No `publicKey` | `.loom-empty` block: `No public key provided`. |
+| Malformed key | `role="alert"`: `Error: Invalid Stellar public key.` |
+| Fetch or pagination failure | `role="alert"` with the error message. |
+| No operations | `No recent transactions found.` |
+| First page loading | `role="status"` + `aria-busy="true"`: `Loading transaction history...` |
+
+---
+
+## `<QRPaymentRequest />`
+
+Renders a SEP-0007 `web+stellar:pay` payment request as a scannable QR code.
+
+```tsx
+<QRPaymentRequest
+  destination={publicKey}
+  amount="12.5"
+  assetCode="USDC"
+  assetIssuer={issuer}
+  memo="Invoice 42"
+  size={200}
+/>
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `destination` | `string` | none | yes | Receiving account (`G…`). Invalid keys render an error instead of a QR. |
+| `amount` | `string` | `undefined` | no | Positive decimal, max 7 decimal places. Omitted from the URI when absent. |
+| `assetCode` | `string` | `'XLM'` | no | Asset code; blank values fall back to `XLM`. |
+| `assetIssuer` | `string` | `undefined` | for non-native assets | Required (and `StrKey` validated) whenever `assetCode` is not native `XLM`. |
+| `memo` | `string` | `undefined` | no | Encoded as `memo_type=MEMO_TEXT`; rejected above 28 UTF-8 bytes. |
+| `size` | `number` | `200` | no | QR edge length in pixels. |
+| `className` | `string` | `''` | no | Extra class names on the root `.loom-qr-request`. |
+
+### Behavior
+
+- The generated URI is mirrored on the root element as
+  `data-sep0007-uri`, which makes it easy to assert in tests or to hand to a
+  "copy link" button.
+- The QR is rendered by `qrcode.react` at error-correction level `M` with a
+  quiet-zone margin and an accessible `title`.
+
+### Error states
+
+| Situation | Rendered output |
+| --- | --- |
+| Invalid `destination` | `role="alert"`: `Invalid Stellar address` |
+| Non-native asset without a valid `assetIssuer` | `role="alert"`: `Invalid asset issuer` |
+| Non-positive or > 7 decimal `amount` | `role="alert"`: `Invalid amount` |
+| `memo` over 28 UTF-8 bytes | `role="alert"`: `Invalid memo` |
+
+---
+
+## `<AssetBadge />`
+
+Compact asset label for native XLM or an issued asset.
+
+```tsx
+<AssetBadge assetCode="USDC" issuer={issuer} size="md" />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `assetCode` | `string` | none | yes | Displayed asset code (`XLM`, `USDC`, …). |
+| `issuer` | `string` | `undefined` | no | Issuer public key, truncated to `GABC...WXYZ`. Omit for native XLM. |
+| `iconUrl` | `string` | `undefined` | no | Optional asset icon; falls back to the inline SVG / letter tile if it fails to load. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | no | Badge density. |
+| `className` | `string` | `''` | no | Extra class names on the root `.loom-asset-badge`. |
+
+### Behavior
+
+- Native XLM is detected from the asset code and always uses the inline SVG
+  Stellar mark, which cannot be spoofed by a remote icon.
+- The inline SVG is exposed as `role="img"` with the label `Stellar XLM`.
+
+### Error states
+
+AssetBadge cannot fail: an unreachable `iconUrl` degrades to the letter tile and
+no prop validation error is rendered.
+
+---
+
+## `<SorobanContractUI />`
+
+Form that simulates a Soroban contract invocation against Soroban RPC and shows
+the decoded return value.
+
+```tsx
+<SorobanContractUI contractId={contractId} network="testnet" />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `contractId` | `string` | none | yes | Soroban contract (`C…`, 56 chars). Validated with `StrKey.isValidContract`. |
+| `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'` | no | Supplies the RPC endpoint and the network passphrase used to build the simulation transaction. |
+| `rpcUrl` | `string` | `NETWORK_PRESETS[network].rpcUrl` | no | Overrides the Soroban RPC endpoint. |
+| `className` | `string` | `''` | no | Extra class names on the root `.soroban-contract-ui`. |
+
+### Behavior
+
+- Arguments accept plain JSON values or typed prefixes: `address:`,
+  `symbol:`, `string:`, `bool:`, `u32:`, `i32:`, `u64:`, `i64:`, `u128:`,
+  `i128:` and `void:`. Unprefixed values go through `nativeToScVal`.
+- Builds the transaction with `SIMULATION_SOURCE_ACCOUNT`, fee `100` and a
+  30-second timeout, then calls `server.simulateTransaction`.
+- Decodes the return value with `scValToNative` and prints it with a BigInt-safe
+  serialiser.
+- Both inputs are labelled with `useId()` ids, so the same markup renders on the
+  server and on the client.
+
+### Error states
+
+| Situation | Rendered output |
+| --- | --- |
+| Invalid `contractId` | `role="alert"` block: `Invalid Soroban Contract ID` |
+| Unparsable arguments | Error box: `Arguments must be valid JSON values separated by commas` |
+| Simulation error | Error box with the RPC error string |
+| Expired contract state | Error box naming the minimum restore fee in stroops |
+| Successful call | `<pre class="result-box">` with `Simulation Success:` and the decoded value |
+
+---
+
+## `<AccountSignerEditor />`
+
+Form that edits an account's multisig signers and master/low/medium/high
+thresholds and hands back the minimal diff to submit.
+
+```tsx
+<AccountSignerEditor
+  currentSigners={signers}
+  currentThresholds={{ masterWeight: 1, lowThreshold: 1, medThreshold: 1, highThreshold: 1 }}
+  onSubmit={(plan) => submitSetOptionsTx(plan)}
+/>
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `currentSigners` | `AccountSigner[]` (`{ key, weight }`) | none | yes | Signers currently on the account, excluding the master key. Seeded into the editable draft. |
+| `currentThresholds` | `AccountThresholds` (`{ masterWeight, lowThreshold, medThreshold, highThreshold }`) | none | yes | Current weights used both to seed the draft and to compute the diff. |
+| `onSubmit` | `(plan: SignerUpdatePlan) => Promise<void> \| void` | none | yes | Receives `{ added, updated, removed, thresholds, thresholdsChanged }` on submit. A returned promise puts the form in its submitting state until it settles. |
+| `disabled` | `boolean` | `false` | no | Disables threshold inputs, signer rows, the add-signer row and the submit button. |
+| `className` | `string` | `''` | no | Extra class names on the root `.loom-signer-editor`. |
+
+### Behavior
+
+- Thresholds are integers in `0..255`; signer weights are integers in `1..255`.
+  Out-of-range or non-numeric input is rejected before submit, never silently
+  coerced.
+- New signer keys are validated with `StrKey.isValidEd25519PublicKey`, so a typo
+  cannot be added to the draft.
+- `computeSignerUpdatePlan(currentSigners, nextSigners, currentThresholds,
+  nextThresholds)` is exported alongside the component and returns only what
+  changed: `added`, `updated` (weight changed), `removed` (key gone), the next
+  `thresholds` and a `thresholdsChanged` flag. Submitting an unchanged form
+  therefore produces an empty plan.
+- The header shows the live `Total Weight` (master weight plus every signer
+  weight); the sum is recomputed on each edit.
+- All inputs are labelled with `useId()` ids, so the markup is stable across
+  server and client renders.
+
+### Error states
+
+| Situation | Rendered output |
+| --- | --- |
+| Threshold not an integer in `0..255` | `role="alert"` under the field: `Must be an integer 0-255.` |
+| Signer weight not an integer in `1..255` | `role="alert"` under the field: `Signer weight must be an integer 1-255.` (after an edit to that row) |
+| New signer key is not a valid Ed25519 public key | `role="alert"` under the add row: `Signer key must be a valid 56-character G-prefixed Stellar public key.` |
+| Total weight below the high threshold | `Account Lockout Risk:` banner (`data-testid="lockout-alert"`) listing every reason and advising more weight or lower thresholds |
+| No additional signers | `No additional signers configured.` in place of the signer list |
+
+---
+
+## Testing recipes
+
+```tsx
+import { render, screen } from '@testing-library/react';
+import { QRPaymentRequest } from 'astral-loom-widgets';
+
+it('encodes a SEP-0007 request', () => {
+  const { container } = render(<QRPaymentRequest destination={PUBLIC_KEY} amount="5" />);
+  expect(container.firstElementChild?.getAttribute('data-sep0007-uri')).toContain(
+    'web+stellar:pay?destination=',
+  );
+  expect(screen.getByText('5 XLM')).toBeTruthy();
+});
+```
+
+Render widgets inside `<div data-loom-theme="dark">` to snapshot the dark theme,
+and see [THEMING.md](./THEMING.md) for the full token catalog.

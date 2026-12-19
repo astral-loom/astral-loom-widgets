@@ -1,3 +1,4 @@
+@layer loom {
 .loom-signer-editor {
   background: var(--loom-bg);
   color: var(--loom-text);
@@ -8,6 +9,9 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
 }
 
 .loom-signer-editor-header {
@@ -85,11 +89,6 @@
   font-size: 0.88rem;
 }
 
-.loom-signer-input:focus-visible {
-  outline: 2px solid var(--loom-accent);
-  outline-offset: 1px;
-}
-
 .loom-signer-input[aria-invalid='true'] {
   border-color: var(--loom-danger);
 }
@@ -132,10 +131,20 @@
 }
 
 .loom-signer-add-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 96px auto;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  align-items: end;
+  align-items: flex-end;
+}
+
+/* The key field takes the full row when there is no room beside it. */
+.loom-signer-add-row > :first-child {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.loom-signer-add-row > :nth-child(2) {
+  flex: 0 1 96px;
 }
 
 .loom-signer-btn {
@@ -155,9 +164,9 @@
   color: var(--loom-accent);
 }
 
-.loom-signer-btn:focus-visible {
-  outline: 2px solid var(--loom-accent);
-  outline-offset: 2px;
+.loom-signer-editor :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-signer-btn:disabled {
@@ -213,4 +222,5 @@
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
 }
