@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Horizon, StrKey } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName } from '../network';
 import './BalanceCard.css';
@@ -11,6 +11,9 @@ export interface BalanceCardProps {
 }
 
 type Balance = NonNullable<Horizon.AccountResponse['balances']>[number];
+
+/** How long the Copy button shows "Copied!" before it resets. */
+const COPY_RESET_MS = 1800;
 
 function assetLabel(balance: Balance): string {
   if (balance.asset_type === 'native') return 'XLM';
@@ -44,6 +47,19 @@ export function BalanceCard({
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
+  const mountedRef = useRef(true);
+  const copyResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (copyResetTimerRef.current !== null) {
+        clearTimeout(copyResetTimerRef.current);
+        copyResetTimerRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -101,8 +117,17 @@ export function BalanceCard({
     if (!publicKey || !navigator.clipboard?.writeText) return;
     try {
       await navigator.clipboard.writeText(publicKey);
+      // The card may have unmounted while the clipboard write was pending.
+      if (!mountedRef.current) return;
       setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      // Restart the reset timer on repeated clicks instead of stacking timers.
+      if (copyResetTimerRef.current !== null) {
+        clearTimeout(copyResetTimerRef.current);
+      }
+      copyResetTimerRef.current = setTimeout(() => {
+        copyResetTimerRef.current = null;
+        setCopied(false);
+      }, COPY_RESET_MS);
     } catch {
       // Clipboard write unavailable or denied
     }
