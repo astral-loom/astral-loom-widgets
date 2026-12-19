@@ -111,3 +111,5 @@
   font-variant-numeric: tabular-nums;
   font-weight: 500;
 }
+
+.loom-balance-values{display:grid;justify-items:end;gap:3px}.loom-balance-fiat,.loom-balance-fiat-total{font-size:.78rem;color:var(--loom-text-muted,#64748b)}.loom-balance-fiat-total{display:flex;justify-content:space-between;padding:10px 0;margin-bottom:10px;border-block:1px solid var(--loom-border,#e2e8f0)}.loom-balance-fiat-total strong{color:var(--loom-text,#1a202c)}.loom-balance-price-error{font-size:.75rem;color:var(--loom-text-muted,#64748b)}
