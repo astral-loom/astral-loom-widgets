@@ -1,3 +1,4 @@
+@layer loom {
 .loom-balance-card {
   border: 1px solid var(--loom-border, #e2e8f0);
   border-radius: var(--loom-radius, 10px);
@@ -135,4 +136,5 @@
 /* Keep amounts clear of the scrollbar in a virtualized list. */
 .loom-balance-list--virtual {
   padding-right: 8px;
+}
 }

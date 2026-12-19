@@ -20,7 +20,8 @@
         "default": "./dist/index.js"
       }
     },
-    "./styles.css": "./dist/index.css"
+    "./styles.css": "./dist/index.css",
+    "./tailwind-preset.css": "./dist/tailwind-preset.css"
   },
   "scripts": {
     "build": "tsup && tsc --emitDeclarationOnly",

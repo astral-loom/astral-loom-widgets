@@ -1,3 +1,4 @@
+@layer loom {
 .loom-tx-history {
   border: 1px solid var(--loom-border, #e2e8f0);
   border-radius: var(--loom-radius, 10px);
@@ -123,4 +124,5 @@
   top: 0;
   z-index: 1;
   background-color: var(--loom-bg, #ffffff);
+}
 }
