@@ -149,6 +149,17 @@ function shuffled<T>(items: readonly T[], seed: number): T[] {
   return out;
 }
 
+/**
+ * Encodes a fixture id as a well-formed Horizon amount (seven decimals), so a
+ * rendered amount still identifies which response produced it. Non-numeric
+ * amounts are rejected by exact formatting and would render as "-".
+ */
+function idAmount(id: string): string {
+  let n = 7;
+  for (const ch of id) n = (n * 31 + ch.charCodeAt(0)) % 1_000_003;
+  return `${n + 1}.0000000`;
+}
+
 // ── Fixtures ────────────────────────────────────────────────────────────────
 
 /** Account response whose native balance identifies which request it answers. */
@@ -177,7 +188,7 @@ function page(
   withNext = true,
 ): { records: ReturnType<typeof payment>[]; next?: () => Promise<unknown> } {
   return {
-    records: ids.map((id) => payment(id, `${id}.0000000`, owner)),
+    records: ids.map((id) => payment(id, idAmount(id), owner)),
     ...(withNext ? { next: () => state.track('next-page', url, owner) } : {}),
   };
 }
@@ -279,8 +290,8 @@ describe('BalanceCard race conditions', () => {
       await respond(request, account(`${state.requests.indexOf(request)}.0000000`));
       expect(shownBalance()).toBeNull();
     }
-    await respond(last, account('final'));
-    expect(shownBalance()).toBe('final');
+    await respond(last, account(idAmount('final')));
+    expect(shownBalance()).toBe(idAmount('final'));
   });
 });
 
@@ -294,7 +305,7 @@ describe('TransactionHistory race conditions', () => {
 
     await respond(b, page(keyB, ['b1', 'b2'], b?.url ?? ''));
     await respond(a, page(keyA, ['a1', 'a2'], a?.url ?? ''));
-    expect(shownRows()).toEqual(['+b1.0000000', '+b2.0000000']);
+    expect(shownRows()).toEqual([`+${idAmount('b1')}`, `+${idAmount('b2')}`]);
   });
 
   it.each([
@@ -308,7 +319,7 @@ describe('TransactionHistory race conditions', () => {
 
     await respond(newReq, page(keyA, ['new1', 'new2'], newReq?.url ?? ''));
     await respond(oldReq, page(keyA, ['old1', 'old2'], oldReq?.url ?? ''));
-    expect(shownRows()).toEqual(['+new1.0000000', '+new2.0000000']);
+    expect(shownRows()).toEqual([`+${idAmount('new1')}`, `+${idAmount('new2')}`]);
   });
 
   it.each([
@@ -330,7 +341,7 @@ describe('TransactionHistory race conditions', () => {
     await respond(fresh, page(owner, ['n1', 'n2'], fresh?.url ?? ''));
     await respond(loadMore, page(keyA, ['stale1', 'stale2'], loadMore?.url ?? '', false));
 
-    expect(shownRows()).toEqual(['+n1.0000000', '+n2.0000000']);
+    expect(shownRows()).toEqual([`+${idAmount('n1')}`, `+${idAmount('n2')}`]);
     // Load More is usable again for the new selection, not stuck on "Loading...".
     const button = screen.getByRole('button', { name: 'Load More' }) as HTMLButtonElement;
     expect(button.disabled).toBe(false);
@@ -350,7 +361,7 @@ describe('TransactionHistory race conditions', () => {
 
     const fresh = pending('operations')[1];
     await respond(fresh, page(keyB, ['b1'], fresh?.url ?? '', false));
-    expect(shownRows()).toEqual(['+b1.0000000']);
+    expect(shownRows()).toEqual([`+${idAmount('b1')}`]);
   });
 
   it('switching back to the same account (A -> B -> A) does not resurrect the old Load More', async () => {
@@ -368,7 +379,7 @@ describe('TransactionHistory race conditions', () => {
     await respond(loadMore, page(keyA, ['old3', 'old4'], '', false));
     await respond(pending('operations')[1], page(keyB, ['b1', 'b2'], ''));
 
-    expect(shownRows()).toEqual(['+a1.0000000', '+a2.0000000']);
+    expect(shownRows()).toEqual([`+${idAmount('a1')}`, `+${idAmount('a2')}`]);
   });
 
   it('stress: rapid account and network switches in shuffled order end on the last selection', async () => {
@@ -392,7 +403,7 @@ describe('TransactionHistory race conditions', () => {
       expect(shownRows()).toEqual([]);
     }
     await respond(last, page(last?.target ?? '', ['final'], '', false));
-    expect(shownRows()).toEqual(['+final.0000000']);
+    expect(shownRows()).toEqual([`+${idAmount('final')}`]);
   });
 });
 
@@ -429,31 +440,18 @@ describe('SorobanContractUI race conditions', () => {
     expect(shownSimulation()).toContain('2');
   });
 
-  it('rapid re-submission shows only the latest result, even if the first resolves last', async () => {
+  it('ignores a re-submission while a simulation is in flight', async () => {
     render(<SorobanContractUI contractId={contractA} />);
     simulate('first');
     simulate('second');
-    const [first, second] = pending('simulate');
+    // The second submit is a no-op: only one request is ever issued.
+    expect(pending('simulate')).toHaveLength(1);
+    const [first] = pending('simulate');
     expect(first?.target).toBe(`first@${contractA}`);
-    expect(second?.target).toBe(`second@${contractA}`);
 
-    await respond(second, simSuccess(222));
-    expect(shownSimulation()).toContain('222');
     await respond(first, simSuccess(111));
-    expect(shownSimulation()).toContain('222');
-    expect(shownSimulation()).not.toContain('111');
-  });
-
-  it('a late failure from a superseded submission never replaces the newer result', async () => {
-    render(<SorobanContractUI contractId={contractA} />);
-    simulate('first');
-    simulate('second');
-    const [first, second] = pending('simulate');
-    await respond(second, simSuccess(7));
-    first?.deferred.reject(new Error('stale RPC failure'));
-    await settle();
-    expect(screen.queryByRole('alert')).toBeNull();
-    expect(shownSimulation()).toContain('7');
+    expect(shownSimulation()).toContain('111');
+    expect(pending('simulate')).toHaveLength(1);
   });
 
   it('switching A -> B -> A mid-simulation never shows the first simulation', async () => {
