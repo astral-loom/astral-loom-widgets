@@ -6,6 +6,7 @@ export * from './components/LedgerTicker';
 export * from './components/ContractFootprintDiff';
 export * from './components/TransactionHistory';
 export * from './components/QRPaymentRequest';
+export * from './components/QRPaymentScanner';
 export * from './components/AssetBadge';
 export * from './components/SorobanContractUI';
 export * from './components/PortfolioDashboard';
