@@ -220,8 +220,6 @@ All component stylesheets use CSS logical properties (`margin-inline-start/end`,
 </div>
 ```
 
-<<<<<<< HEAD
-=======
 Without a provider, `LoomPortal` renders into `document.body` as before — no breaking change for standard apps. The container also accepts any `HTMLElement`, e.g. a mount point inside an iframe document.
 
 ### 4. Code snippets (XDR / JSON / CLI)
@@ -234,7 +232,6 @@ import { CopyableCodeBlock } from 'astral-loom-widgets';
 <CopyableCodeBlock code={envelopeXdr} language="xdr" title="Envelope XDR" defaultWrap />;
 <CopyableCodeBlock code={json} language="json" maxLines={10} />;
 ```
->>>>>>> ef6189d (feat(code-block): add themed XDR/JSON/CLI snippet viewer with wrap toggle)
 ## 💡 Interactive Demo
 
 The [`examples/demo-app/`](examples/demo-app/) Widget Playground lets you edit theme tokens live, switch light / dark / high-contrast and networks, and load preset Testnet accounts and contracts in one click. Run it locally or visit [astral-loom-widgets.vercel.app](https://astral-loom-widgets.vercel.app).

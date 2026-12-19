@@ -23,7 +23,7 @@ describe('CopyableCodeBlock', () => {
   it('copies the full code and announces via aria-live, then resets', async () => {
     vi.useFakeTimers();
     const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.assign(navigator, { clipboard: { writeText } });
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     render(<CopyableCodeBlock code="line1\nline2" maxLines={1} />);
 
     await act(async () => {
@@ -43,7 +43,10 @@ describe('CopyableCodeBlock', () => {
   it('cleans up the copy timeout on unmount', async () => {
     vi.useFakeTimers();
     const clearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout');
-    Object.assign(navigator, { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: vi.fn().mockResolvedValue(undefined) },
+      configurable: true,
+    });
     const { unmount } = render(<CopyableCodeBlock code="AAAA" />);
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
@@ -70,15 +73,17 @@ describe('CopyableCodeBlock', () => {
   });
 
   it('collapses beyond maxLines behind Expand/Collapse', () => {
-    render(<CopyableCodeBlock code={'a\nb\nc\nd'} language="bash" maxLines={2} />);
-    expect(screen.getByText(/a\s+b/)).toBeTruthy();
-    expect(screen.queryByText(/c/)).toBeNull();
+    const { container } = render(
+      <CopyableCodeBlock code={'a\nb\nc\nd'} language="bash" maxLines={2} />,
+    );
+    const codeText = () => container.querySelector('code')?.textContent;
+    expect(codeText()).toBe('a\nb');
     const expand = screen.getByRole('button', { name: 'Expand' });
     expect(expand.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(expand);
-    expect(screen.getByText(/c\s+d/)).toBeTruthy();
+    expect(codeText()).toBe('a\nb\nc\nd');
     fireEvent.click(screen.getByRole('button', { name: 'Collapse' }));
-    expect(screen.queryByText(/c/)).toBeNull();
+    expect(codeText()).toBe('a\nb');
   });
 
   it('shows no Expand button when lines fit within maxLines', () => {
