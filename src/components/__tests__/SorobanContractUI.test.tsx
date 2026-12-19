@@ -70,6 +70,16 @@ describe('SorobanContractUI', () => {
     expect(screen.getByRole('alert').textContent).toContain('Invalid Soroban Contract ID');
   });
 
+  it('prefills method and arguments for an embedded contract example', () => {
+    const args = `"address:${validAccount}"`;
+    render(
+      <SorobanContractUI contractId={validContractId} initialMethod="balance" initialArgs={args} />,
+    );
+
+    expect((screen.getByLabelText('Method Name') as HTMLInputElement).value).toBe('balance');
+    expect((screen.getByLabelText(/Arguments/i) as HTMLInputElement).value).toBe(args);
+  });
+
   it('simulates contract call with typed args and decodes BigInt ScVal safely', async () => {
     state.simulateMock.mockResolvedValueOnce({
       id: '1',
