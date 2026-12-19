@@ -106,6 +106,8 @@ export function WalletDashboard({ publicKey, contractId }: { publicKey: string; 
 
 Override any CSS custom property (`--loom-bg`, `--loom-surface`, `--loom-border`, `--loom-text`, `--loom-accent`, etc.) or add `data-loom-theme="dark"` to any parent container.
 
+See [Accessibility and WCAG 2.2 AA guidance](docs/ACCESSIBILITY.md) for widget semantics, keyboard behavior, theme contrast requirements, and automated axe-core checks.
+
 ---
 
 ## 💡 Interactive Demo
