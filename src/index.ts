@@ -9,6 +9,7 @@ export * from './components/AccountSignerEditor';
 export * from './components/SponsorshipStatusBadge';
 export * from './components/AccountReserveCard';
 export * from './theme/LoomIconProvider';
+export * from './components/SorobanStorageViewer';
 export { NETWORK_PRESETS, SIMULATION_SOURCE_ACCOUNT } from './network';
 export type { NetworkName, NetworkPreset } from './network';
 export * from './components/StellarErrorAlert';
