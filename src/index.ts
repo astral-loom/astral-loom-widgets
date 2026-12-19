@@ -45,6 +45,9 @@ export {
 export type { LoomCache, CacheSnapshot } from './data/cache';
 export * from './components/AccountActivityChart';
 export * from './components/LoomErrorBoundary';
+<<<<<<< HEAD
 export * from './components/CopyableCodeBlock';
+=======
+export * from './components/AssetPriceTicker';
 export { NETWORK_PRESETS, SIMULATION_SOURCE_ACCOUNT } from './network';
 export type { NetworkName, NetworkPreset } from './network';

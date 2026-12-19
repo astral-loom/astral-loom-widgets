@@ -1,0 +1,44 @@
+.loom-price-ticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 12px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: 999px;
+  background-color: var(--loom-bg, #ffffff);
+  color: var(--loom-text, #1a202c);
+  font-family: var(--loom-font, system-ui, sans-serif);
+  font-size: 0.9rem;
+}
+
+.loom-price-ticker-pair {
+  font-weight: 600;
+}
+
+.loom-price-ticker-price {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.loom-price-ticker-change {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.loom-price-ticker-change-up {
+  color: var(--loom-success, #15803d);
+}
+
+.loom-price-ticker-change-down {
+  color: var(--loom-danger, #b91c1c);
+}
+
+.loom-price-ticker-change-flat {
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-price-ticker-muted {
+  color: var(--loom-text-muted, #64748b);
+  font-size: 0.85rem;
+}

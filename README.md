@@ -220,6 +220,8 @@ All component stylesheets use CSS logical properties (`margin-inline-start/end`,
 </div>
 ```
 
+<<<<<<< HEAD
+<<<<<<< HEAD
 Without a provider, `LoomPortal` renders into `document.body` as before — no breaking change for standard apps. The container also accepts any `HTMLElement`, e.g. a mount point inside an iframe document.
 
 ### 4. Code snippets (XDR / JSON / CLI)
@@ -231,6 +233,23 @@ import { CopyableCodeBlock } from 'astral-loom-widgets';
 
 <CopyableCodeBlock code={envelopeXdr} language="xdr" title="Envelope XDR" defaultWrap />;
 <CopyableCodeBlock code={json} language="json" maxLines={10} />;
+```
+=======
+=======
+Without a provider, `LoomPortal` renders into `document.body` as before — no breaking change for standard apps. The container also accepts any `HTMLElement`, e.g. a mount point inside an iframe document.
+### 4. Live DEX price ticker
+
+`AssetPriceTicker` shows the last-trade price, 24h change (arrow + sign + color), and 24h base volume for a pair, sourced from Horizon's `/trade_aggregations` endpoint and refreshed on an interval:
+
+```tsx
+import { AssetPriceTicker } from 'astral-loom-widgets';
+
+<AssetPriceTicker
+  baseAsset={{ code: 'XLM' }}
+  counterAsset={{ code: 'USDC', issuer: 'GA5Z...' }}
+  network="public"
+  refreshIntervalMs={60000}
+/>;
 ```
 ## 💡 Interactive Demo
 
