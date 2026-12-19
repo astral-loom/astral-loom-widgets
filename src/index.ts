@@ -10,3 +10,4 @@ export * from './components/SponsorshipStatusBadge';
 export { NETWORK_PRESETS, SIMULATION_SOURCE_ACCOUNT } from './network';
 export type { NetworkName, NetworkPreset } from './network';
 export * from './components/StellarErrorAlert';
+export * from './components/StellarPassphraseBadge';
