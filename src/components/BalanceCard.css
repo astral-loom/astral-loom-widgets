@@ -3,6 +3,9 @@
   border-radius: var(--loom-radius, 10px);
   padding: 16px;
   max-width: 440px;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
   font-family: var(--loom-font, system-ui, sans-serif);
   background-color: var(--loom-bg, #ffffff);
   color: var(--loom-text, #1a202c);
@@ -12,6 +15,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 8px;
 }
@@ -20,6 +24,7 @@
   margin: 0;
   font-size: 1.1rem;
   font-weight: 600;
+  min-width: 0;
 }
 
 .loom-network-pill {
@@ -36,6 +41,7 @@
 .loom-balance-key-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 0 0 16px;
 }
@@ -45,7 +51,9 @@
   font-size: 0.8rem;
   color: var(--loom-text-muted, #64748b);
   word-break: break-all;
-  flex: 1;
+  overflow-wrap: anywhere;
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .loom-copy-btn {
@@ -75,6 +83,7 @@
   color: var(--loom-danger, #b91c1c);
   border-radius: 6px;
   font-size: 0.875rem;
+  overflow-wrap: anywhere;
 }
 
 .loom-balance-list {
@@ -89,7 +98,8 @@
   align-items: center;
   padding: 10px 0;
   border-bottom: 1px solid var(--loom-border, #e2e8f0);
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 4px 12px;
 }
 
 .loom-balance-item:last-child {
@@ -99,6 +109,8 @@
 .loom-balance-asset {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .loom-balance-issuer {
@@ -110,4 +122,8 @@
 .loom-balance-amount {
   font-variant-numeric: tabular-nums;
   font-weight: 500;
+  min-width: 0;
+  margin-left: auto;
+  text-align: right;
+  overflow-wrap: anywhere;
 }

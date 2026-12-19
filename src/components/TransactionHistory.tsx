@@ -227,7 +227,12 @@ export function TransactionHistory({
         </EmptyState>
       ) : (
         <>
-          <div className="loom-tx-table-wrap">
+          <div
+            className="loom-tx-table-wrap"
+            role="region"
+            aria-label="Recent transactions table"
+            tabIndex={0}
+          >
             <table className="loom-tx-table">
               <thead>
                 <tr>
