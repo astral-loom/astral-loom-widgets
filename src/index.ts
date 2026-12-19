@@ -39,6 +39,7 @@ export {
   DEFAULT_STALE_TIME_MS,
 } from './data/cache';
 export type { LoomCache, CacheSnapshot } from './data/cache';
+export * from './components/AccountActivityChart';
 export { NETWORK_PRESETS, SIMULATION_SOURCE_ACCOUNT } from './network';
 export type { NetworkName, NetworkPreset } from './network';
 export * from './components/StellarErrorAlert';
