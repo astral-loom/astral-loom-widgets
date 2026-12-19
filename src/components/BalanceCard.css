@@ -111,3 +111,8 @@
   font-variant-numeric: tabular-nums;
   font-weight: 500;
 }
+
+/* Keep amounts clear of the scrollbar in a virtualized list. */
+.loom-balance-list--virtual {
+  padding-right: 8px;
+}

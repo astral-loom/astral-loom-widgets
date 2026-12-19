@@ -106,6 +106,15 @@ export function WalletDashboard({ publicKey, contractId }: { publicKey: string; 
 
 Override any CSS custom property (`--loom-bg`, `--loom-surface`, `--loom-border`, `--loom-text`, `--loom-accent`, etc.) or add `data-loom-theme="dark"` to any parent container.
 
+### 4. Large Accounts
+
+For accounts with hundreds of trustlines or operations, turn on list virtualization. Only the rows scrolled into view (plus a small buffer) are mounted, inside a keyboard-focusable scroll region of `maxHeight` pixels. Screen readers still hear the full size through `aria-setsize` / `aria-posinset` (balances) and `aria-rowcount` / `aria-rowindex` (transactions). Without `virtualized`, every row renders exactly as before.
+
+```tsx
+<BalanceCard publicKey={publicKey} virtualized maxHeight={320} />
+<TransactionHistory publicKey={publicKey} limit={100} virtualized maxHeight={480} />
+```
+
 ---
 
 ## 💡 Interactive Demo
