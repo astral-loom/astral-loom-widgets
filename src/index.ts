@@ -5,6 +5,8 @@ export * from './components/TransactionHistory';
 export * from './components/QRPaymentRequest';
 export * from './components/AssetBadge';
 export * from './components/SorobanContractUI';
+export * from './components/EmbedGenerator';
+export * from './embed/generateSnippet';
 export * from './components/AccountSignerEditor';
 export * from './components/SponsorshipStatusBadge';
 export * from './components/AccountReserveCard';

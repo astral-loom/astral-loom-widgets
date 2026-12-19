@@ -9,6 +9,7 @@ import { QRPaymentRequest } from '../components/QRPaymentRequest';
 import { AssetBadge } from '../components/AssetBadge';
 import { SorobanContractUI } from '../components/SorobanContractUI';
 import { AccountSignerEditor } from '../components/AccountSignerEditor';
+import { EmbedGenerator } from '../components/EmbedGenerator';
 
 /**
  * Valid StrKey values used across the SSR cases. They are hard-coded so the
@@ -65,6 +66,10 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
         disabled
       />
     ),
+  },
+  {
+    name: 'EmbedGenerator',
+    element: <EmbedGenerator initialWidget="AssetBadge" initialTheme="dark" />,
   },
 ];
 
