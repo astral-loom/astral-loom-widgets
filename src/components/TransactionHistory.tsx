@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Horizon, StrKey } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName } from '../network';
+import { STELLAR_DECIMALS, formatStellarAmount } from '../utils/format';
+import { sanitizeDisplayText } from '../utils/sanitize';
 import './TransactionHistory.css';
 
 export interface TransactionHistoryProps {
@@ -10,6 +12,11 @@ export interface TransactionHistoryProps {
   network?: NetworkName;
   /** Optional custom Horizon URL, overrides the network preset */
   horizonUrl?: string;
+  /**
+   * A pre-configured Horizon client to use instead of building one from
+   * `horizonUrl` / `network`. When given, `horizonUrl` is ignored.
+   */
+  horizonServer?: Horizon.Server;
   /** Number of operations to fetch per page (default 10) */
   limit?: number;
   /** Optional extra CSS class */
@@ -51,6 +58,9 @@ function truncateKey(key: string): string {
   return `${key.slice(0, 4)}...${key.slice(-4)}`;
 }
 
+/** Horizon amounts always carry seven decimals; keep them, but format exactly. */
+const EXACT_AMOUNT = { minDecimals: STELLAR_DECIMALS, trimTrailingZeros: false } as const;
+
 function processOperations(records: RawOperationRecord[], publicKey: string): ProcessedPayment[] {
   return records.map((op) => {
     const date = new Date(op.created_at).toLocaleDateString(undefined, {
@@ -75,14 +85,14 @@ function processOperations(records: RawOperationRecord[], publicKey: string): Pr
       const isReceive = op.to === publicKey;
       type = isReceive ? 'Receive' : 'Send';
       direction = isReceive ? 'in' : 'out';
-      amount = op.amount ?? '-';
-      asset = op.asset_type === 'native' ? 'XLM' : (op.asset_code ?? '-');
+      amount = formatStellarAmount(op.amount, EXACT_AMOUNT);
+      asset = op.asset_type === 'native' ? 'XLM' : sanitizeDisplayText(op.asset_code, 12) || '-';
       counterparty = isReceive ? (op.from ?? op.source_account) : (op.to ?? '-');
     } else if (op.type === 'create_account') {
       const isFunder = op.funder === publicKey && op.account !== publicKey;
       type = isFunder ? 'Account Funded' : 'Account Created';
       direction = isFunder ? 'out' : 'in';
-      amount = op.starting_balance ?? '-';
+      amount = formatStellarAmount(op.starting_balance, EXACT_AMOUNT);
       asset = 'XLM';
       counterparty = isFunder ? (op.account ?? '-') : (op.funder ?? op.source_account);
     }
@@ -103,6 +113,7 @@ export function TransactionHistory({
   publicKey,
   network = 'testnet',
   horizonUrl,
+  horizonServer,
   limit = 10,
   className = '',
 }: TransactionHistoryProps): React.ReactElement {
@@ -143,7 +154,8 @@ export function TransactionHistory({
       try {
         setLoading(true);
         setError(null);
-        const server = new Horizon.Server(horizonUrl || NETWORK_PRESETS[network].horizonUrl);
+        const server =
+          horizonServer ?? new Horizon.Server(horizonUrl || NETWORK_PRESETS[network].horizonUrl);
 
         const page = (await server
           .operations()
@@ -174,7 +186,7 @@ export function TransactionHistory({
       isCurrent = false;
       mountedRef.current = false;
     };
-  }, [publicKey, network, horizonUrl, limit]);
+  }, [publicKey, network, horizonUrl, horizonServer, limit]);
 
   const handleLoadMore = async () => {
     if (!nextPageRef.current || loadingMore) return;

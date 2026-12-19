@@ -1,12 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { Horizon, StrKey } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName } from '../network';
+import { STELLAR_DECIMALS, formatStellarAmount } from '../utils/format';
+import { sanitizeDisplayText } from '../utils/sanitize';
 import './BalanceCard.css';
 
 export interface BalanceCardProps {
   publicKey: string;
   network?: NetworkName;
   horizonUrl?: string;
+  /**
+   * A pre-configured Horizon client to use instead of building one from
+   * `horizonUrl` / `network` (for example one behind an authenticated proxy, or
+   * shared with the rest of the app). When given, `horizonUrl` is ignored.
+   */
+  horizonServer?: Horizon.Server;
   className?: string;
 }
 
@@ -14,7 +22,7 @@ type Balance = NonNullable<Horizon.AccountResponse['balances']>[number];
 
 function assetLabel(balance: Balance): string {
   if (balance.asset_type === 'native') return 'XLM';
-  if ('asset_code' in balance) return balance.asset_code;
+  if ('asset_code' in balance) return sanitizeDisplayText(balance.asset_code, 12);
   return 'LP Shares';
 }
 
@@ -38,6 +46,7 @@ export function BalanceCard({
   publicKey,
   network = 'testnet',
   horizonUrl,
+  horizonServer,
   className = '',
 }: BalanceCardProps): React.ReactElement {
   const [balances, setBalances] = useState<Balance[]>([]);
@@ -71,8 +80,8 @@ export function BalanceCard({
       setError(null);
 
       try {
-        const url = horizonUrl || NETWORK_PRESETS[network].horizonUrl;
-        const server = new Horizon.Server(url);
+        const server =
+          horizonServer ?? new Horizon.Server(horizonUrl || NETWORK_PRESETS[network].horizonUrl);
         const account = await server.accounts().accountId(publicKey).call();
 
         if (isMounted) {
@@ -95,7 +104,7 @@ export function BalanceCard({
     return () => {
       isMounted = false;
     };
-  }, [publicKey, network, horizonUrl]);
+  }, [publicKey, network, horizonUrl, horizonServer]);
 
   const handleCopy = async () => {
     if (!publicKey || !navigator.clipboard?.writeText) return;
@@ -162,7 +171,12 @@ export function BalanceCard({
                     </span>
                   )}
                 </div>
-                <span className="loom-balance-amount">{b.balance}</span>
+                <span className="loom-balance-amount">
+                  {formatStellarAmount(b.balance, {
+                    minDecimals: STELLAR_DECIMALS,
+                    trimTrailingZeros: false,
+                  })}
+                </span>
               </li>
             );
           })}
