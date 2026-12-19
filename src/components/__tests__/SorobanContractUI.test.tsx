@@ -70,6 +70,17 @@ describe('SorobanContractUI', () => {
     expect(screen.getByRole('alert').textContent).toContain('Invalid Soroban Contract ID');
   });
 
+  it('defaults the heading to h3 and supports a custom heading level', () => {
+    const { rerender } = render(<SorobanContractUI contractId={validContractId} />);
+
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toContain('Soroban Contract:');
+
+    rerender(<SorobanContractUI contractId={validContractId} headingLevel={2} />);
+    const heading = screen.getByRole('heading', { level: 2 });
+    expect(heading.tagName).toBe('H2');
+    expect(heading.textContent).toContain('Soroban Contract:');
+  });
+
   it('simulates contract call with typed args and decodes BigInt ScVal safely', async () => {
     state.simulateMock.mockResolvedValueOnce({
       id: '1',

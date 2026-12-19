@@ -8,8 +8,8 @@
   font-family: var(--loom-font, system-ui, sans-serif);
 }
 
-.soroban-contract-ui h3 {
-  margin: 0 0 14px;
+.soroban-contract-ui .loom-heading {
+  margin-bottom: 14px;
   font-size: 1.05rem;
   font-weight: 600;
 }

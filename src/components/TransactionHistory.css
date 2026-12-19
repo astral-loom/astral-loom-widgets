@@ -7,7 +7,7 @@
   font-family: var(--loom-font, system-ui, sans-serif);
 }
 
-.loom-tx-history h3 {
+.loom-tx-history .loom-heading {
   margin: 0 0 12px;
   font-size: 1.1rem;
   font-weight: 600;

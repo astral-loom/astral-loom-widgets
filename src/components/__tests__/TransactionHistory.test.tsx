@@ -162,6 +162,20 @@ describe('TransactionHistory', () => {
     expect(rows[3].textContent).toContain('+10000.0000000');
   });
 
+  it('defaults the heading to h3 and supports a custom heading level', async () => {
+    state.callMock.mockResolvedValue({ records: [] });
+    const { rerender } = render(<TransactionHistory publicKey={myKey} />);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Recent Transactions', level: 3 }),
+    ).toBeTruthy();
+
+    rerender(<TransactionHistory publicKey={myKey} headingLevel={5} />);
+    expect(screen.getByRole('heading', { name: 'Recent Transactions', level: 5 }).tagName).toBe(
+      'H5',
+    );
+  });
+
   it('supports Load More cursor pagination from Horizon', async () => {
     const nextMock = vi.fn().mockResolvedValueOnce({
       records: [

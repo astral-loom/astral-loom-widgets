@@ -16,7 +16,7 @@
   margin-bottom: 8px;
 }
 
-.loom-balance-header h3 {
+.loom-balance-header .loom-heading {
   margin: 0;
   font-size: 1.1rem;
   font-weight: 600;

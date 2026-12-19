@@ -12,7 +12,8 @@ import {
   xdr,
 } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName, SIMULATION_SOURCE_ACCOUNT } from '../network';
-import { EmptyState, truncateKey } from '../primitives';
+import { EmptyState, Heading, truncateKey } from '../primitives';
+import type { HeadingLevel } from '../primitives';
 import './SorobanContractUI.css';
 
 export interface SorobanContractUIProps {
@@ -20,6 +21,7 @@ export interface SorobanContractUIProps {
   network?: NetworkName;
   rpcUrl?: string;
   className?: string;
+  headingLevel?: HeadingLevel;
 }
 
 function formatBigIntSafe(value: unknown): string {
@@ -58,6 +60,7 @@ export function SorobanContractUI({
   network = 'testnet',
   rpcUrl,
   className = '',
+  headingLevel = 3,
 }: SorobanContractUIProps): React.ReactElement {
   const [method, setMethod] = useState('');
   const [argsStr, setArgsStr] = useState('');
@@ -160,7 +163,7 @@ export function SorobanContractUI({
         variant="error"
         className={`soroban-contract-ui loom-soroban-ui ${className}`.trim()}
       >
-        <h3>Invalid Soroban Contract ID</h3>
+        <Heading level={headingLevel}>Invalid Soroban Contract ID</Heading>
         <p className="error-box">
           Expected a valid 56-character C-prefixed Soroban contract StrKey.
         </p>
@@ -173,7 +176,7 @@ export function SorobanContractUI({
       className={`soroban-contract-ui loom-soroban-ui ${className}`.trim()}
       onSubmit={simulateCall}
     >
-      <h3>Soroban Contract: {truncateKey(contractId, 8, 8, 20)}</h3>
+      <Heading level={headingLevel}>Soroban Contract: {truncateKey(contractId, 8, 8, 20)}</Heading>
 
       <div className="form-group">
         <label htmlFor={methodInputId}>Method Name</label>

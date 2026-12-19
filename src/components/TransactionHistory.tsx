@@ -2,7 +2,8 @@ import { cancelOnAbort, withExponentialRetry } from '../utils/retry';
 import React, { useEffect, useRef, useState } from 'react';
 import { Horizon, StrKey } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName } from '../network';
-import { EmptyState, Skeleton, StatusBadge, truncateKey } from '../primitives';
+import { EmptyState, Heading, Skeleton, StatusBadge, truncateKey } from '../primitives';
+import type { HeadingLevel } from '../primitives';
 import './TransactionHistory.css';
 
 export interface TransactionHistoryProps {
@@ -16,6 +17,8 @@ export interface TransactionHistoryProps {
   limit?: number;
   /** Optional extra CSS class */
   className?: string;
+  /** Heading level for the transaction history title (default 3) */
+  headingLevel?: HeadingLevel;
 }
 
 interface ProcessedPayment {
@@ -102,6 +105,7 @@ export function TransactionHistory({
   horizonUrl,
   limit = 10,
   className = '',
+  headingLevel = 3,
 }: TransactionHistoryProps): React.ReactElement {
   const [payments, setPayments] = useState<ProcessedPayment[]>([]);
   const [loading, setLoading] = useState(false);
@@ -220,7 +224,7 @@ export function TransactionHistory({
 
   return (
     <div className={`loom-tx-history ${className}`.trim()}>
-      <h3>Recent Transactions</h3>
+      <Heading level={headingLevel}>Recent Transactions</Heading>
       {payments.length === 0 ? (
         <EmptyState as="p" className="loom-empty">
           No recent transactions found.

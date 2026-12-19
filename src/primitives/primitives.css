@@ -1,3 +1,11 @@
+.loom-heading {
+  margin: 0;
+  font-family: var(--loom-font);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: normal;
+}
+
 .loom-primitive-copy-btn {
   display: inline-flex;
   align-items: center;

@@ -2,7 +2,15 @@ import { cancelOnAbort, withExponentialRetry } from '../utils/retry';
 import React, { useState, useEffect } from 'react';
 import { Horizon, StrKey } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName } from '../network';
-import { CopyButton, EmptyState, Skeleton, StatusBadge, TruncatedKey } from '../primitives';
+import {
+  CopyButton,
+  EmptyState,
+  Heading,
+  Skeleton,
+  StatusBadge,
+  TruncatedKey,
+} from '../primitives';
+import type { HeadingLevel } from '../primitives';
 import './BalanceCard.css';
 
 export interface BalanceCardProps {
@@ -10,6 +18,7 @@ export interface BalanceCardProps {
   network?: NetworkName;
   horizonUrl?: string;
   className?: string;
+  headingLevel?: HeadingLevel;
 }
 
 type Balance = NonNullable<Horizon.AccountResponse['balances']>[number];
@@ -36,6 +45,7 @@ export function BalanceCard({
   network = 'testnet',
   horizonUrl,
   className = '',
+  headingLevel = 3,
 }: BalanceCardProps): React.ReactElement {
   const [balances, setBalances] = useState<Balance[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -96,7 +106,7 @@ export function BalanceCard({
   return (
     <div className={`loom-balance-card astral-balance-card ${className}`.trim()}>
       <div className="loom-balance-header">
-        <h3>Account Balance</h3>
+        <Heading level={headingLevel}>Account Balance</Heading>
         <StatusBadge variant="accent" className="loom-network-pill">
           {network}
         </StatusBadge>
