@@ -13,6 +13,7 @@ export * from './components/SorobanStorageViewer';
 export * from './components/PaymentForm';
 export * from './components/SorobanTxStepper';
 export * from './components/AmountInput';
+export * from './components/MuxedAccountInput';
 export { NETWORK_PRESETS, SIMULATION_SOURCE_ACCOUNT } from './network';
 export type { NetworkName, NetworkPreset } from './network';
 export * from './components/StellarErrorAlert';
