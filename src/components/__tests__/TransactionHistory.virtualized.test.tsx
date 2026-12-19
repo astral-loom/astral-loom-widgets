@@ -28,13 +28,13 @@ vi.mock('@stellar/stellar-sdk', async (importOriginal) => {
 });
 
 // Rows call truncateKey(counterparty) while rendering, so the spy counts row renders.
-vi.mock('../../utils/format', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/format')>();
+vi.mock('../../primitives', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../primitives')>();
   return { ...actual, truncateKey: vi.fn(actual.truncateKey) };
 });
 
 import { TransactionHistory } from '../TransactionHistory';
-import { truncateKey } from '../../utils/format';
+import { truncateKey } from '../../primitives';
 
 const accountKey = Keypair.random().publicKey();
 const counterparty = Keypair.random().publicKey();
@@ -112,7 +112,7 @@ describe('TransactionHistory with large datasets', () => {
     await loadAllPages(() => screen.getAllByTestId('tx-row').length);
 
     expect(screen.getAllByTestId('tx-row')).toHaveLength(500);
-    expect(screen.queryByRole('region')).toBeNull();
+    expect(screen.queryByRole('region', { name: /Recent transactions \(/ })).toBeNull();
     expect(screen.getByRole('table').getAttribute('aria-rowcount')).toBeNull();
   });
 

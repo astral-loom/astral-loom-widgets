@@ -205,7 +205,7 @@ describe('SorobanContractUI', () => {
     const describedBy = args.getAttribute('aria-describedby') ?? '';
     expect(document.getElementById(describedBy)?.textContent).toContain('valid JSON values');
     expect(document.activeElement).toBe(alert);
-    expect(state.simulateMock).not.toHaveBeenCalled();
+    expect(rpc.simulateTransaction).not.toHaveBeenCalled();
 
     fireEvent.change(args, { target: { value: '42' } });
     expect(args.getAttribute('aria-invalid')).toBeNull();
@@ -225,7 +225,7 @@ describe('SorobanContractUI', () => {
     expect(methodInput.getAttribute('aria-invalid')).toBe('true');
     const id = methodInput.getAttribute('aria-describedby') ?? '';
     expect(document.getElementById(id)?.textContent).toBe('Method name is required');
-    expect(state.simulateMock).not.toHaveBeenCalled();
+    expect(rpc.simulateTransaction).not.toHaveBeenCalled();
   });
 
   it('toggles an accessible syntax helper linked via aria-describedby', () => {
@@ -269,7 +269,7 @@ describe('SorobanContractUI accessibility', () => {
   });
 
   it('moves focus to the labelled result region after a successful simulation', async () => {
-    state.simulateMock.mockResolvedValueOnce({
+    rpc.simulateTransaction.mockResolvedValueOnce({
       id: '1',
       latestLedger: 1,
       minResourceFee: '1',
@@ -287,7 +287,7 @@ describe('SorobanContractUI accessibility', () => {
 
   it('flags the form busy while simulating and announces it politely', async () => {
     let finish!: () => void;
-    state.simulateMock.mockReturnValueOnce(
+    rpc.simulateTransaction.mockReturnValueOnce(
       new Promise((resolve) => {
         finish = () => resolve({ id: '1', latestLedger: 1, error: 'boom' });
       }),

@@ -21,14 +21,14 @@ vi.mock('@stellar/stellar-sdk', async (importOriginal) => {
   };
 });
 
-// Rows call truncateKey(issuer) while rendering, so the spy counts row renders.
+// Rows call formatStellarAmount while rendering, so the spy counts row renders.
 vi.mock('../../utils/format', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../utils/format')>();
-  return { ...actual, truncateKey: vi.fn(actual.truncateKey) };
+  return { ...actual, formatStellarAmount: vi.fn(actual.formatStellarAmount) };
 });
 
 import { BalanceCard } from '../BalanceCard';
-import { truncateKey } from '../../utils/format';
+import { formatStellarAmount } from '../../utils/format';
 
 const accountKey = Keypair.random().publicKey();
 const issuer = Keypair.random().publicKey();
@@ -45,9 +45,9 @@ function trustlines(count: number) {
   ];
 }
 
-/** Number of truncateKey calls made for row issuers (the header truncates the account key). */
+/** Number of formatStellarAmount calls made while rendering balance rows. */
 function rowRenders(): number {
-  return vi.mocked(truncateKey).mock.calls.filter(([key]) => key === issuer).length;
+  return vi.mocked(formatStellarAmount).mock.calls.length;
 }
 
 describe('BalanceCard with large datasets', () => {
@@ -55,7 +55,7 @@ describe('BalanceCard with large datasets', () => {
 
   beforeEach(() => {
     state.callMock.mockReset();
-    vi.mocked(truncateKey).mockClear();
+    vi.mocked(formatStellarAmount).mockClear();
     consoleError = vi.spyOn(console, 'error');
   });
 
@@ -134,7 +134,7 @@ describe('BalanceCard with large datasets', () => {
 
     await screen.findByText('TOKEN1');
     expect(rowRenders()).toBeGreaterThan(0);
-    vi.mocked(truncateKey).mockClear();
+    vi.mocked(formatStellarAmount).mockClear();
 
     fireEvent.click(screen.getByRole('button', { name: 'Copy public key' }));
     await waitFor(() => {

@@ -153,7 +153,7 @@ describe('TransactionHistory', () => {
   });
 
   it('defaults the heading to h3 and supports a custom heading level', async () => {
-    state.callMock.mockResolvedValue({ records: [] });
+    horizon.operationsCall.mockResolvedValue({ records: [] });
     const { rerender } = render(<TransactionHistory publicKey={myKey} />);
 
     expect(
@@ -269,7 +269,8 @@ describe('TransactionHistory accessibility', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    state.callMock.mockResolvedValue({ records });
+    horizon.reset();
+    horizon.operationsCall.mockResolvedValue({ records });
   });
 
   afterEach(() => {
@@ -296,21 +297,33 @@ describe('TransactionHistory accessibility', () => {
     const rows = await screen.findAllByTestId('tx-row');
     expect(rows.map((r) => r.getAttribute('tabindex'))).toEqual(['0', '-1', '-1']);
 
-    rows[0]?.focus();
-    fireEvent.keyDown(rows[0] as HTMLElement, { key: 'ArrowDown' });
+    await act(async () => {
+      rows[0]?.focus();
+    });
+    await act(async () => {
+      fireEvent.keyDown(rows[0] as HTMLElement, { key: 'ArrowDown' });
+    });
     expect(document.activeElement).toBe(rows[1]);
     expect(rows.map((r) => r.getAttribute('tabindex'))).toEqual(['-1', '0', '-1']);
 
-    fireEvent.keyDown(rows[1] as HTMLElement, { key: 'End' });
+    await act(async () => {
+      fireEvent.keyDown(rows[1] as HTMLElement, { key: 'End' });
+    });
     expect(document.activeElement).toBe(rows[2]);
 
-    fireEvent.keyDown(rows[2] as HTMLElement, { key: 'ArrowDown' });
+    await act(async () => {
+      fireEvent.keyDown(rows[2] as HTMLElement, { key: 'ArrowDown' });
+    });
     expect(document.activeElement).toBe(rows[2]);
 
-    fireEvent.keyDown(rows[2] as HTMLElement, { key: 'ArrowUp' });
+    await act(async () => {
+      fireEvent.keyDown(rows[2] as HTMLElement, { key: 'ArrowUp' });
+    });
     expect(document.activeElement).toBe(rows[1]);
 
-    fireEvent.keyDown(rows[1] as HTMLElement, { key: 'Home' });
+    await act(async () => {
+      fireEvent.keyDown(rows[1] as HTMLElement, { key: 'Home' });
+    });
     expect(document.activeElement).toBe(rows[0]);
   });
 
@@ -324,7 +337,7 @@ describe('TransactionHistory accessibility', () => {
     fireEvent.keyDown(rows[0] as HTMLElement, { key: 'a' });
 
     expect(onRowActivate).toHaveBeenCalledTimes(2);
-    expect(onRowActivate.mock.calls[0]?.[0]).toMatchObject({ id: 'b', amount: '2' });
-    expect(onRowActivate.mock.calls[1]?.[0]).toMatchObject({ id: 'c', amount: '3' });
+    expect(onRowActivate.mock.calls[0]?.[0]).toMatchObject({ id: 'b', amount: '2.0000000' });
+    expect(onRowActivate.mock.calls[1]?.[0]).toMatchObject({ id: 'c', amount: '3.0000000' });
   });
 });

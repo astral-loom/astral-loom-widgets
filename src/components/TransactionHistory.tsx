@@ -1,5 +1,5 @@
 import { cancelOnAbort, withExponentialRetry } from '../utils/retry';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Horizon, StrKey } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName } from '../network';
 import { EmptyState, Heading, Skeleton, StatusBadge, truncateKey } from '../primitives';
@@ -183,10 +183,11 @@ interface TxRowProps {
   rowIndex?: number;
   interactive?: boolean;
   active?: boolean;
-  rowRef?: (el: HTMLTableRowElement | null) => void;
-  onFocus?: () => void;
-  onKeyDown?: (e: React.KeyboardEvent<HTMLTableRowElement>) => void;
-  onActivate?: () => void;
+  refIndex?: number;
+  registerRowRef?: (index: number, el: HTMLTableRowElement | null) => void;
+  onFocus?: (() => void) | undefined;
+  onKeyDown?: ((e: React.KeyboardEvent<HTMLTableRowElement>) => void) | undefined;
+  onActivate?: (() => void) | undefined;
 }
 
 /**
@@ -196,16 +197,23 @@ interface TxRowProps {
 const TxRow = React.memo(function TxRow({
   payment,
   rowIndex,
+  refIndex,
+  registerRowRef,
   interactive = false,
   active = false,
-  rowRef,
   onFocus,
   onKeyDown,
   onActivate,
 }: TxRowProps): React.ReactElement {
+  const rowRefCallback = React.useCallback(
+    (el: HTMLTableRowElement | null) => {
+      if (refIndex !== undefined && registerRowRef) registerRowRef(refIndex, el);
+    },
+    [refIndex, registerRowRef],
+  );
   return (
     <tr
-      ref={rowRef}
+      ref={rowRefCallback}
       data-testid="tx-row"
       aria-rowindex={rowIndex}
       className={interactive ? 'loom-tx-row-interactive' : undefined}
@@ -279,6 +287,9 @@ export function TransactionHistory({
   const nextPageRef = useRef<(() => Promise<OperationsPage>) | null>(null);
   const signalRef = useRef<AbortSignal | null>(null);
   const rowRefs = useRef<Array<HTMLTableRowElement | null>>([]);
+  const registerRowRef = useCallback((index: number, el: HTMLTableRowElement | null) => {
+    rowRefs.current[index] = el;
+  }, []);
   const [activeRow, setActiveRow] = useState(0);
   const loomData = useLoomData();
   const cache = loomData?.cache;
@@ -513,9 +524,8 @@ export function TransactionHistory({
                           rowIndex={index + 2}
                           interactive={interactive}
                           active={index === currentRow}
-                          rowRef={(el) => {
-                            rowRefs.current[index] = el;
-                          }}
+                          refIndex={index}
+                          registerRowRef={registerRowRef}
                           onFocus={interactive ? () => setActiveRow(index) : undefined}
                           onKeyDown={interactive ? (e) => handleRowKeyDown(e, index) : undefined}
                           onActivate={interactive ? () => onRowActivate?.(payment) : undefined}
