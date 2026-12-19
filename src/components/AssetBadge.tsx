@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { TruncatedKey } from '../primitives';
 import './AssetBadge.css';
 
 export interface AssetBadgeProps {
@@ -12,11 +13,6 @@ export interface AssetBadgeProps {
   size?: 'sm' | 'md' | 'lg';
   /** Optional extra CSS class */
   className?: string;
-}
-
-function truncateIssuer(issuer: string): string {
-  if (issuer.length <= 12) return issuer;
-  return `${issuer.substring(0, 4)}...${issuer.substring(issuer.length - 4)}`;
 }
 
 const NativeStellarIcon: React.FC = () => (
@@ -69,11 +65,7 @@ export function AssetBadge({
       )}
       <div className="loom-asset-info">
         <span className="loom-asset-code">{assetCode}</span>
-        {issuer && (
-          <span className="loom-asset-issuer" title={issuer}>
-            {truncateIssuer(issuer)}
-          </span>
-        )}
+        {issuer && <TruncatedKey value={issuer} className="loom-asset-issuer" />}
         {isNative && <span className="loom-asset-issuer">Native</span>}
       </div>
     </div>
