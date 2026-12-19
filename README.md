@@ -108,6 +108,21 @@ Override any CSS custom property (`--loom-bg`, `--loom-surface`, `--loom-border`
 
 ---
 
+### 4. Live DEX price ticker
+
+`AssetPriceTicker` shows the last-trade price, 24h change (arrow + sign + color), and 24h base volume for a pair, sourced from Horizon's `/trade_aggregations` endpoint and refreshed on an interval:
+
+```tsx
+import { AssetPriceTicker } from 'astral-loom-widgets';
+
+<AssetPriceTicker
+  baseAsset={{ code: 'XLM' }}
+  counterAsset={{ code: 'USDC', issuer: 'GA5Z...' }}
+  network="public"
+  refreshIntervalMs={60000}
+/>;
+```
+
 ## 💡 Interactive Demo
 
 See [`examples/demo-app/`](examples/demo-app/) or visit [astral-loom-widgets.vercel.app](https://astral-loom-widgets.vercel.app).
