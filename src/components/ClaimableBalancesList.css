@@ -1,0 +1,14 @@
+@layer loom {
+.loom-claimable-list { padding:16px; border:1px solid var(--loom-border); border-radius:var(--loom-radius); background:var(--loom-bg); color:var(--loom-text); font-family:var(--loom-font); }
+.loom-claimable-list h3 { margin:0 0 12px; font-size:1.05rem; }
+.loom-claimable-list ul { list-style:none; margin:0; padding:0; }
+.loom-claimable-list li { display:grid; gap:7px; padding:12px 0; border-top:1px solid var(--loom-border); }
+.loom-claimable-main { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.loom-claimable-status { padding:3px 8px; border-radius:99px; font-size:.75rem; font-weight:600; }
+.loom-claimable-claimable { color:var(--loom-success); background:var(--loom-success-bg); }
+.loom-claimable-locked { color:var(--loom-text-muted); background:var(--loom-surface); }
+.loom-claimable-expired { color:var(--loom-danger); background:var(--loom-danger-bg); }
+.loom-claimable-list p { margin:0; color:var(--loom-text-muted); font-size:.85rem; overflow-wrap:anywhere; }
+.loom-claimable-list button { justify-self:start; min-height:38px; padding:7px 12px; border:0; border-radius:7px; background:var(--loom-accent); color:white; cursor:pointer; }
+.loom-claimable-list button:disabled { opacity:.5; cursor:not-allowed; }
+}
