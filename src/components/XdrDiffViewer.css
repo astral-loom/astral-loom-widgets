@@ -1,0 +1,151 @@
+.loom-xdr-diff {
+  --loom-xdr-changed: #b45309;
+  --loom-xdr-changed-bg: #fef3c7;
+
+  background: var(--loom-bg);
+  color: var(--loom-text);
+  border: 1px solid var(--loom-border);
+  border-radius: var(--loom-radius);
+  padding: 18px;
+  font-family: var(--loom-font);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+[data-loom-theme='dark'] .loom-xdr-diff {
+  --loom-xdr-changed: #fbbf24;
+  --loom-xdr-changed-bg: #451a03;
+}
+
+.loom-xdr-diff-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.loom-xdr-diff-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.loom-xdr-diff-summary {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--loom-text-muted);
+}
+
+.loom-xdr-diff-alert {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--loom-danger-bg);
+  color: var(--loom-danger);
+  border: 1px solid var(--loom-danger);
+  font-size: 0.85rem;
+  word-break: break-word;
+}
+
+.loom-xdr-diff-identical {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--loom-success-bg);
+  color: var(--loom-success);
+  border: 1px solid var(--loom-success);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.loom-xdr-diff-identical-note {
+  font-weight: 400;
+}
+
+.loom-xdr-diff-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--loom-border);
+  border-radius: 8px;
+}
+
+.loom-xdr-diff-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.loom-xdr-diff-table thead th {
+  text-align: left;
+  padding: 8px 10px;
+  background: var(--loom-surface);
+  color: var(--loom-text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--loom-border);
+}
+
+.loom-xdr-diff-row td,
+.loom-xdr-diff-row th {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--loom-border);
+  vertical-align: top;
+  text-align: left;
+}
+
+.loom-xdr-diff-row:last-child td,
+.loom-xdr-diff-row:last-child th {
+  border-bottom: none;
+}
+
+.loom-xdr-diff-symbol {
+  width: 2rem;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 700;
+}
+
+.loom-xdr-diff-path code,
+.loom-xdr-diff-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8rem;
+  word-break: break-all;
+}
+
+.loom-xdr-diff-path {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.loom-xdr-diff-row--added {
+  background: var(--loom-success-bg);
+  color: var(--loom-success);
+}
+
+.loom-xdr-diff-row--removed {
+  background: var(--loom-danger-bg);
+  color: var(--loom-danger);
+}
+
+.loom-xdr-diff-row--changed {
+  background: var(--loom-xdr-changed-bg);
+  color: var(--loom-xdr-changed);
+}
+
+.loom-xdr-diff-row--unchanged {
+  color: var(--loom-text-muted);
+}
+
+.loom-xdr-diff-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

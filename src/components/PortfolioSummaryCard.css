@@ -1,0 +1,120 @@
+.loom-portfolio-card {
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: var(--loom-radius, 10px);
+  padding: 16px;
+  max-width: 440px;
+  font-family: var(--loom-font, system-ui, sans-serif);
+  background-color: var(--loom-bg, #ffffff);
+  color: var(--loom-text, #1a202c);
+}
+
+.loom-portfolio-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.loom-portfolio-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.loom-portfolio-total {
+  margin: 0 0 8px;
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.loom-portfolio-note {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-portfolio-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-portfolio-toggle input {
+  accent-color: var(--loom-accent, #4f46e5);
+}
+
+.loom-portfolio-toggle input:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
+}
+
+.loom-portfolio-status {
+  color: var(--loom-text-muted, #64748b);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.loom-portfolio-error {
+  padding: 10px 12px;
+  background-color: var(--loom-danger-bg, #fee2e2);
+  color: var(--loom-danger, #b91c1c);
+  border-radius: 6px;
+  font-size: 0.875rem;
+}
+
+.loom-portfolio-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.loom-portfolio-item {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--loom-border, #e2e8f0);
+}
+
+.loom-portfolio-item:last-child {
+  border-bottom: none;
+}
+
+.loom-portfolio-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.loom-portfolio-amounts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+
+.loom-portfolio-balance {
+  font-weight: 500;
+}
+
+.loom-portfolio-value {
+  font-size: 0.8rem;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-portfolio-bar {
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background-color: var(--loom-surface, #f1f5f9);
+  overflow: hidden;
+}
+
+.loom-portfolio-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--loom-accent, #4f46e5);
+}

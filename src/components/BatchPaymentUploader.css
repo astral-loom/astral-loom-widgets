@@ -1,0 +1,313 @@
+.loom-batch-uploader {
+  background: var(--loom-bg);
+  color: var(--loom-text);
+  border: 1px solid var(--loom-border);
+  border-radius: var(--loom-radius);
+  padding: 18px;
+  font-family: var(--loom-font);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.loom-batch-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.loom-batch-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.loom-batch-dropzone {
+  border: 2px dashed var(--loom-border);
+  border-radius: var(--loom-radius);
+  background: var(--loom-surface);
+  padding: 20px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.loom-batch-dropzone:hover:not(.loom-batch-dropzone--disabled),
+.loom-batch-dropzone--dragging {
+  border-color: var(--loom-accent);
+}
+
+.loom-batch-dropzone:focus-visible {
+  outline: 2px solid var(--loom-accent);
+  outline-offset: 2px;
+}
+
+.loom-batch-dropzone--disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.loom-batch-dropzone-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--loom-text);
+}
+
+.loom-batch-dropzone-hint {
+  font-size: 0.8rem;
+  color: var(--loom-text-muted);
+}
+
+.loom-batch-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.loom-batch-paste-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.loom-batch-paste-group label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--loom-text-muted);
+}
+
+.loom-batch-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 110px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--loom-border);
+  background: var(--loom-surface);
+  color: var(--loom-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  resize: vertical;
+}
+
+.loom-batch-textarea:focus-visible {
+  outline: 2px solid var(--loom-accent);
+  outline-offset: 1px;
+}
+
+.loom-batch-alert {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  border: 1px solid var(--loom-danger);
+  background: var(--loom-danger-bg);
+  color: var(--loom-danger);
+}
+
+.loom-batch-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.loom-batch-stat {
+  background: var(--loom-surface);
+  border: 1px solid var(--loom-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.loom-batch-stat-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--loom-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.loom-batch-stat-value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--loom-text);
+}
+
+.loom-batch-stat--valid .loom-batch-stat-value {
+  color: var(--loom-success);
+}
+
+.loom-batch-stat--invalid .loom-batch-stat-value {
+  color: var(--loom-danger);
+}
+
+.loom-batch-asset-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.loom-batch-asset-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--loom-surface);
+  border: 1px solid var(--loom-border);
+  font-size: 0.82rem;
+}
+
+.loom-batch-asset-code {
+  font-weight: 700;
+  color: var(--loom-text);
+}
+
+.loom-batch-asset-amount {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: var(--loom-text);
+}
+
+.loom-batch-asset-stroops {
+  font-size: 0.74rem;
+  color: var(--loom-text-muted);
+}
+
+.loom-batch-table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--loom-border);
+  border-radius: 8px;
+}
+
+.loom-batch-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  text-align: left;
+}
+
+.loom-batch-table th {
+  padding: 8px 10px;
+  background: var(--loom-surface);
+  color: var(--loom-text-muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--loom-border);
+  white-space: nowrap;
+}
+
+.loom-batch-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--loom-border);
+  vertical-align: top;
+}
+
+.loom-batch-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.loom-batch-row--invalid {
+  background: var(--loom-danger-bg);
+}
+
+.loom-batch-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  word-break: break-all;
+}
+
+.loom-batch-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.loom-batch-badge--valid {
+  background: var(--loom-success-bg);
+  color: var(--loom-success);
+}
+
+.loom-batch-badge--invalid {
+  background: var(--loom-danger-bg);
+  color: var(--loom-danger);
+  border: 1px solid var(--loom-danger);
+}
+
+.loom-batch-error-list {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  color: var(--loom-danger);
+  font-size: 0.78rem;
+}
+
+.loom-batch-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.loom-batch-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--loom-text);
+  cursor: pointer;
+}
+
+.loom-batch-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.loom-batch-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-family: var(--loom-font);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--loom-border);
+  background: var(--loom-surface);
+  color: var(--loom-text);
+}
+
+.loom-batch-btn:focus-visible {
+  outline: 2px solid var(--loom-accent);
+  outline-offset: 2px;
+}
+
+.loom-batch-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.loom-batch-btn--primary {
+  background: var(--loom-accent);
+  border-color: var(--loom-accent);
+  color: #ffffff;
+}
+
+.loom-batch-btn--primary:hover:not(:disabled) {
+  background: var(--loom-accent-hover);
+  border-color: var(--loom-accent-hover);
+}

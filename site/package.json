@@ -7,9 +7,14 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "format:check": "prettier --check --no-semi --single-quote \"src/**/*.{ts,tsx,css}\" package.json vite.config.ts",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@stellar/stellar-sdk": "^17.4.0",
+    "astral-loom-widgets": "^0.2.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },
@@ -18,8 +23,14 @@
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^6.1.0",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
+    "happy-dom": "^21.0.3",
     "oxlint": "^1.79.0",
+    "prettier": "^3.9.10",
     "typescript": "~6.0.2",
-    "vite": "^8.2.2"
+    "vite": "^8.2.2",
+    "vitest": "^5.1.2"
   }
 }

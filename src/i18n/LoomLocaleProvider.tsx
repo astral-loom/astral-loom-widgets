@@ -1,6 +1,6 @@
-import React, { createContext, useContext, useMemo } from 'react';
-import { defaultMessages } from './defaultMessages';
-import type { LoomMessages } from './defaultMessages';
+﻿import React, { createContext, useContext, useMemo } from 'react';
+import { defaultMessages, LoomMessages } from './defaultMessages';
+export type { LoomMessages } from './defaultMessages';
 
 export interface LoomLocaleContextValue {
   locale: string;

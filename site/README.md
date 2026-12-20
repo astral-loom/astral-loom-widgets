@@ -14,3 +14,17 @@ npm run dev
 ```bash
 npm run build
 ```
+
+## Checks
+
+```bash
+npm run lint
+npm run format:check
+npm run typecheck
+npm test
+npm run build
+```
+
+The landing page includes live Stellar Testnet widget previews. The preview
+queries Horizon for the selected public key; the install tabs also provide
+copyable quick starts for the Kit, CLI, and Widgets packages.

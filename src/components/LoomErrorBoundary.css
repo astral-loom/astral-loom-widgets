@@ -1,0 +1,40 @@
+.loom-error-boundary {
+  border: 1px solid var(--loom-danger, #b91c1c);
+  border-radius: var(--loom-radius, 10px);
+  padding: 16px;
+  background-color: var(--loom-danger-bg, #fee2e2);
+  color: var(--loom-danger, #b91c1c);
+  font-family: var(--loom-font, system-ui, sans-serif);
+}
+
+.loom-error-boundary-title {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.loom-error-boundary-message {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.loom-error-boundary-btn {
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  background: var(--loom-surface, #f8fafc);
+  color: var(--loom-text, #1a202c);
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.loom-error-boundary-btn:hover {
+  border-color: var(--loom-accent, #4f46e5);
+}
+
+.loom-error-boundary-btn:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
+}
