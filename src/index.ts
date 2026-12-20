@@ -6,6 +6,7 @@ export * from './components/QRPaymentRequest';
 export * from './components/AssetBadge';
 export * from './components/SorobanContractUI';
 export * from './components/AccountSignerEditor';
+export * from './components/SignerProgressTracker';
 export * from './components/EmbedGenerator';
 export * from './embed/generateSnippet';
 export {

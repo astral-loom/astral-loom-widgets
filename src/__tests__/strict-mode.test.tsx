@@ -61,6 +61,7 @@ import { AccountSignerEditor } from '../components/AccountSignerEditor';
 import { AssetBadge } from '../components/AssetBadge';
 import { BalanceCard } from '../components/BalanceCard';
 import { CopyButton } from '../primitives/CopyButton';
+import { SignerProgressTracker } from '../components/SignerProgressTracker';
 import { QRPaymentRequest } from '../components/QRPaymentRequest';
 import { SorobanContractUI } from '../components/SorobanContractUI';
 import { TransactionHistory } from '../components/TransactionHistory';
@@ -94,6 +95,18 @@ const widgets: Array<{ name: string; element: React.ReactElement; requests: bool
         currentSigners={[{ key: issuer, weight: 1 }]}
         currentThresholds={{ masterWeight: 1, lowThreshold: 0, medThreshold: 1, highThreshold: 1 }}
         onSubmit={() => undefined}
+      />
+    ),
+    requests: false,
+  },
+  {
+    name: 'SignerProgressTracker',
+    element: (
+      <SignerProgressTracker
+        xdr="not-valid-xdr"
+        network="testnet"
+        signers={[{ key: issuer, weight: 1 }]}
+        requiredWeight={1}
       />
     ),
     requests: false,

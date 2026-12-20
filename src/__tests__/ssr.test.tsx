@@ -9,6 +9,7 @@ import { QRPaymentRequest } from '../components/QRPaymentRequest';
 import { AssetBadge } from '../components/AssetBadge';
 import { SorobanContractUI } from '../components/SorobanContractUI';
 import { AccountSignerEditor } from '../components/AccountSignerEditor';
+import { SignerProgressTracker } from '../components/SignerProgressTracker';
 import { LoomLocaleProvider } from '../i18n/LoomLocaleProvider';
 import { EmbedGenerator } from '../components/EmbedGenerator';
 
@@ -65,6 +66,17 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
         currentThresholds={{ masterWeight: 1, lowThreshold: 0, medThreshold: 0, highThreshold: 0 }}
         onSubmit={() => undefined}
         disabled
+      />
+    ),
+  },
+  {
+    name: 'SignerProgressTracker',
+    element: (
+      <SignerProgressTracker
+        xdr="not-valid-xdr"
+        network="testnet"
+        signers={[{ key: PUBLIC_KEY, weight: 1 }]}
+        requiredWeight={1}
       />
     ),
   },

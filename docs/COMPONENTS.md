@@ -251,6 +251,51 @@ the decoded return value.
 
 ---
 
+## `<SignerProgressTracker />`
+
+Shows which signers have signed a (partially signed) transaction envelope, the
+cumulative weight against the required threshold, and hands the XDR off for
+co-signing or submission.
+
+```tsx
+<SignerProgressTracker
+  xdr={partialXdr}
+  network="testnet"
+  signers={[
+    { key: 'G...', weight: 1, label: 'Treasurer' },
+    { key: 'G...', weight: 1, label: 'Director' },
+  ]}
+  requiredWeight={2}
+  onSign={async () => setPartialXdr(await wallet.sign(partialXdr))}
+  onSubmit={(signedXdr) => submitToHorizon(signedXdr)}
+/>
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `xdr` | `string` | none | yes | Base64 transaction envelope, possibly partially signed. |
+| `network` | `NetworkName` | none | yes | Selects the network passphrase used to hash the transaction. |
+| `signers` | `{ key: string; weight: number; label?: string }[]` | none | yes | Signers to track. Duplicate keys count once. |
+| `requiredWeight` | `number` | none | yes | Cumulative weight needed before Submit is enabled. |
+| `onSign` | `() => Promise<void>` | none | no | Renders a Co-sign button. The parent passes the updated `xdr` back. |
+| `onSubmit` | `(xdr: string) => Promise<void>` | none | no | Called with the XDR when the threshold is met and Submit is pressed. |
+| `className` | `string` | `''` | no | Extra class names on the root `.loom-signer-progress`. |
+
+### Behavior
+
+- Each `DecoratedSignature` is verified with Ed25519 against the transaction hash
+  for each listed signer. A matching 4-byte hint without a valid signature does
+  not count.
+- Submit is enabled only when `collectedWeight >= requiredWeight`, `onSubmit` is
+  provided and no action is in flight.
+- Undecodable XDR renders a `role="alert"` message; `onSign`/`onSubmit` failures
+  render the thrown message in a `role="alert"` as well.
+- Styling uses `--loom-*` tokens, so `data-loom-theme="dark"` works unchanged.
+
+---
+
 ## `<AccountSignerEditor />`
 
 Form that edits an account's multisig signers and master/low/medium/high
