@@ -48,6 +48,9 @@
 .loom-batch-dropzone:focus-visible {
   outline: 2px solid var(--loom-accent);
   outline-offset: 2px;
+
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-batch-dropzone--disabled {
@@ -107,6 +110,9 @@
 .loom-batch-textarea:focus-visible {
   outline: 2px solid var(--loom-accent);
   outline-offset: 1px;
+
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-batch-alert {
@@ -294,6 +300,9 @@
 .loom-batch-btn:focus-visible {
   outline: 2px solid var(--loom-accent);
   outline-offset: 2px;
+
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-batch-btn:disabled {
@@ -310,4 +319,10 @@
 .loom-batch-btn--primary:hover:not(:disabled) {
   background: var(--loom-accent-hover);
   border-color: var(--loom-accent-hover);
+}
+
+
+.loom-batch-uploader :is(a, button, input, select, textarea):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }

@@ -198,3 +198,9 @@
   white-space: nowrap;
   border: 0;
 }
+
+
+.loom-reserve-card :is(a, button, input, select, textarea):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
+}

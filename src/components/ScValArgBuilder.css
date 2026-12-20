@@ -93,6 +93,9 @@
 .loom-scval-input:focus-visible {
   outline: 2px solid var(--loom-accent, #4f46e5);
   outline-offset: 1px;
+
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-scval-input[aria-invalid='true'] {
@@ -139,6 +142,9 @@
 .loom-scval-btn:focus-visible {
   outline: 2px solid var(--loom-accent, #4f46e5);
   outline-offset: 2px;
+
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-scval-btn:disabled {
@@ -167,4 +173,10 @@
 .loom-scval-btn--danger:hover:not(:disabled) {
   background: var(--loom-danger-bg, #fee2e2);
   color: var(--loom-danger, #b91c1c);
+}
+
+
+.loom-scval-builder :is(a, button, input, select, textarea):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }

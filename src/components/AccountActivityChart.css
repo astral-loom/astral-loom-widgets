@@ -56,6 +56,9 @@
   stroke: var(--loom-accent, #4f46e5);
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
+
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-activity-tooltip {
@@ -134,6 +137,9 @@
 .loom-activity-toggle:focus-visible {
   outline: 2px solid var(--loom-accent, #4f46e5);
   outline-offset: 2px;
+
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-activity-table-wrap {
@@ -169,4 +175,10 @@
 .loom-activity.loom-empty {
   text-align: center;
   color: var(--loom-text-muted, #64748b);
+}
+
+
+.loom-activity :is(a, button, input, select, textarea):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }

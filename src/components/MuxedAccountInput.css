@@ -53,6 +53,9 @@
 .loom-muxed-tab:focus-visible {
   outline: 2px solid var(--loom-accent, #4f46e5);
   outline-offset: 2px;
+
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-muxed-tab:disabled {
@@ -93,6 +96,9 @@
 .loom-muxed-text-input:focus-visible {
   outline: 2px solid var(--loom-accent, #4f46e5);
   outline-offset: 1px;
+
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-muxed-text-input[aria-invalid='true'] {
@@ -172,9 +178,18 @@
 .loom-muxed-copy-btn:focus-visible {
   outline: 2px solid var(--loom-accent, #4f46e5);
   outline-offset: 2px;
+
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-muxed-copy-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+
+.loom-muxed-input :is(a, button, input, select, textarea):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }

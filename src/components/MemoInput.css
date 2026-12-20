@@ -70,6 +70,9 @@
 .loom-memo-field:focus-visible {
   outline: 2px solid var(--loom-accent, #4f46e5);
   outline-offset: 1px;
+
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-memo-field--invalid {
@@ -83,4 +86,10 @@
   background-color: var(--loom-danger-bg, #fee2e2);
   color: var(--loom-danger, #b91c1c);
   font-size: 0.8rem;
+}
+
+
+.loom-memo-input :is(a, button, input, select, textarea):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
