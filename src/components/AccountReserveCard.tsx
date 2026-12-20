@@ -300,19 +300,25 @@ export function AccountReserveCard({
               {percentages.reservedPct > 0 && (
                 <div
                   className="loom-reserve-segment loom-reserve-segment-reserved"
-                  ref={(node) => { if (node) node.style.width = `${percentages.reservedPct}%`; }}
+                  ref={(node) => {
+                    if (node) node.style.width = `${percentages.reservedPct}%`;
+                  }}
                 />
               )}
               {percentages.liabilitiesPct > 0 && (
                 <div
                   className="loom-reserve-segment loom-reserve-segment-liabilities"
-                  ref={(node) => { if (node) node.style.width = `${percentages.liabilitiesPct}%`; }}
+                  ref={(node) => {
+                    if (node) node.style.width = `${percentages.liabilitiesPct}%`;
+                  }}
                 />
               )}
               {percentages.spendablePct > 0 && (
                 <div
                   className="loom-reserve-segment loom-reserve-segment-spendable"
-                  ref={(node) => { if (node) node.style.width = `${percentages.spendablePct}%`; }}
+                  ref={(node) => {
+                    if (node) node.style.width = `${percentages.spendablePct}%`;
+                  }}
                 />
               )}
             </div>

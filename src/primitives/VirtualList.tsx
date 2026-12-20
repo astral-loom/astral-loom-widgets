@@ -127,7 +127,9 @@ export function VirtualList({
   return (
     <div
       className={`loom-virtual-list ${className}`.trim()}
-      ref={(node) => { if (node) node.style.maxHeight = `${maxHeight}px`; }}
+      ref={(node) => {
+        if (node) node.style.maxHeight = `${maxHeight}px`;
+      }}
       onScroll={handleScroll}
       role="region"
       aria-label={label}

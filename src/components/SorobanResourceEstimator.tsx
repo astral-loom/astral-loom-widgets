@@ -300,7 +300,9 @@ export function SorobanResourceEstimator({
               >
                 <div
                   className={`loom-resource-fill ${isHigh ? 'loom-resource-fill--danger' : ''}`.trim()}
-                  ref={(node) => { if (node) node.style.width = `${hasValue ? clampedPercent : 0}%`; }}
+                  ref={(node) => {
+                    if (node) node.style.width = `${hasValue ? clampedPercent : 0}%`;
+                  }}
                 />
               </div>
             </div>

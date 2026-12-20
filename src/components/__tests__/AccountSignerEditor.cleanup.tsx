@@ -11,7 +11,12 @@ export default (harness: CleanupHarness) => ({
         const { unmount } = render(
           <AccountSignerEditor
             currentSigners={[]}
-            currentThresholds={{ masterWeight: 1, lowThreshold: 0, medThreshold: 0, highThreshold: 0 }}
+            currentThresholds={{
+              masterWeight: 1,
+              lowThreshold: 0,
+              medThreshold: 0,
+              highThreshold: 0,
+            }}
             onSubmit={() => {}}
           />,
         );

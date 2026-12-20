@@ -206,8 +206,7 @@ export function SorobanContractUI({
   }
 
   const methodEmpty = !method.trim();
-  const argsDescribedBy =
-    argsInvalid ? alertId : showSyntaxHelp ? helpId : undefined;
+  const argsDescribedBy = argsInvalid ? alertId : showSyntaxHelp ? helpId : undefined;
 
   return (
     <form
@@ -263,11 +262,7 @@ export function SorobanContractUI({
         >
           {showSyntaxHelp ? 'Hide syntax help' : 'Show syntax help'}
         </button>
-        {showSyntaxHelp && (
-          <div id={helpId}>
-            address:G... i128:100 bool:true
-          </div>
-        )}
+        {showSyntaxHelp && <div id={helpId}>address:G... i128:100 bool:true</div>}
       </div>
 
       <button
@@ -277,43 +272,29 @@ export function SorobanContractUI({
       >
         {loading ? messages.simulating : messages.simulateInvocation}
       </button>
-      {methodEmpty && (
-        <span id={hintId}>Enter a method name</span>
-      )}
+      {methodEmpty && <span id={hintId}>Enter a method name</span>}
 
       <span role="status" aria-live="polite">
         {loading ? messages.simulating : ''}
       </span>
 
       {error && (
-        <div
-          ref={alertRef}
-          tabIndex={-1}
-          role="alert"
-          id={alertId}
-        >
+        <div ref={alertRef} tabIndex={-1} role="alert" id={alertId}>
           {error}
         </div>
       )}
       {methodError && methodTouched && !error && (
-        <div
-          ref={alertRef}
-          tabIndex={-1}
-          role="alert"
-          id={alertId}
-        >
+        <div ref={alertRef} tabIndex={-1} role="alert" id={alertId}>
           {methodError}
         </div>
       )}
 
       {result && (
-        <div
-          ref={resultRef}
-          tabIndex={-1}
-          role="region"
-          aria-label="Simulation result"
-        >
-          <pre className="result-box"><svg aria-hidden="true" />{result}</pre>
+        <div ref={resultRef} tabIndex={-1} role="region" aria-label="Simulation result">
+          <pre className="result-box">
+            <svg aria-hidden="true" />
+            {result}
+          </pre>
         </div>
       )}
     </form>

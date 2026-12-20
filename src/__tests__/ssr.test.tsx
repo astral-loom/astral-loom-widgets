@@ -70,7 +70,11 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
   },
   {
     name: 'LoomLocaleProvider',
-    element: <LoomLocaleProvider><span className="loom-locale-child">hello</span></LoomLocaleProvider>,
+    element: (
+      <LoomLocaleProvider>
+        <span className="loom-locale-child">hello</span>
+      </LoomLocaleProvider>
+    ),
   },
   {
     name: 'EmbedGenerator',

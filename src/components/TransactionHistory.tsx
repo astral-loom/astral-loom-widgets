@@ -260,7 +260,13 @@ const TxRow = React.memo(function TxRow({
 function SpacerRow({ height }: { height: number }): React.ReactElement | null {
   if (height <= 0) return null;
   return (
-    <tr className="loom-virtual-spacer" aria-hidden="true" ref={(el) => { if (el) el.style.height = `${height}px`; }}>
+    <tr
+      className="loom-virtual-spacer"
+      aria-hidden="true"
+      ref={(el) => {
+        if (el) el.style.height = `${height}px`;
+      }}
+    >
       <td colSpan={COLUMN_COUNT} />
     </tr>
   );

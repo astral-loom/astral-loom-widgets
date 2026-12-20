@@ -7,7 +7,7 @@ import * as widgets from '../index';
 const ROOT = process.cwd();
 const COMPONENTS_DOC = resolve(ROOT, 'docs/COMPONENTS.md');
 const THEMING_DOC = resolve(ROOT, 'docs/THEMING.md');
-const COMPONENTS_DIR = resolve(ROOT, 'src/components');
+const SRC_DIR = resolve(ROOT, 'src');
 const THEME_CSS = resolve(ROOT, 'src/styles/theme.css');
 const README = resolve(ROOT, 'README.md');
 
@@ -23,10 +23,20 @@ function exportedComponents(): string[] {
 }
 
 /** `FooProps` interface body for a component, or `null` when it has none. */
+function walkTsx(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = resolve(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkTsx(full));
+    else if (entry.name.endsWith('.tsx')) out.push(full);
+  }
+  return out;
+}
+
 function propsInterface(component: string): string | null {
-  const files = readdirSync(COMPONENTS_DIR).filter((file) => file.endsWith('.tsx'));
+  const files = walkTsx(SRC_DIR);
   for (const file of files) {
-    const source = readFileSync(`${COMPONENTS_DIR}/${file}`, 'utf8');
+    const source = readFileSync(file, 'utf8');
     const match = source.match(
       new RegExp(`export interface ${component}Props\\s*{([\\s\\S]*?)\\n}`, 'm'),
     );

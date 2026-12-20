@@ -121,7 +121,9 @@ const BalanceList = React.memo(function BalanceList({
                     <strong>{code}</strong>
                     {issuer && <TruncatedKey value={issuer} className="loom-balance-issuer" />}
                     {extended.liquidity_pool_id && (
-                      <span className="loom-balance-issuer">Pool: {extended.liquidity_pool_id}</span>
+                      <span className="loom-balance-issuer">
+                        Pool: {extended.liquidity_pool_id}
+                      </span>
                     )}
                     {showLimits && balance.asset_type !== 'native' && (
                       <div className="loom-balance-details">
@@ -137,10 +139,16 @@ const BalanceList = React.memo(function BalanceList({
                   </div>
                   <div className="loom-balance-values">
                     <span className="loom-balance-amount">
-                      {formatStellarAmount(balance.balance, { minDecimals: STELLAR_DECIMALS, trimTrailingZeros: false, fallback: balance.balance })}
+                      {formatStellarAmount(balance.balance, {
+                        minDecimals: STELLAR_DECIMALS,
+                        trimTrailingZeros: false,
+                        fallback: balance.balance,
+                      })}
                     </span>
                     {price !== undefined && (
-                      <span className="loom-balance-fiat">{money(Number(balance.balance) * price)}</span>
+                      <span className="loom-balance-fiat">
+                        {money(Number(balance.balance) * price)}
+                      </span>
                     )}
                   </div>
                 </li>
@@ -181,7 +189,11 @@ const BalanceList = React.memo(function BalanceList({
             </div>
             <div className="loom-balance-values">
               <span className="loom-balance-amount">
-                {formatStellarAmount(balance.balance, { minDecimals: STELLAR_DECIMALS, trimTrailingZeros: false, fallback: balance.balance })}
+                {formatStellarAmount(balance.balance, {
+                  minDecimals: STELLAR_DECIMALS,
+                  trimTrailingZeros: false,
+                  fallback: balance.balance,
+                })}
               </span>
               {price !== undefined && (
                 <span className="loom-balance-fiat">{money(Number(balance.balance) * price)}</span>
@@ -193,7 +205,6 @@ const BalanceList = React.memo(function BalanceList({
     </ul>
   );
 });
-
 
 export function BalanceCard({
   publicKey,

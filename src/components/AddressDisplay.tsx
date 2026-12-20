@@ -203,7 +203,8 @@ export function AddressDisplay({
             className="loom-address-avatar"
             aria-hidden="true"
             ref={(node) => {
-              if (node) node.style.background = `linear-gradient(135deg, hsl(${hue} 70% 45%), hsl(${(hue + 60) % 360} 70% 35%))`;
+              if (node)
+                node.style.background = `linear-gradient(135deg, hsl(${hue} 70% 45%), hsl(${(hue + 60) % 360} 70% 35%))`;
             }}
           >
             {address.slice(0, 2).toUpperCase()}
