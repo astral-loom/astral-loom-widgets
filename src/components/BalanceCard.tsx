@@ -7,6 +7,8 @@ import { VirtualList } from '../primitives/VirtualList';
 import { Heading } from '../primitives/Heading';
 import { useLoomData } from '../data/LoomDataProvider';
 import { NetworkIcon } from './StatusIcons';
+import { OfflineNotice } from './OfflineNotice';
+import { useOnlineStatus, useReconnectRetry } from '../hooks/useOnlineStatus';
 import { STELLAR_DECIMALS, formatStellarAmount } from '../utils/format';
 import './BalanceCard.css';
 
@@ -30,6 +32,8 @@ export interface BalanceCardProps {
   headingLevel?: number;
   virtualized?: boolean;
   maxHeight?: number;
+  /** Refetch automatically when the browser comes back online after a failed request. */
+  retryOnReconnect?: boolean;
 }
 type Balance = NonNullable<Horizon.AccountResponse['balances']>[number];
 type ExtendedBalance = Balance & {
@@ -221,6 +225,7 @@ export function BalanceCard({
   headingLevel = 3,
   virtualized = false,
   maxHeight = 320,
+  retryOnReconnect = false,
 }: BalanceCardProps): React.ReactElement {
   const loomData = useLoomData();
   const cache = loomData?.cache;
@@ -234,6 +239,8 @@ export function BalanceCard({
   const [showLimits, setShowLimits] = useState(showTrustlineLimits);
   const [prices, setPrices] = useState<Record<string, number>>({});
   const [priceError, setPriceError] = useState<string | null>(null);
+  const online = useOnlineStatus();
+  const reloadKey = useReconnectRetry(retryOnReconnect, error !== null);
 
   useEffect(() => {
     if (!publicKey) {
@@ -304,7 +311,7 @@ export function BalanceCard({
     }
     void fetchBalances();
     return () => controller.abort();
-  }, [publicKey, network, horizonUrl, horizonServer, cache, staleTimeMs]);
+  }, [publicKey, network, horizonUrl, horizonServer, cache, staleTimeMs, reloadKey]);
 
   const assets = useMemo(
     () =>
@@ -396,6 +403,7 @@ export function BalanceCard({
           {network}
         </StatusBadge>
       </div>
+      {!online && <OfflineNotice />}
       {publicKey && !loading && (
         <div className="loom-balance-key-row">
           <TruncatedKey value={publicKey} className="loom-balance-key" />

@@ -11,6 +11,7 @@ import { SorobanContractUI } from '../components/SorobanContractUI';
 import { AccountSignerEditor } from '../components/AccountSignerEditor';
 import { LoomLocaleProvider } from '../i18n/LoomLocaleProvider';
 import { EmbedGenerator } from '../components/EmbedGenerator';
+import { OfflineNotice } from '../components/OfflineNotice';
 
 /**
  * Valid StrKey values used across the SSR cases. They are hard-coded so the
@@ -23,6 +24,15 @@ const ISSUER = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
 /** Every prop set below is deliberately the smallest valid one for the widget. */
 const cases: Array<{ name: string; element: React.ReactElement }> = [
   { name: 'BalanceCard', element: <BalanceCard publicKey={PUBLIC_KEY} /> },
+  {
+    name: 'BalanceCard (retryOnReconnect)',
+    element: <BalanceCard publicKey={PUBLIC_KEY} retryOnReconnect />,
+  },
+  {
+    name: 'TransactionHistory (retryOnReconnect)',
+    element: <TransactionHistory publicKey={PUBLIC_KEY} retryOnReconnect />,
+  },
+  { name: 'OfflineNotice', element: <OfflineNotice /> },
   { name: 'BalanceCard (missing key)', element: <BalanceCard publicKey="" /> },
   { name: 'BalanceCard (invalid key)', element: <BalanceCard publicKey="not-a-key" /> },
   { name: 'TransactionHistory', element: <TransactionHistory publicKey={PUBLIC_KEY} /> },

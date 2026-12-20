@@ -65,6 +65,7 @@ copy-to-clipboard on the truncated public key.
 | `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'` | no | Selects the Horizon endpoint from `NETWORK_PRESETS`. |
 | `horizonUrl` | `string` | `NETWORK_PRESETS[network].horizonUrl` | no | Overrides the Horizon endpoint (local standalone nodes, private Horizon). |
 | `className` | `string` | `''` | no | Extra class names on the root `.loom-balance-card`. |
+| `retryOnReconnect` | `boolean` | `false` | no | Refetch once when the browser comes back online after a failed request. |
 
 ### Behavior
 
@@ -84,6 +85,7 @@ copy-to-clipboard on the truncated public key.
 | Malformed key | `role="alert"`: `Invalid Stellar public key.` |
 | Horizon request failed | `role="alert"` with the Horizon error message. |
 | Empty account | Neutral `No balances found.` status row. |
+| Browser offline | `<OfflineNotice />` (`role="status"`) above the content; it uses `--loom-*` tokens so it follows light and dark themes. |
 
 ---
 
@@ -105,6 +107,7 @@ cursor-based pagination.
 | `horizonUrl` | `string` | `NETWORK_PRESETS[network].horizonUrl` | no | Overrides the Horizon endpoint. |
 | `limit` | `number` | `10` | no | Operations fetched per page; also drives the **Load More** cursor. |
 | `className` | `string` | `''` | no | Extra class names on the root `.loom-tx-history`. |
+| `retryOnReconnect` | `boolean` | `false` | no | Refetch once when the browser comes back online after a failed request. |
 
 ### Behavior
 
@@ -300,6 +303,35 @@ thresholds and hands back the minimal diff to submit.
 | New signer key is not a valid Ed25519 public key | `role="alert"` under the add row: `Signer key must be a valid 56-character G-prefixed Stellar public key.` |
 | Total weight below the high threshold | `Account Lockout Risk:` banner (`data-testid="lockout-alert"`) listing every reason and advising more weight or lower thresholds |
 | No additional signers | `No additional signers configured.` in place of the signer list |
+
+---
+
+## `<OfflineNotice />`
+
+Small `role="status"` indicator for lost connectivity. `<BalanceCard />` and
+`<TransactionHistory />` render it automatically while `useOnlineStatus()`
+reports offline, so it needs no wiring; use it directly in your own widgets.
+
+```tsx
+const online = useOnlineStatus();
+return online ? null : <OfflineNotice />;
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `message` | `ReactNode` | `'You are offline. Check your connection.'` | no | Text shown next to the icon. |
+| `className` | `string` | `''` | no | Extra class names on the root `.loom-offline-notice`. |
+
+### Behavior
+
+- `useOnlineStatus()` follows `navigator.onLine` and the window `online` /
+  `offline` events, removes its listeners on unmount, and returns `true` during
+  server rendering and hydration.
+- With `retryOnReconnect`, a widget that is showing an error refetches once when
+  connectivity returns. It never retries while online, so it cannot loop.
+- Colours come from `--loom-*` tokens (light, dark and high-contrast).
 
 ---
 
