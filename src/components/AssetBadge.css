@@ -1,70 +1,234 @@
 @layer loom {
-.loom-asset-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--loom-border, #e2e8f0);
-  background-color: var(--loom-bg, #ffffff);
-  color: var(--loom-text, #1a202c);
-  font-family: var(--loom-font, system-ui, sans-serif);
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-}
+  .loom-asset-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--loom-border, #e2e8f0);
+    background-color: var(--loom-bg, #ffffff);
+    color: var(--loom-text, #1a202c);
+    font-family: var(--loom-font, system-ui, sans-serif);
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    text-align: start;
+  }
 
-.loom-asset-badge-sm {
-  padding: 4px 8px;
-  font-size: 0.8rem;
-}
+  .loom-asset-badge-sm {
+    padding: 4px 8px;
+    font-size: 0.8rem;
+  }
 
-.loom-asset-badge-lg {
-  padding: 8px 16px;
-  font-size: 1rem;
-}
+  .loom-asset-badge-lg {
+    padding: 8px 16px;
+    font-size: 1rem;
+  }
 
-.loom-asset-icon,
-.loom-asset-icon-fallback {
-  width: 24px;
-  height: 24px;
-  border-radius: 999px;
-  flex-shrink: 0;
-}
+  .loom-asset-badge-interactive {
+    cursor: pointer;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
+  }
 
-.loom-asset-icon-fallback {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--loom-accent, #4f46e5);
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 0.8rem;
-}
+  .loom-asset-badge-interactive:hover {
+    border-color: var(--loom-accent, #4f46e5);
+    background-color: var(--loom-surface, #f8fafc);
+  }
 
-.loom-asset-info {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
+  .loom-asset-badge-interactive:focus-visible,
+  .loom-asset-popover :is(a, button):focus-visible {
+    outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+    outline-offset: var(--loom-focus-ring-offset, 2px);
+  }
 
-.loom-asset-code {
-  font-weight: 600;
-}
+  .loom-asset-icon,
+  .loom-asset-icon-fallback {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
 
-.loom-asset-issuer {
-  font-size: 0.72rem;
-  color: var(--loom-text-muted, #64748b);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-}
+  .loom-asset-icon-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--loom-accent, #4f46e5);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.8rem;
+  }
 
-/* RTL: Stellar StrKeys, hashes, and numeric amounts always read LTR. */
-.loom-asset-issuer,
-.loom-asset-code {
-  direction: ltr;
-  unicode-bidi: isolate;
-}
+  .loom-asset-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 
+  .loom-asset-code {
+    font-weight: 600;
+  }
+
+  .loom-asset-issuer {
+    font-size: 0.72rem;
+    color: var(--loom-text-muted, #64748b);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .loom-asset-badge-popover-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    font-family: var(--loom-font, system-ui, sans-serif);
+  }
+
+  .loom-asset-popover {
+    position: absolute;
+    top: calc(100% + 8px);
+    inset-inline-start: 0;
+    z-index: 1000;
+    min-width: 240px;
+    max-width: min(340px, 90vw);
+    padding: 12px;
+    border-radius: var(--loom-radius, 10px);
+    border: 1px solid var(--loom-border, #e2e8f0);
+    background-color: var(--loom-bg, #ffffff);
+    color: var(--loom-text, #1a202c);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-sizing: border-box;
+  }
+
+  [data-loom-theme='dark'] .loom-asset-popover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  .loom-asset-popover-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .loom-asset-popover-code {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--loom-text, #1a202c);
+  }
+
+  .loom-asset-popover-domain {
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background-color: var(--loom-surface, #f8fafc);
+    border: 1px solid var(--loom-border, #e2e8f0);
+    color: var(--loom-text-muted, #64748b);
+    overflow-wrap: anywhere;
+  }
+
+  .loom-asset-popover-section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .loom-asset-popover-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--loom-text-muted, #64748b);
+  }
+
+  .loom-asset-popover-native {
+    font-size: 0.85rem;
+    color: var(--loom-text, #1a202c);
+  }
+
+  .loom-asset-popover-issuer-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .loom-asset-popover-issuer {
+    flex: 1;
+    min-width: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    word-break: break-all;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background-color: var(--loom-surface, #f8fafc);
+    border: 1px solid var(--loom-border, #e2e8f0);
+    color: var(--loom-text, #1a202c);
+  }
+
+  .loom-asset-popover-copy {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    min-width: 28px;
+    min-height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--loom-border, #e2e8f0);
+    background-color: var(--loom-surface, #f8fafc);
+    color: var(--loom-text, #1a202c);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .loom-asset-popover-copy:hover {
+    border-color: var(--loom-accent, #4f46e5);
+  }
+
+  .loom-asset-popover-footer {
+    padding-top: 4px;
+    border-top: 1px solid var(--loom-border, #e2e8f0);
+  }
+
+  .loom-asset-popover-link {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--loom-accent, #4f46e5);
+    text-decoration: underline;
+  }
+
+  .loom-asset-popover-link:hover {
+    color: var(--loom-accent-hover, #4338ca);
+  }
+
+  /* RTL: Stellar StrKeys, hashes, and numeric amounts always read LTR. */
+  .loom-asset-issuer,
+  .loom-asset-code,
+  .loom-asset-popover-code,
+  .loom-asset-popover-issuer {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  @media (pointer: coarse) {
+    .loom-asset-badge-interactive,
+    .loom-asset-popover-copy {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .loom-asset-badge-interactive {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
 }
