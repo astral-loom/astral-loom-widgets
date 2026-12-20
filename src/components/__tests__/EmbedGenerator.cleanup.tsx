@@ -11,7 +11,9 @@ export default (harness: CleanupHarness) => ({
       run: async () => {
         harness.mockClipboard(() => Promise.resolve());
 
-        const { unmount } = render(<EmbedGenerator initialWidget="AssetBadge" initialTheme="light" />);
+        const { unmount } = render(
+          <EmbedGenerator initialWidget="AssetBadge" initialTheme="light" />,
+        );
         await harness.flushAsync();
 
         fireEvent.click(screen.getByRole('button', { name: 'Copy generated code' }));
@@ -28,7 +30,9 @@ export default (harness: CleanupHarness) => ({
         const write = harness.deferred<void>();
         harness.mockClipboard(() => write.promise);
 
-        const { unmount } = render(<EmbedGenerator initialWidget="AssetBadge" initialTheme="light" />);
+        const { unmount } = render(
+          <EmbedGenerator initialWidget="AssetBadge" initialTheme="light" />,
+        );
         await harness.flushAsync();
 
         fireEvent.click(screen.getByRole('button', { name: 'Copy generated code' }));
