@@ -59,9 +59,9 @@
   color: var(--loom-accent, #4f46e5);
 }
 
-.loom-wallet-btn:focus-visible {
-  outline: 2px solid var(--loom-accent, #4f46e5);
-  outline-offset: 2px;
+.loom-wallet :is(button):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-wallet-btn:disabled {

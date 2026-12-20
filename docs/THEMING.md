@@ -262,3 +262,5 @@ The v4 preset is not compatible with v3. To preserve cascade precedence, put thi
 ```
 
 Import `astral-loom-widgets/styles.css` in your app and then use Tailwind utilities in a widget's `className`.
+
+Focus ring tokens: `--loom-focus-ring-width`, `--loom-focus-ring-color`, `--loom-focus-ring-offset`.

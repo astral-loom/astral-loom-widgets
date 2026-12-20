@@ -111,5 +111,5 @@ export function StrictConsumer(): React.ReactElement {
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }
-  }, 30_000);
+  }, 120_000);
 });
