@@ -222,7 +222,6 @@ export function BalanceCard({
   virtualized = false,
   maxHeight = 320,
 }: BalanceCardProps): React.ReactElement {
-  console.log('BALANCECARD_RENDER');
   const loomData = useLoomData();
   const cache = loomData?.cache;
   const staleTimeMs = loomData?.staleTimeMs;
@@ -319,7 +318,12 @@ export function BalanceCard({
   );
   useEffect(() => {
     let active = true;
-    if (!priceProvider || assets.length === 0) {
+    if (!priceProvider) {
+      // No pricing configured; nothing to update.
+      return;
+    }
+    if (assets.length === 0) {
+      // No assets to price; reset any stale prices.
       setPrices((prev) => (Object.keys(prev).length === 0 ? prev : {}));
       setPriceError((prev) => (prev === null ? prev : null));
       return;
