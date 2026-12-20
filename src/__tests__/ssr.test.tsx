@@ -10,6 +10,8 @@ import { AssetBadge } from '../components/AssetBadge';
 import { SorobanContractUI } from '../components/SorobanContractUI';
 import { AccountSignerEditor } from '../components/AccountSignerEditor';
 import { EmbedGenerator } from '../components/EmbedGenerator';
+import { StellarErrorAlert } from '../components/StellarErrorAlert';
+import { StellarPassphraseBadge } from '../components/StellarPassphraseBadge';
 
 /**
  * Valid StrKey values used across the SSR cases. They are hard-coded so the
@@ -70,6 +72,14 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
   {
     name: 'EmbedGenerator',
     element: <EmbedGenerator initialWidget="AssetBadge" initialTheme="dark" />,
+  },
+  {
+    name: 'StellarErrorAlert',
+    element: <StellarErrorAlert error={new Error('SSR-safe error')} />,
+  },
+  {
+    name: 'StellarPassphraseBadge',
+    element: <StellarPassphraseBadge network="testnet" />,
   },
 ];
 
