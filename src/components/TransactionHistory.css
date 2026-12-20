@@ -10,10 +10,55 @@
   font-family: var(--loom-font, system-ui, sans-serif);
 }
 
-.loom-tx-history h3 {
-  margin: 0 0 12px;
+.loom-tx-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-end: 12px;
+}
+
+.loom-tx-history h1,
+.loom-tx-history h2,
+.loom-tx-history h3,
+.loom-tx-history h4,
+.loom-tx-history h5,
+.loom-tx-history h6 {
+  margin: 0;
   font-size: 1.1rem;
   font-weight: 600;
+}
+
+.loom-tx-export-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.loom-export-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  background: var(--loom-surface, #f8fafc);
+  color: var(--loom-text, #1a202c);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.loom-export-btn:hover:not(:disabled) {
+  border-color: var(--loom-accent, #4f46e5);
+}
+
+.loom-export-btn:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
+}
+
+.loom-export-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .loom-tx-table-wrap {
@@ -96,6 +141,123 @@
 .loom-load-more-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.loom-tx-row-interactive {
+  cursor: pointer;
+}
+
+.loom-tx-row-interactive:hover {
+  background-color: var(--loom-surface, #f8fafc);
+}
+
+.loom-tx-row-expanded {
+  background-color: var(--loom-surface, #f8fafc);
+}
+
+.loom-tx-expand-col,
+.loom-tx-expand-cell {
+  width: 36px;
+  padding-inline: 6px;
+}
+
+.loom-tx-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--loom-text-muted, #64748b);
+  cursor: pointer;
+}
+
+.loom-tx-expand-btn:hover {
+  border-color: var(--loom-border, #e2e8f0);
+  color: var(--loom-text, #1a202c);
+}
+
+.loom-tx-expand-btn:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
+}
+
+.loom-tx-expand-icon {
+  display: block;
+  transition: transform 0.15s ease;
+}
+
+.loom-tx-expand-icon--open {
+  transform: rotate(90deg);
+}
+
+.loom-tx-detail-row .loom-tx-detail-cell {
+  white-space: normal;
+  padding: 12px 16px;
+  background-color: var(--loom-surface, #f8fafc);
+}
+
+.loom-tx-detail-panel {
+  border-inline-start: 3px solid var(--loom-accent, #4f46e5);
+  padding-inline-start: 12px;
+}
+
+.loom-tx-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+
+.loom-tx-detail-item {
+  min-width: 0;
+}
+
+.loom-tx-detail-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--loom-text-muted, #64748b);
+  margin-block-end: 4px;
+}
+
+.loom-tx-detail-value-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.loom-tx-detail-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  color: var(--loom-text, #1a202c);
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.loom-tx-detail-copy-btn {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  background: var(--loom-bg, #ffffff);
+  color: var(--loom-text, #1a202c);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.loom-tx-detail-copy-btn:hover {
+  border-color: var(--loom-accent, #4f46e5);
+}
+
+.loom-tx-detail-copy-btn:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
 }
 
 /* RTL: Stellar StrKeys, hashes, and numeric amounts always read LTR. */
