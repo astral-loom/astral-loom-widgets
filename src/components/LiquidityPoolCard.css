@@ -1,0 +1,15 @@
+@layer loom {
+.loom-liquidity-pool { padding:16px; border:1px solid var(--loom-border); border-radius:var(--loom-radius); background:var(--loom-bg); color:var(--loom-text); font-family:var(--loom-font); }
+.loom-liquidity-pool h3 { margin:0 0 14px; font-size:1.05rem; }
+.loom-liquidity-assets { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.loom-liquidity-assets > div { display:grid; gap:7px; min-width:0; padding:10px; border-radius:8px; background:var(--loom-surface); overflow-wrap:anywhere; }
+.loom-liquidity-assets small { color:var(--loom-text-muted); }
+.loom-liquidity-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:12px; margin:14px 0 0; padding-top:12px; border-top:1px solid var(--loom-border); }
+.loom-liquidity-metrics div { display:grid; gap:4px; }
+.loom-liquidity-metrics dt { color:var(--loom-text-muted); font-size:.8rem; }
+.loom-liquidity-metrics dd { margin:0; font-weight:600; overflow-wrap:anywhere; }
+.loom-liquidity-actions { display:flex; gap:8px; margin-top:14px; }
+.loom-liquidity-actions button { min-height:38px; padding:7px 13px; border:0; border-radius:7px; background:var(--loom-accent); color:white; cursor:pointer; }
+.loom-liquidity-actions button:disabled { opacity:.5; cursor:not-allowed; }
+@media(max-width:420px) { .loom-liquidity-assets { grid-template-columns:1fr; } }
+}
