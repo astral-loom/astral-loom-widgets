@@ -33,6 +33,21 @@ Shared conventions:
 
 ---
 
+## `<EmbedGenerator />`
+
+Interactive widget embed & code generator workspace supporting live prop configuration, light/dark theme switching, direct preview, iframe sandbox preview, and copyable React (JSX/TSX) or HTML `<iframe>` embed snippets.
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `initialWidget` | `'BalanceCard' \| 'TransactionHistory' \| 'QRPaymentRequest' \| 'AssetBadge' \| 'SorobanContractUI'` | `'BalanceCard'` | Initial widget selected in the workspace. |
+| `initialTheme` | `'light' \| 'dark'` | `'dark'` | Initial theme for preview and generated code. |
+| `embedBaseUrl` | `string` | `window.location.origin` | Base URL used for generated iframe `src` and live iframe sandbox. |
+| `className` | `string` | `''` | Optional extra CSS class appended to the root element. |
+
+---
+
 ## `<BalanceCard />`
 
 Live account balances from Horizon, with `StrKey` validation and

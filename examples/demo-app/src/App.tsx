@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import 'astral-loom-widgets/styles.css';
 import {
   AssetBadge,
   BalanceCard,
+  EmbedGenerator,
   QRPaymentRequest,
   SorobanContractUI,
   TransactionHistory,
+  parseEmbedSearchParams,
+  type EmbedConfig,
 } from 'astral-loom-widgets';
 import { SorobanSandbox } from './SorobanSandbox';
 import './styles/theme.css';
@@ -15,9 +18,98 @@ const DEMO_PUBLIC_KEY = 'GDQSBJVACLYWVUCWIKHNEMWUOMCS5N44OBGKH4BFZKE53NDENXFAECS
 const DEMO_USDC_ISSUER = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
 const DEMO_CONTRACT_ID = 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC';
 
+function renderEmbeddedWidget(config: EmbedConfig) {
+  switch (config.widget) {
+    case 'BalanceCard': {
+      const p = config.props;
+      return (
+        <BalanceCard
+          publicKey={p.publicKey}
+          network={p.network}
+          {...(p.horizonUrl ? { horizonUrl: p.horizonUrl } : {})}
+          {...(p.className ? { className: p.className } : {})}
+        />
+      );
+    }
+    case 'TransactionHistory': {
+      const p = config.props;
+      return (
+        <TransactionHistory
+          publicKey={p.publicKey}
+          network={p.network}
+          limit={p.limit}
+          {...(p.horizonUrl ? { horizonUrl: p.horizonUrl } : {})}
+          {...(p.className ? { className: p.className } : {})}
+        />
+      );
+    }
+    case 'QRPaymentRequest': {
+      const p = config.props;
+      return (
+        <QRPaymentRequest
+          destination={p.destination}
+          size={p.size}
+          {...(p.amount ? { amount: p.amount } : {})}
+          {...(p.assetCode ? { assetCode: p.assetCode } : {})}
+          {...(p.assetIssuer ? { assetIssuer: p.assetIssuer } : {})}
+          {...(p.memo ? { memo: p.memo } : {})}
+          {...(p.className ? { className: p.className } : {})}
+        />
+      );
+    }
+    case 'AssetBadge': {
+      const p = config.props;
+      return (
+        <AssetBadge
+          assetCode={p.assetCode}
+          size={p.size}
+          {...(p.issuer ? { issuer: p.issuer } : {})}
+          {...(p.iconUrl ? { iconUrl: p.iconUrl } : {})}
+          {...(p.className ? { className: p.className } : {})}
+        />
+      );
+    }
+    case 'SorobanContractUI': {
+      const p = config.props;
+      return (
+        <SorobanContractUI
+          contractId={p.contractId}
+          network={p.network}
+          {...(p.rpcUrl ? { rpcUrl: p.rpcUrl } : {})}
+          {...(p.className ? { className: p.className } : {})}
+        />
+      );
+    }
+  }
+}
+
 function App() {
   const [publicKey, setPublicKey] = useState(DEMO_PUBLIC_KEY);
   const [darkTheme, setDarkTheme] = useState(true);
+
+  const embedConfig = useMemo(() => {
+    if (typeof window === 'undefined') return null
+    return parseEmbedSearchParams(window.location.search)
+  }, [])
+
+  if (embedConfig) {
+    return (
+      <div
+        data-loom-theme={embedConfig.theme}
+        style={{
+          minHeight: '100vh',
+          padding: '16px',
+          background: 'var(--loom-bg)',
+          color: 'var(--loom-text)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'flex-start',
+        }}
+      >
+        {renderEmbeddedWidget(embedConfig)}
+      </div>
+    )
+  }
 
   return (
     <div className="page" data-loom-theme={darkTheme ? 'dark' : 'light'}>
@@ -65,8 +157,8 @@ function App() {
         <section className="intro">
           <h1>Astral Loom Widgets</h1>
           <p>
-            Interactive live showcase of all five Stellar &amp; Soroban React widgets querying
-            Stellar Testnet directly.
+            Interactive live showcase and embed generator for all five Stellar &amp; Soroban React
+            widgets querying Stellar Testnet directly.
           </p>
           <div
             style={{
@@ -89,6 +181,10 @@ function App() {
               style={{ width: '100%', maxWidth: '520px', padding: '8px 10px', borderRadius: '6px' }}
             />
           </div>
+        </section>
+
+        <section style={{ width: '100%', maxWidth: '1040px', marginBottom: '28px' }}>
+          <EmbedGenerator initialTheme={darkTheme ? 'dark' : 'light'} />
         </section>
 
         <section

@@ -1,83 +1,91 @@
 @layer loom {
-.loom-qr-request {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  border: 1px solid var(--loom-border, #e2e8f0);
-  border-radius: var(--loom-radius, 10px);
-  padding: 20px;
-  max-width: 320px;
-  min-width: 0;
-  box-sizing: border-box;
-  background-color: var(--loom-bg, #ffffff);
-  color: var(--loom-text, #1a202c);
-  font-family: var(--loom-font, system-ui, sans-serif);
-}
+  .loom-qr-request {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    border: 1px solid var(--loom-border, #e2e8f0);
+    border-radius: var(--loom-radius, 10px);
+    padding: 20px;
+    max-width: 320px;
+    min-width: 0;
+    box-sizing: border-box;
+    background-color: var(--loom-bg, #ffffff);
+    color: var(--loom-text, #1a202c);
+    font-family: var(--loom-font, system-ui, sans-serif);
+  }
 
-.loom-qr-request--error {
-  align-items: flex-start;
-  background-color: var(--loom-danger-bg, #fee2e2);
-  color: var(--loom-danger, #b91c1c);
-  border-color: var(--loom-danger, #b91c1c);
-}
+  .loom-qr-request--error {
+    align-items: flex-start;
+    background-color: var(--loom-danger-bg, #fee2e2);
+    color: var(--loom-danger, #b91c1c);
+    border-color: var(--loom-danger, #b91c1c);
+  }
 
-.loom-qr-error-title {
-  font-weight: 700;
-  font-size: 0.95rem;
-}
+  .loom-qr-error-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
 
-.loom-qr-error-message {
-  margin: 0;
-  font-size: 0.85rem;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
+  .loom-qr-error-message {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
 
-.loom-qr-container {
-  background: #ffffff;
-  padding: 8px;
-  border-radius: 8px;
-  border: 1px solid var(--loom-border, #e2e8f0);
-  max-width: 100%;
-  box-sizing: border-box;
-  line-height: 0;
-}
+  .loom-qr-container {
+    background: #ffffff;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--loom-border, #e2e8f0);
+    max-width: 100%;
+    box-sizing: border-box;
+    line-height: 0;
+  }
 
-/* Scale the QR down (keeping its square aspect ratio) when `size` is wider
+  /* Scale the QR down (keeping its square aspect ratio) when `size` is wider
    than the container. */
-.loom-qr-container svg {
-  display: block;
-  max-width: 100%;
-  height: auto;
+  .loom-qr-container svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .loom-qr-details {
+    width: 100%;
+    min-width: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .loom-qr-amount {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .loom-qr-dest-label,
+  .loom-qr-memo-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    color: var(--loom-text-muted, #64748b);
+    margin-top: 6px;
+  }
+
+  .loom-qr-dest-value,
+  .loom-qr-memo-value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.85rem;
+    word-break: break-all;
+    overflow-wrap: anywhere;
+  }
 }
 
-.loom-qr-details {
-  width: 100%;
-  min-width: 0;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-.loom-qr-amount {
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin-bottom: 8px;
-}
-
-.loom-qr-dest-label,
-.loom-qr-memo-label {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  color: var(--loom-text-muted, #64748b);
-  margin-top: 6px;
-}
-
+/* RTL: Stellar StrKeys, hashes, and numeric amounts always read LTR. */
+.loom-qr-amount,
 .loom-qr-dest-value,
 .loom-qr-memo-value {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.85rem;
-  word-break: break-all;
-  overflow-wrap: anywhere;
-}
+  direction: ltr;
+  unicode-bidi: isolate;
 }

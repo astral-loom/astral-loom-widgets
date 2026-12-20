@@ -59,4 +59,10 @@
   color: var(--loom-text-muted, #64748b);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
+
+/* RTL: Stellar StrKeys, hashes, and numeric amounts always read LTR. */
+.loom-asset-issuer,
+.loom-asset-code {
+  direction: ltr;
+  unicode-bidi: isolate;
 }

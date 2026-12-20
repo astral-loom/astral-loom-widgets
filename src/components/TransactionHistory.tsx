@@ -554,8 +554,6 @@ export function TransactionHistory({
                     <TxRow
                       key={payment.id}
                       payment={payment}
-                      interactive={interactive}
-                      active={index === currentRow}
                       refIndex={index}
                       registerRowRef={registerRowRef}
                       onFocus={interactive ? () => setActiveRow(index) : undefined}

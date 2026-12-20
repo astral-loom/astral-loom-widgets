@@ -2,7 +2,15 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  font-family: var(--loom-font, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  font-family: var(
+    --loom-font,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif
+  );
   color: var(--loom-text, #1a202c);
 }
 
@@ -21,7 +29,9 @@
   line-height: 1;
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color 120ms ease, background-color 120ms ease;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
 }
 
 .loom-wallet-pill-trigger:hover {
@@ -114,7 +124,9 @@
   border-radius: var(--loom-radius, 10px);
   border: 1px solid var(--loom-border, #e2e8f0);
   background-color: var(--loom-bg, #ffffff);
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.14), 0 4px 10px -4px rgba(15, 23, 42, 0.08);
+  box-shadow:
+    0 10px 25px -5px rgba(15, 23, 42, 0.14),
+    0 4px 10px -4px rgba(15, 23, 42, 0.08);
   display: flex;
   flex-direction: column;
   gap: 2px;
