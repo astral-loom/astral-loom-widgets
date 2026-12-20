@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { Keypair } from '@stellar/stellar-sdk';
 
-const mockCall = vi.fn();
+const { mockCall } = vi.hoisted(() => ({ mockCall: vi.fn() }));
 vi.mock('@stellar/stellar-sdk', async (original) => {
   const actual = await original<typeof import('@stellar/stellar-sdk')>();
   return { ...actual, Horizon: { ...actual.Horizon, Server: class { claimableBalances() { return { claimant: () => ({ limit: () => ({ call: mockCall }) }) }; } } } };
