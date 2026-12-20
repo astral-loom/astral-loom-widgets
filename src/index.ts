@@ -10,6 +10,17 @@ export * from './components/ClaimableBalancesList';
 export * from './components/LiquidityPoolCard';
 export * from './components/SorobanContractUI';
 export * from './components/AccountSignerEditor';
+export * from './components/EmbedGenerator';
+export * from './embed/generateSnippet';
+export {
+  LOOM_THEME_TOKENS,
+  LOOM_THEME_DEFAULTS,
+  buildLoomThemeCss,
+  isLoomThemeToken,
+  loomThemeStyle,
+  sanitizeLoomThemeOverrides,
+} from './theme';
+export type { LoomThemeOverrides, LoomThemeToken } from './theme';
 export { NETWORK_PRESETS, SIMULATION_SOURCE_ACCOUNT } from './network';
 export type { NetworkName, NetworkPreset } from './network';
 
