@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 
-const poolCall = vi.fn();
+const { poolCall } = vi.hoisted(() => ({ poolCall: vi.fn() }));
 vi.mock('@stellar/stellar-sdk', async (original) => {
   const actual = await original<typeof import('@stellar/stellar-sdk')>();
   return { ...actual, Horizon: { ...actual.Horizon, Server: class { liquidityPools() { return { liquidityPoolId: () => ({ call: poolCall }) }; } } } };
