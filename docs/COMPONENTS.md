@@ -9,6 +9,7 @@ import {
   QRPaymentRequest,
   AssetBadge,
   SorobanContractUI,
+  SacTokenCard,
 } from 'astral-loom-widgets';
 import 'astral-loom-widgets/styles.css';
 ```
@@ -244,6 +245,58 @@ the decoded return value.
 | Simulation error | Error box with the RPC error string |
 | Expired contract state | Error box naming the minimum restore fee in stroops |
 | Successful call | `<pre class="result-box">` with `Simulation Success:` and the decoded value |
+
+---
+
+## `<SacTokenCard />`
+
+Displays Stellar Asset Contract metadata and, when requested, an account's
+balance and spender allowance using Soroban RPC read simulations.
+
+```tsx
+<SacTokenCard
+  assetCode="USDC"
+  assetIssuer={issuer}
+  accountAddress={account}
+  spenderAddress={spender}
+  network="testnet"
+/>
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `contractId` | `string` | none | one of `contractId` or `assetCode` | Existing SAC contract address, validated with `StrKey.isValidContract`. |
+| `assetCode` | `string` | none | one of `contractId` or `assetCode` | Classic Stellar asset code. Use `XLM` without an issuer for the native asset. |
+| `assetIssuer` | `string` | none | no | Issuer for a classic credit asset; required unless the asset is native XLM. |
+| `accountAddress` | `string` | none | no | Stellar public key. When set, simulates `balance(address)`. |
+| `spenderAddress` | `string` | none | no | Stellar public key. With `accountAddress`, simulates `allowance(accountAddress, spenderAddress)`. |
+| `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'` | no | Selects the SAC ID derivation passphrase and RPC endpoint. |
+| `rpcUrl` | `string` | `NETWORK_PRESETS[network].rpcUrl` | no | Overrides the Soroban RPC endpoint. |
+| `className` | `string` | `''` | no | Extra class names on the root `.loom-sac-token-card`. |
+
+### Behavior
+
+- Classic assets derive their deterministic SAC address through
+  `Asset.contractId()` for the selected network.
+- Reads `name()`, `symbol()`, `decimals()`, and the optional balance and
+  allowance methods with Soroban `rpc.Server` simulations.
+- Formats `i128` amounts with integer-only `BigInt` decimal scaling and the
+  on-chain decimals value.
+- Simulations are cancelled on unmount or when relevant props change. Status
+  and error messages use live/alert regions for assistive technology.
+- Uses the shared `--loom-*` color tokens and works inside light and dark
+  `data-loom-theme` containers.
+
+### Error states
+
+| Situation | Rendered output |
+| --- | --- |
+| Missing asset identity or conflicting contract/classic asset props | `role="alert"` with an input explanation. |
+| Invalid contract or account address | `role="alert"` with a validation message. |
+| RPC or simulation failure | `role="alert"` with the simulation error. |
+| Read in progress | `role="status"`: `Loading token details…`. |
 
 ---
 
