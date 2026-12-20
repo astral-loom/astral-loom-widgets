@@ -39,6 +39,8 @@ extra import.
 | --- | --- | --- | --- |
 | `--loom-success` | `#15803d` | `#4ade80` | Incoming amounts, success badges. |
 | `--loom-success-bg` | `#dcfce7` | `#14532d` | Success badge background. |
+| `--loom-warning` | `#b45309` | `#fbbf24` | Warning text and caution badges. |
+| `--loom-warning-bg` | `#fef3c7` | `#422006` | Warning badge and notice background. |
 | `--loom-danger` | `#b91c1c` | `#f87171` | Error text and error borders. |
 | `--loom-danger-bg` | `#fee2e2` | `#450a0a` | Error box background. |
 
