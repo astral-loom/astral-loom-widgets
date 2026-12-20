@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `useOnlineStatus()` hook and `<OfflineNotice />` indicator. `<BalanceCard />` and `<TransactionHistory />` show the notice while the browser is offline and accept `retryOnReconnect` to refetch a failed request once connectivity returns; SSR-safe (closes #168).
 - Theme helpers `buildLoomThemeCss`, `loomThemeStyle`, `sanitizeLoomThemeOverrides`, `isLoomThemeToken`, `LOOM_THEME_TOKENS` and `LOOM_THEME_DEFAULTS` for generating `--loom-*` overrides (unknown tokens and values that could break out of a declaration are dropped).
 - `examples/demo-app` is now an interactive Widget Playground: collapsible Theme Customizer with live `--loom-accent` / `--loom-bg` / `--loom-surface` / `--loom-radius` editing, light / dark / high-contrast modes, Copy CSS, a network switcher, one-click Testnet account and contract presets, and every widget including `<AccountSignerEditor />` (closes #144).
 

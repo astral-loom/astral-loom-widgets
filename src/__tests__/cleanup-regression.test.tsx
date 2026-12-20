@@ -62,6 +62,7 @@ import * as widgets from '../index';
 import {
   AssetBadge,
   BalanceCard,
+  OfflineNotice,
   QRPaymentRequest,
   SorobanContractUI,
   TransactionHistory,
@@ -324,6 +325,19 @@ const scenarios: Record<string, Scenario[]> = {
         );
         fireEvent.error(screen.getByRole('img', { name: 'AQUA' }));
         expect(container.querySelector('.loom-asset-icon-fallback')).toBeTruthy();
+
+        unmount();
+        expectNoPendingTimers();
+      },
+    },
+  ],
+
+  OfflineNotice: [
+    {
+      name: 'mounts and unmounts without scheduling timers',
+      run: async () => {
+        const { unmount } = render(<OfflineNotice />);
+        expect(screen.getByRole('status')).toBeTruthy();
 
         unmount();
         expectNoPendingTimers();
