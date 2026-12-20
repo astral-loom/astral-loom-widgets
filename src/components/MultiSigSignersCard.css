@@ -97,3 +97,9 @@
     justify-content: space-between;
   }
 }
+
+
+.loom-multisig-card :is(button):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
+}

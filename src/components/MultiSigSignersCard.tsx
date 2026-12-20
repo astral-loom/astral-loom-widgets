@@ -168,8 +168,8 @@ export function MultiSigSignersCard({
               aria-valuenow={Math.min(totalWeight, row.value)}
             >
               <span
-                style={{
-                  width: `${row.value === 0 ? 100 : Math.min(100, (totalWeight / row.value) * 100)}%`,
+                ref={(node) => {
+                  if (node) node.style.width = `${row.value === 0 ? 100 : Math.min(100, (totalWeight / row.value) * 100)}%`;
                 }}
               />
             </div>

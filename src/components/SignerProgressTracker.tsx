@@ -195,7 +195,7 @@ export function SignerProgressTracker({
             aria-valuenow={Math.min(collected, required)}
             aria-label="Collected signer weight"
           >
-            <div className="loom-signer-progress-fill" style={{ width: `${pct}%` }} />
+            <div className="loom-signer-progress-fill" ref={(node) => { if (node) node.style.width = `${pct}%`; }} />
           </div>
           <p className="loom-signer-progress-hash" title={analysis.value.hash}>
             Tx hash: <code>{shortKey(analysis.value.hash)}</code>

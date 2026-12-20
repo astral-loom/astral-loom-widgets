@@ -454,7 +454,7 @@ export function SorobanStorageViewer({
                       aria-valuenow={Math.min(Math.max(remaining, 0), TTL_BAR_FULL_LEDGERS)}
                       aria-valuetext={`${remaining.toLocaleString()} ledgers remaining, ${formatDays(remaining)} until archival`}
                     >
-                      <span style={{ width: `${percent}%` }} />
+                      <span ref={(node) => { if (node) node.style.width = `${percent}%`; }} />
                     </div>
                     <p>
                       {remaining <= 0

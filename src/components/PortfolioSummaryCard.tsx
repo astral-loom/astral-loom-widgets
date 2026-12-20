@@ -316,7 +316,7 @@ export function PortfolioSummaryCard({
                   <div className="loom-portfolio-bar" aria-hidden="true">
                     <div
                       className="loom-portfolio-bar-fill"
-                      style={{ width: `${Math.min(100, Math.max(0, row.share))}%` }}
+                      ref={(node) => { if (node) node.style.width = `${Math.min(100, Math.max(0, row.share ?? 0))}%`; }}
                     />
                   </div>
                   <span className="loom-sr-only">

@@ -9,6 +9,7 @@ import { QRPaymentRequest } from '../components/QRPaymentRequest';
 import { AssetBadge } from '../components/AssetBadge';
 import { SorobanContractUI } from '../components/SorobanContractUI';
 import { AccountSignerEditor } from '../components/AccountSignerEditor';
+import { LoomLocaleProvider } from '../i18n/LoomLocaleProvider';
 import { EmbedGenerator } from '../components/EmbedGenerator';
 
 /**
@@ -66,6 +67,10 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
         disabled
       />
     ),
+  },
+  {
+    name: 'LoomLocaleProvider',
+    element: <LoomLocaleProvider><span className="loom-locale-child">hello</span></LoomLocaleProvider>,
   },
   {
     name: 'EmbedGenerator',

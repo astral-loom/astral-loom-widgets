@@ -127,8 +127,8 @@
 
 .loom-network-banner-switch:focus-visible,
 .loom-network-banner-dismiss:focus-visible {
-  outline: 2px solid var(--loom-accent, #4f46e5);
-  outline-offset: 2px;
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 @media (max-width: 480px) {
@@ -139,4 +139,10 @@
   .loom-network-banner-actions {
     margin-left: 30px;
   }
+}
+
+
+.loom-network-banner :is(button):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }

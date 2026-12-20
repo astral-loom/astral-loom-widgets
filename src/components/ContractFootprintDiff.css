@@ -29,8 +29,8 @@
   font-weight: 600;
 }
 .loom-footprint-tabs button:focus-visible {
-  outline: 2px solid var(--loom-accent, #4f46e5);
-  outline-offset: 2px;
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 .loom-footprint-diff ul {
   list-style: none;
@@ -69,4 +69,10 @@
   margin: 12px 0 2px;
   color: var(--loom-text-muted, #64748b);
   font-size: 0.875rem;
+}
+
+
+.loom-footprint-diff :is(button):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }

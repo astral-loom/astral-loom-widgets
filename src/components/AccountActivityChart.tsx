@@ -210,7 +210,7 @@ export function AccountActivityChart({
   return (
     <div className={rootClass}>
       <p className="loom-activity-summary">{summary}</p>
-      <div className="loom-activity-plot" style={{ height }}>
+      <div className="loom-activity-plot" ref={(node) => { if (node) node.style.height = `${height}px`; }}>
         <svg
           className="loom-activity-svg"
           viewBox={`0 0 ${VIEW_WIDTH} ${height}`}
@@ -278,7 +278,7 @@ export function AccountActivityChart({
             id={tipId}
             role="tooltip"
             className="loom-activity-tooltip"
-            style={{ left: `${(((active as number) + 0.5) / points.length) * 100}%` }}
+            ref={(node) => { if (node) node.style.left = `${(((active as number) + 0.5) / points.length) * 100}%`; }}
           >
             <strong>{activePoint.label}</strong>
             <span className="loom-activity-tip-in">In: {fmt(activePoint.incoming)}</span>

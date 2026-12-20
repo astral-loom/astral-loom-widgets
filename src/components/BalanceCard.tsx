@@ -1,8 +1,13 @@
 import { cancelOnAbort, withExponentialRetry } from '../utils/retry';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Horizon, StrKey } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName } from '../network';
 import { CopyButton, EmptyState, Skeleton, StatusBadge, TruncatedKey } from '../primitives';
+import { VirtualList } from '../primitives/VirtualList';
+import { Heading } from '../primitives/Heading';
+import { useLoomData } from '../data/LoomDataProvider';
+import { NetworkIcon } from './StatusIcons';
+import { STELLAR_DECIMALS, formatStellarAmount } from '../utils/format';
 import './BalanceCard.css';
 
 export interface BalanceAsset {
@@ -14,6 +19,7 @@ export interface BalanceCardProps {
   publicKey: string;
   network?: NetworkName;
   horizonUrl?: string;
+  horizonServer?: Horizon.Server;
   className?: string;
   searchable?: boolean;
   sortable?: boolean;
@@ -21,6 +27,9 @@ export interface BalanceCardProps {
   showTrustlineLimits?: boolean;
   priceProvider?: (assets: BalanceAsset[]) => Promise<Record<string, number>>;
   fiatCurrency?: string;
+  headingLevel?: number;
+  virtualized?: boolean;
+  maxHeight?: number;
 }
 type Balance = NonNullable<Horizon.AccountResponse['balances']>[number];
 type ExtendedBalance = Balance & {
@@ -55,10 +64,142 @@ function priceKey(asset: BalanceAsset): string {
   return `${asset.code}:${asset.issuer ?? ''}`;
 }
 
+interface BalanceListProps {
+  balances: Balance[];
+  prices: Record<string, number>;
+  showLimits: boolean;
+  money: (value: number) => string;
+  virtualized: boolean;
+  maxHeight: number;
+}
+
+const BalanceList = React.memo(function BalanceList({
+  balances,
+  prices,
+  showLimits,
+  money,
+  virtualized,
+  maxHeight,
+}: BalanceListProps): React.ReactElement | null {
+  if (balances.length === 0) return null;
+
+  if (virtualized) {
+    return (
+      <VirtualList
+        itemCount={balances.length}
+        itemHeight={56}
+        maxHeight={maxHeight}
+        label={`Balances (${balances.length})`}
+      >
+        {({ start, end, offsetBefore, offsetAfter }) => (
+          <ul
+            className="loom-balance-list"
+            ref={(el) => {
+              if (el) {
+                el.style.paddingTop = `${offsetBefore}px`;
+                el.style.paddingBottom = `${offsetAfter}px`;
+              }
+            }}
+          >
+            {balances.slice(start, end).map((balance, i) => {
+              const index = start + i;
+              const code = assetLabel(balance);
+              const issuer = 'asset_issuer' in balance ? balance.asset_issuer : undefined;
+              const extended = balance as ExtendedBalance;
+              const price = prices[priceKey({ code, issuer })];
+              return (
+                <li
+                  key={balanceKey(balance)}
+                  className="loom-balance-item"
+                  ref={(el) => {
+                    if (el) el.style.height = '56px';
+                  }}
+                  aria-posinset={index + 1}
+                  aria-setsize={balances.length}
+                >
+                  <div className="loom-balance-asset">
+                    <strong>{code}</strong>
+                    {issuer && <TruncatedKey value={issuer} className="loom-balance-issuer" />}
+                    {extended.liquidity_pool_id && (
+                      <span className="loom-balance-issuer">Pool: {extended.liquidity_pool_id}</span>
+                    )}
+                    {showLimits && balance.asset_type !== 'native' && (
+                      <div className="loom-balance-details">
+                        {extended.limit !== undefined && <span>Limit: {extended.limit}</span>}
+                        {extended.buying_liabilities !== undefined && (
+                          <span>Buying liabilities: {extended.buying_liabilities}</span>
+                        )}
+                        {extended.selling_liabilities !== undefined && (
+                          <span>Selling liabilities: {extended.selling_liabilities}</span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <div className="loom-balance-values">
+                    <span className="loom-balance-amount">
+                      {formatStellarAmount(balance.balance, { minDecimals: STELLAR_DECIMALS, trimTrailingZeros: false, fallback: balance.balance })}
+                    </span>
+                    {price !== undefined && (
+                      <span className="loom-balance-fiat">{money(Number(balance.balance) * price)}</span>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </VirtualList>
+    );
+  }
+
+  return (
+    <ul className="loom-balance-list">
+      {balances.map((balance) => {
+        const code = assetLabel(balance);
+        const issuer = 'asset_issuer' in balance ? balance.asset_issuer : undefined;
+        const extended = balance as ExtendedBalance;
+        const price = prices[priceKey({ code, issuer })];
+        return (
+          <li key={balanceKey(balance)} className="loom-balance-item">
+            <div className="loom-balance-asset">
+              <strong>{code}</strong>
+              {issuer && <TruncatedKey value={issuer} className="loom-balance-issuer" />}
+              {extended.liquidity_pool_id && (
+                <span className="loom-balance-issuer">Pool: {extended.liquidity_pool_id}</span>
+              )}
+              {showLimits && balance.asset_type !== 'native' && (
+                <div className="loom-balance-details">
+                  {extended.limit !== undefined && <span>Limit: {extended.limit}</span>}
+                  {extended.buying_liabilities !== undefined && (
+                    <span>Buying liabilities: {extended.buying_liabilities}</span>
+                  )}
+                  {extended.selling_liabilities !== undefined && (
+                    <span>Selling liabilities: {extended.selling_liabilities}</span>
+                  )}
+                </div>
+              )}
+            </div>
+            <div className="loom-balance-values">
+              <span className="loom-balance-amount">
+                {formatStellarAmount(balance.balance, { minDecimals: STELLAR_DECIMALS, trimTrailingZeros: false, fallback: balance.balance })}
+              </span>
+              {price !== undefined && (
+                <span className="loom-balance-fiat">{money(Number(balance.balance) * price)}</span>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+});
+
+
 export function BalanceCard({
   publicKey,
   network = 'testnet',
   horizonUrl,
+  horizonServer,
   className = '',
   searchable = false,
   sortable = false,
@@ -66,9 +207,16 @@ export function BalanceCard({
   showTrustlineLimits = false,
   priceProvider,
   fiatCurrency = 'USD',
+  headingLevel = 3,
+  virtualized = false,
+  maxHeight = 320,
 }: BalanceCardProps): React.ReactElement {
+  console.log('BALANCECARD_RENDER');
+  const loomData = useLoomData();
+  const cache = loomData?.cache;
+  const staleTimeMs = loomData?.staleTimeMs;
   const [balances, setBalances] = useState<Balance[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(StrKey.isValidEd25519PublicKey(publicKey));
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<BalanceSort>('balance-desc');
@@ -90,14 +238,48 @@ export function BalanceCard({
       setLoading(false);
       return;
     }
+
+    // Shared cache path: sibling widgets with the same key reuse one request.
+    if (cache && !horizonServer) {
+      let applied: unknown;
+      const unsubscribe = cache.subscribe<{ balances: Balance[] }>(
+        { resource: `balances@${horizonUrl ?? ''}`, publicKey, network },
+        async () => {
+          const server = new Horizon.Server(horizonUrl || NETWORK_PRESETS[network].horizonUrl);
+          return (await withExponentialRetry(() =>
+            server.accounts().accountId(publicKey).call(),
+          )) as { balances: Balance[] };
+        },
+        (snap) => {
+          if (snap.data) {
+            if (snap.data !== applied) {
+              applied = snap.data;
+              setBalances(snap.data.balances);
+            }
+            setError(null);
+          } else {
+            applied = undefined;
+            setBalances([]);
+            setError(snap.error ? snap.error.message : null);
+          }
+          setLoading(snap.isLoading);
+        },
+        { staleTimeMs },
+      );
+      return () => {
+        unsubscribe();
+      };
+    }
+
     const controller = new AbortController();
     const { signal } = controller;
     async function fetchBalances() {
       setLoading(true);
       setError(null);
       try {
-        const server = new Horizon.Server(horizonUrl || NETWORK_PRESETS[network].horizonUrl);
-        cancelOnAbort(server.httpClient, signal);
+        const server =
+          horizonServer ?? new Horizon.Server(horizonUrl || NETWORK_PRESETS[network].horizonUrl);
+        if (!horizonServer) cancelOnAbort(server.httpClient, signal);
         const account = await withExponentialRetry(
           () => server.accounts().accountId(publicKey).call(),
           { signal },
@@ -112,7 +294,7 @@ export function BalanceCard({
     }
     void fetchBalances();
     return () => controller.abort();
-  }, [publicKey, network, horizonUrl]);
+  }, [publicKey, network, horizonUrl, horizonServer, cache, staleTimeMs]);
 
   const assets = useMemo(
     () =>
@@ -127,8 +309,8 @@ export function BalanceCard({
   useEffect(() => {
     let active = true;
     if (!priceProvider || assets.length === 0) {
-      setPrices({});
-      setPriceError(null);
+      setPrices((prev) => (Object.keys(prev).length === 0 ? prev : {}));
+      setPriceError((prev) => (prev === null ? prev : null));
       return;
     }
     setPriceError(null);
@@ -182,18 +364,24 @@ export function BalanceCard({
     return price !== undefined && Number.isFinite(quantity) ? total + quantity * price : total;
   }, 0);
   const hasAnyPrice = assets.some((asset) => prices[priceKey(asset)] !== undefined);
-  const money = (value: number) =>
-    new Intl.NumberFormat(undefined, { style: 'currency', currency: fiatCurrency }).format(value);
+  const money = useCallback(
+    (value: number) =>
+      new Intl.NumberFormat(undefined, { style: 'currency', currency: fiatCurrency }).format(value),
+    [fiatCurrency],
+  );
 
   return (
     <div className={`loom-balance-card astral-balance-card ${className}`.trim()}>
       <div className="loom-balance-header">
-        <h3>Account Balance</h3>
+        <Heading level={Math.min(6, Math.max(1, headingLevel)) as 1 | 2 | 3 | 4 | 5 | 6}>
+          Account Balance
+        </Heading>
         <StatusBadge variant="accent" className="loom-network-pill">
+          <NetworkIcon />
           {network}
         </StatusBadge>
       </div>
-      {publicKey && (
+      {publicKey && !loading && (
         <div className="loom-balance-key-row">
           <TruncatedKey value={publicKey} className="loom-balance-key" />
           <CopyButton value={publicKey} className="loom-copy-btn" ariaLabel="Copy public key" />
@@ -266,44 +454,14 @@ export function BalanceCard({
         </EmptyState>
       )}
       {!loading && !error && visibleBalances.length > 0 && (
-        <ul className="loom-balance-list">
-          {visibleBalances.map((balance) => {
-            const code = assetLabel(balance);
-            const issuer = 'asset_issuer' in balance ? balance.asset_issuer : undefined;
-            const extended = balance as ExtendedBalance;
-            const price = prices[priceKey({ code, issuer })];
-            return (
-              <li key={balanceKey(balance)} className="loom-balance-item">
-                <div className="loom-balance-asset">
-                  <strong>{code}</strong>
-                  {issuer && <TruncatedKey value={issuer} className="loom-balance-issuer" />}
-                  {extended.liquidity_pool_id && (
-                    <span className="loom-balance-issuer">Pool: {extended.liquidity_pool_id}</span>
-                  )}
-                  {showLimits && balance.asset_type !== 'native' && (
-                    <div className="loom-balance-details">
-                      {extended.limit !== undefined && <span>Limit: {extended.limit}</span>}
-                      {extended.buying_liabilities !== undefined && (
-                        <span>Buying liabilities: {extended.buying_liabilities}</span>
-                      )}
-                      {extended.selling_liabilities !== undefined && (
-                        <span>Selling liabilities: {extended.selling_liabilities}</span>
-                      )}
-                    </div>
-                  )}
-                </div>
-                <div className="loom-balance-values">
-                  <span className="loom-balance-amount">{balance.balance}</span>
-                  {price !== undefined && (
-                    <span className="loom-balance-fiat">
-                      {money(Number(balance.balance) * price)}
-                    </span>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <BalanceList
+          balances={visibleBalances}
+          prices={prices}
+          showLimits={showLimits}
+          money={money}
+          virtualized={virtualized}
+          maxHeight={maxHeight}
+        />
       )}
     </div>
   );

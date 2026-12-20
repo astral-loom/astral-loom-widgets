@@ -33,8 +33,8 @@
 
 .loom-method-search:focus-visible,
 .loom-method-option:focus-visible {
-  outline: 2px solid var(--loom-accent, #4f46e5);
-  outline-offset: 2px;
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-method-listbox,
@@ -126,9 +126,9 @@
   font-size: 0.9rem;
 }
 
-@media (pointer: coarse) {
-  .loom-method-search,
-  .loom-method-option {
-    min-height: 44px;
-  }
+
+
+.loom-method-selector :is(input):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }

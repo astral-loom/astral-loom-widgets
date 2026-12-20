@@ -12,7 +12,7 @@ import {
   xdr,
 } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName, SIMULATION_SOURCE_ACCOUNT } from '../network';
-import { EmptyState, truncateKey } from '../primitives';
+import { EmptyState, Heading, truncateKey } from '../primitives';
 import './SorobanContractUI.css';
 import { interpolate } from '../i18n/defaultMessages';
 import { useLoomLocale } from '../i18n/LoomLocaleProvider';
@@ -22,6 +22,10 @@ export interface SorobanContractUIProps {
   network?: NetworkName;
   rpcUrl?: string;
   className?: string;
+  headingLevel?: number;
+  initialMethod?: string;
+  initialArgs?: string;
+  sorobanServer?: rpc.Server;
 }
 
 function formatBigIntSafe(value: unknown): string {
@@ -60,13 +64,27 @@ export function SorobanContractUI({
   network = 'testnet',
   rpcUrl,
   className = '',
+  headingLevel = 3,
+  initialMethod = '',
+  initialArgs = '',
+  sorobanServer,
 }: SorobanContractUIProps): React.ReactElement {
   const { messages } = useLoomLocale();
-  const [method, setMethod] = useState('');
-  const [argsStr, setArgsStr] = useState('');
+  const [method, setMethod] = useState(initialMethod);
+  const [argsStr, setArgsStr] = useState(initialArgs);
   const [result, setResult] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [argsInvalid, setArgsInvalid] = useState(false);
+  const [methodError, setMethodError] = useState<string | null>(null);
+  const [methodTouched, setMethodTouched] = useState(false);
+  const [showSyntaxHelp, setShowSyntaxHelp] = useState(false);
+
+  const alertRef = useRef<HTMLDivElement | null>(null);
+  const resultRef = useRef<HTMLDivElement | null>(null);
+  const hintId = useId();
+  const alertId = useId();
+  const helpId = useId();
 
   const methodInputId = useId();
   const argsInputId = useId();
@@ -79,12 +97,25 @@ export function SorobanContractUI({
     return () => active.current?.abort();
   }, [contractId, network, rpcUrl]);
 
+  useEffect(() => {
+    if (error) alertRef.current?.focus();
+  }, [error]);
+
+  useEffect(() => {
+    if (result) resultRef.current?.focus();
+  }, [result]);
+
   const isValidContract = StrKey.isValidContract(contractId);
 
   const simulateCall = async (e?: React.FormEvent) => {
     e?.preventDefault();
     const trimmedMethod = method.trim();
-    if (!trimmedMethod || !isValidContract) return;
+    if (!trimmedMethod) {
+      setMethodError('Method name is required');
+      setMethodTouched(true);
+      return;
+    }
+    if (!isValidContract) return;
 
     active.current?.abort();
     active.current = new AbortController();
@@ -95,17 +126,20 @@ export function SorobanContractUI({
 
     try {
       const preset = NETWORK_PRESETS[network];
-      const server = new rpc.Server(rpcUrl ?? preset.rpcUrl);
+      const server = sorobanServer ?? new rpc.Server(rpcUrl ?? preset.rpcUrl);
 
       let parsedArgs: unknown[] = [];
       if (argsStr.trim()) {
         try {
           parsedArgs = JSON.parse(`[${argsStr}]`) as unknown[];
-        } catch (parseErr) {
-          throw new Error(messages.invalidArguments, {
-            cause: parseErr,
-          });
+          setArgsInvalid(false);
+        } catch (_parseErr) {
+          setArgsInvalid(true);
+          setError(messages.invalidArguments);
+          return;
         }
+      } else {
+        setArgsInvalid(false);
       }
 
       const scValArgs = parsedArgs.map((arg) => toScValArg(arg));
@@ -120,7 +154,7 @@ export function SorobanContractUI({
         .setTimeout(30)
         .build();
 
-      cancelOnAbort(server.httpClient, signal);
+      if (!sorobanServer) cancelOnAbort(server.httpClient, signal);
       const simResult = await withExponentialRetry(() => server.simulateTransaction(tx), {
         signal,
       });
@@ -163,20 +197,27 @@ export function SorobanContractUI({
         variant="error"
         className={`soroban-contract-ui loom-soroban-ui ${className}`.trim()}
       >
-        <h3>{messages.invalidContractTitle}</h3>
+        <Heading level={Math.min(6, Math.max(1, headingLevel)) as 1 | 2 | 3 | 4 | 5 | 6}>
+          {messages.invalidContractTitle}
+        </Heading>
         <p className="error-box">{messages.invalidContractMessage}</p>
       </EmptyState>
     );
   }
 
+  const methodEmpty = !method.trim();
+  const argsDescribedBy =
+    argsInvalid ? alertId : showSyntaxHelp ? helpId : undefined;
+
   return (
     <form
       className={`soroban-contract-ui loom-soroban-ui ${className}`.trim()}
       onSubmit={simulateCall}
+      aria-busy={loading}
     >
-      <h3>
+      <Heading level={Math.min(6, Math.max(1, headingLevel)) as 1 | 2 | 3 | 4 | 5 | 6}>
         {interpolate(messages.contractTitle, { contractId: truncateKey(contractId, 8, 8, 20) })}
-      </h3>
+      </Heading>
 
       <div className="form-group">
         <label htmlFor={methodInputId}>{messages.methodName}</label>
@@ -184,8 +225,18 @@ export function SorobanContractUI({
           id={methodInputId}
           type="text"
           value={method}
-          onChange={(e) => setMethod(e.target.value)}
+          onChange={(e) => {
+            setMethod(e.target.value);
+            if (e.target.value.trim()) setMethodError(null);
+          }}
+          onBlur={() => {
+            setMethodTouched(true);
+            if (!method.trim()) setMethodError('Method name is required');
+          }}
           placeholder={messages.methodPlaceholder}
+          aria-required="true"
+          aria-invalid={methodError ? 'true' : undefined}
+          aria-describedby={methodError ? alertId : undefined}
         />
       </div>
 
@@ -195,21 +246,76 @@ export function SorobanContractUI({
           id={argsInputId}
           type="text"
           value={argsStr}
-          onChange={(e) => setArgsStr(e.target.value)}
+          onChange={(e) => {
+            setArgsStr(e.target.value);
+            setArgsInvalid(false);
+            if (error === messages.invalidArguments) setError(null);
+          }}
           placeholder={messages.argumentsPlaceholder}
+          aria-invalid={argsInvalid ? 'true' : undefined}
+          aria-describedby={argsDescribedBy}
         />
+        <button
+          type="button"
+          onClick={() => setShowSyntaxHelp((v) => !v)}
+          aria-expanded={showSyntaxHelp}
+          aria-controls={helpId}
+        >
+          {showSyntaxHelp ? 'Hide syntax help' : 'Show syntax help'}
+        </button>
+        {showSyntaxHelp && (
+          <div id={helpId}>
+            address:G... i128:100 bool:true
+          </div>
+        )}
       </div>
 
-      <button type="submit" disabled={loading || !method.trim()}>
+      <button
+        type="submit"
+        disabled={loading || methodEmpty}
+        aria-describedby={methodEmpty ? hintId : undefined}
+      >
         {loading ? messages.simulating : messages.simulateInvocation}
       </button>
+      {methodEmpty && (
+        <span id={hintId}>Enter a method name</span>
+      )}
+
+      <span role="status" aria-live="polite">
+        {loading ? messages.simulating : ''}
+      </span>
 
       {error && (
-        <EmptyState variant="error" className="error-box">
+        <div
+          ref={alertRef}
+          tabIndex={-1}
+          role="alert"
+          id={alertId}
+        >
           {error}
-        </EmptyState>
+        </div>
       )}
-      {result && <pre className="result-box">{result}</pre>}
+      {methodError && methodTouched && !error && (
+        <div
+          ref={alertRef}
+          tabIndex={-1}
+          role="alert"
+          id={alertId}
+        >
+          {methodError}
+        </div>
+      )}
+
+      {result && (
+        <div
+          ref={resultRef}
+          tabIndex={-1}
+          role="region"
+          aria-label="Simulation result"
+        >
+          <pre className="result-box"><svg aria-hidden="true" />{result}</pre>
+        </div>
+      )}
     </form>
   );
 }

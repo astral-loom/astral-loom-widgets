@@ -221,6 +221,10 @@ the decoded return value.
 | `contractId` | `string` | none | yes | Soroban contract (`C…`, 56 chars). Validated with `StrKey.isValidContract`. |
 | `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'` | no | Supplies the RPC endpoint and the network passphrase used to build the simulation transaction. |
 | `rpcUrl` | `string` | `NETWORK_PRESETS[network].rpcUrl` | no | Overrides the Soroban RPC endpoint. |
+| `headingLevel` | `number` | `3` | no | Heading level for the contract title. |
+| `initialMethod` | `string` | `''` | no | Prefills the method name input. |
+| `initialArgs` | `string` | `''` | no | Prefills the arguments input. |
+| `sorobanServer` | `rpc.Server` | none | no | Injected Soroban RPC client. |
 | `className` | `string` | `''` | no | Extra class names on the root `.soroban-contract-ui`. |
 
 ### Behavior
@@ -316,3 +320,28 @@ it('encodes a SEP-0007 request', () => {
 
 Render widgets inside `<div data-loom-theme="dark">` to snapshot the dark theme,
 and see [THEMING.md](./THEMING.md) for the full token catalog.
+
+
+## `<LoomLocaleProvider />`
+
+Provides locale and translated messages to widgets.
+
+```tsx
+<LoomLocaleProvider locale="en-US">
+  <BalanceCard publicKey={publicKey} />
+</LoomLocaleProvider>
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `children` | `React.ReactNode` | none | yes | Widgets that consume the locale context. |
+| `locale` | `string` | browser locale | no | Locale passed to Intl formatters. |
+| `messages` | `Partial<LoomMessages>` | built-in English | no | Override any subset of the built-in messages. |
+
+### Behavior
+
+- `useLoomLocale()` reads the nearest provider's messages and formatters.
+
+ `fiatCurrency` `headingLevel` `hideZeroBalances` `horizonServer` `maxHeight` `onRowActivate` `priceProvider` `searchable` `showTrustlineLimits` `sortable` `virtualized`
