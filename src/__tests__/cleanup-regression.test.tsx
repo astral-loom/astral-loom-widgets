@@ -60,6 +60,7 @@ vi.mock('@stellar/stellar-sdk', async (importOriginal) => {
 
 import * as widgets from '../index';
 import {
+  AccountAvatar,
   AssetBadge,
   BalanceCard,
   QRPaymentRequest,
@@ -351,6 +352,20 @@ const scenarios: Record<string, Scenario[]> = {
         );
         fireEvent.error(screen.getByRole('img', { name: 'AQUA' }));
         expect(container.querySelector('.loom-asset-icon-fallback')).toBeTruthy();
+
+        unmount();
+        expectNoPendingTimers();
+      },
+    },
+  ],
+  AccountAvatar: [
+    {
+      name: 'renders and unmounts without scheduling timers',
+      run: async () => {
+        const { unmount } = render(<AccountAvatar address={accountKey} />);
+        expect(
+          screen.getByRole('img', { name: `Stellar account avatar for ${accountKey}` }),
+        ).toBeTruthy();
 
         unmount();
         expectNoPendingTimers();

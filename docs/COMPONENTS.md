@@ -10,6 +10,7 @@ import {
   AssetBadge,
   SorobanContractUI,
   SacTokenCard,
+  AccountAvatar,
 } from 'astral-loom-widgets';
 import 'astral-loom-widgets/styles.css';
 ```
@@ -46,6 +47,38 @@ Interactive widget embed & code generator workspace supporting live prop configu
 | `initialTheme` | `'light' \| 'dark'` | `'dark'` | Initial theme for preview and generated code. |
 | `embedBaseUrl` | `string` | `window.location.origin` | Base URL used for generated iframe `src` and live iframe sandbox. |
 | `className` | `string` | `''` | Optional extra CSS class appended to the root element. |
+
+---
+
+## `<AccountAvatar />`
+
+Renders a deterministic geometric SVG identicon for a Stellar account, Soroban
+contract, or muxed account address. The graphic is generated locally and makes
+no network requests.
+
+```tsx
+<AccountAvatar address={publicKey} size={48} shape="rounded" />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `address` | `string` | none | yes | A valid Stellar account (`G...`), contract (`C...`), or muxed account (`M...`) StrKey. |
+| `size` | `number` | `40` | no | Width and height in pixels. |
+| `shape` | `'circle' \| 'rounded' \| 'square'` | `'circle'` | no | Outer SVG silhouette. |
+| `showTypeBadge` | `boolean` | `true` | no | Show a `G`, `C`, or `M` address-type badge. |
+| `className` | `string` | `''` | no | Extra class names on the SVG element. |
+
+### Behavior
+
+- The same valid address always produces the same mirrored pattern on the
+  server and client. Accounts, contracts, and muxed accounts use distinct
+  geometric marks as well as a type badge by default.
+- Invalid keys render an accessible question-mark fallback labelled
+  `Invalid Stellar address`.
+- Background, border, fallback, and badge colors use `--loom-*` theme tokens.
+  The SVG is self-contained and does not request external images.
 
 ---
 

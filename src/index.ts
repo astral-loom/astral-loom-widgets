@@ -77,3 +77,4 @@ export type { NetworkName, NetworkPreset } from './network';
 
 export * from './components/WalletModal';
 export * from './components/SacTokenCard';
+export * from './components/AccountAvatar';

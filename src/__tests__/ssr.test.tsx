@@ -11,6 +11,7 @@ import { SorobanContractUI } from '../components/SorobanContractUI';
 import { SacTokenCard } from '../components/SacTokenCard';
 import { AccountSignerEditor } from '../components/AccountSignerEditor';
 import { EmbedGenerator } from '../components/EmbedGenerator';
+import { AccountAvatar } from '../components/AccountAvatar';
 
 /**
  * Valid StrKey values used across the SSR cases. They are hard-coded so the
@@ -46,6 +47,7 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
   },
   { name: 'AssetBadge (native)', element: <AssetBadge assetCode="XLM" /> },
   { name: 'AssetBadge (issued)', element: <AssetBadge assetCode="USDC" issuer={ISSUER} /> },
+  { name: 'AccountAvatar', element: <AccountAvatar address={PUBLIC_KEY} /> },
   { name: 'SorobanContractUI', element: <SorobanContractUI contractId={CONTRACT_ID} /> },
   { name: 'SacTokenCard', element: <SacTokenCard contractId={CONTRACT_ID} /> },
   {
