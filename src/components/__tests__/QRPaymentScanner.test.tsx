@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+﻿import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { Keypair } from '@stellar/stellar-sdk';
 import { QRPaymentScanner, parseSep0007Uri } from '../QRPaymentScanner';
