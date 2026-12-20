@@ -1,0 +1,161 @@
+.loom-restore-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--loom-warning-border, #f59e0b);
+  border-radius: var(--loom-radius, 10px);
+  background-color: var(--loom-warning-bg, #fffbeb);
+  color: var(--loom-text, #1a202c);
+  font-family: var(--loom-font, system-ui, sans-serif);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+[data-loom-theme='dark'] .loom-restore-banner {
+  background-color: var(--loom-warning-bg, #451a03);
+  border-color: var(--loom-warning-border, #d97706);
+  color: var(--loom-text, #f1f5f9);
+}
+
+.loom-restore-banner-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.loom-restore-banner-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  color: var(--loom-warning, #b45309);
+}
+
+[data-loom-theme='dark'] .loom-restore-banner-icon {
+  color: var(--loom-warning, #fbbf24);
+}
+
+.loom-restore-banner-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.loom-restore-banner-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.loom-restore-banner-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background-color: var(--loom-surface, #f8fafc);
+  border: 1px solid var(--loom-border, #e2e8f0);
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-restore-banner-description {
+  margin: 0;
+  color: var(--loom-text, #1a202c);
+}
+
+[data-loom-theme='dark'] .loom-restore-banner-description {
+  color: var(--loom-text, #f1f5f9);
+}
+
+.loom-restore-banner-fee {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background-color: var(--loom-bg, #ffffff);
+  border: 1px solid var(--loom-border, #e2e8f0);
+}
+
+.loom-restore-banner-fee-label {
+  font-weight: 600;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-restore-banner-fee-value {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.loom-restore-banner-xlm {
+  font-weight: 600;
+  color: var(--loom-text, #1a202c);
+}
+
+.loom-restore-banner-stroops {
+  font-size: 0.8rem;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-restore-banner-error {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background-color: var(--loom-danger-bg, #fee2e2);
+  color: var(--loom-danger, #b91c1c);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.loom-restore-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.loom-restore-banner-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  min-width: 28px;
+  min-height: 36px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background-color: var(--loom-accent, #4f46e5);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.loom-restore-banner-btn:hover:not(:disabled) {
+  background-color: var(--loom-accent-hover, #4338ca);
+}
+
+.loom-restore-banner-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.loom-restore-banner button:focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loom-restore-banner-btn {
+    transition: none !important;
+    animation: none !important;
+  }
+}
