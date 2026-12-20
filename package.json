@@ -20,6 +20,16 @@
         "default": "./dist/index.js"
       }
     },
+    "./hooks": {
+      "import": {
+        "types": "./dist/hooks/index.d.ts",
+        "default": "./dist/hooks.mjs"
+      },
+      "require": {
+        "types": "./dist/hooks/index.d.ts",
+        "default": "./dist/hooks.js"
+      }
+    },
     "./styles.css": "./dist/index.css",
     "./tailwind-preset.css": "./dist/tailwind-preset.css"
   },

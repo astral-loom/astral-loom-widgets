@@ -2,7 +2,10 @@ import { copyFile } from 'node:fs/promises';
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ['src/index.ts'],
+  entry: {
+    index: 'src/index.ts',
+    hooks: 'src/hooks/index.ts',
+  },
   format: ['cjs', 'esm'],
   dts: false,
   splitting: false,
