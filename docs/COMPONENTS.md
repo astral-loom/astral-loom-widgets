@@ -85,6 +85,7 @@ copy-to-clipboard on the truncated public key.
 | `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'` | no | Selects the Horizon endpoint from `NETWORK_PRESETS`. |
 | `horizonUrl` | `string` | `NETWORK_PRESETS[network].horizonUrl` | no | Overrides the Horizon endpoint (local standalone nodes, private Horizon). |
 | `className` | `string` | `''` | no | Extra class names on the root `.loom-balance-card`. |
+| `retryOnReconnect` | `boolean` | `false` | no | Refetch once when the browser comes back online after a failed request. |
 
 ### Behavior
 
@@ -104,6 +105,7 @@ copy-to-clipboard on the truncated public key.
 | Malformed key | `role="alert"`: `Invalid Stellar public key.` |
 | Horizon request failed | `role="alert"` with the Horizon error message. |
 | Empty account | Neutral `No balances found.` status row. |
+| Browser offline | `<OfflineNotice />` (`role="status"`) above the content; it uses `--loom-*` tokens so it follows light and dark themes. |
 
 ---
 
@@ -128,6 +130,7 @@ cursor-based pagination.
 | `expandableRows` | `boolean` | `false` | no | When true, adds a keyboard-accessible expand toggle per row showing transaction hash, counterparty, source account, asset issuer, paging token, memo, and copy actions. |
 | `enableExport` | `boolean` | `false` | no | When true, renders client-side **Export CSV** and **Export JSON** buttons for the currently loaded transactions. |
 | `exportFilename` | `string` | `stellar-transactions-<prefix>` | no | Optional base filename for CSV/JSON exports (extension is appended automatically and sanitized). |
+| `retryOnReconnect` | `boolean` | `false` | no | Refetch once when the browser comes back online after a failed request. |
 
 ### Behavior
 
@@ -445,6 +448,35 @@ and Soroban RPC URL. Each value has a copy button.
 
 When an override is active, the badge shows a `custom` flag and the popover
 includes a warning that the passphrase must match the endpoints.
+
+---
+
+## `<OfflineNotice />`
+
+Small `role="status"` indicator for lost connectivity. `<BalanceCard />` and
+`<TransactionHistory />` render it automatically while `useOnlineStatus()`
+reports offline, so it needs no wiring; use it directly in your own widgets.
+
+```tsx
+const online = useOnlineStatus();
+return online ? null : <OfflineNotice />;
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `message` | `ReactNode` | `'You are offline. Check your connection.'` | no | Text shown next to the icon. |
+| `className` | `string` | `''` | no | Extra class names on the root `.loom-offline-notice`. |
+
+### Behavior
+
+- `useOnlineStatus()` follows `navigator.onLine` and the window `online` /
+  `offline` events, removes its listeners on unmount, and returns `true` during
+  server rendering and hydration.
+- With `retryOnReconnect`, a widget that is showing an error refetches once when
+  connectivity returns. It never retries while online, so it cannot loop.
+- Colours come from `--loom-*` tokens (light, dark and high-contrast).
 
 ---
 

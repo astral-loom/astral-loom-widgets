@@ -63,6 +63,7 @@ import {
   AssetBadge,
   BalanceCard,
   LoomThemeProvider,
+  OfflineNotice,
   QRPaymentRequest,
   SorobanContractUI,
   StellarErrorAlert,
@@ -400,6 +401,19 @@ const scenarios: Record<string, Scenario[]> = {
         } finally {
           window.matchMedia = originalMatchMedia;
         }
+      },
+    },
+  ],
+
+  OfflineNotice: [
+    {
+      name: 'mounts and unmounts without scheduling timers',
+      run: async () => {
+        const { unmount } = render(<OfflineNotice />);
+        expect(screen.getByRole('status')).toBeTruthy();
+
+        unmount();
+        expectNoPendingTimers();
       },
     },
   ],

@@ -15,6 +15,8 @@ export * from './components/StellarPassphraseBadge';
 export * from './components/SignerProgressTracker';
 export * from './components/EmbedGenerator';
 export * from './components/WalletConnectButton';
+export * from './components/OfflineNotice';
+export { useOnlineStatus } from './hooks/useOnlineStatus';
 export * from './embed/generateSnippet';
 export {
   LOOM_THEME_TOKENS,
