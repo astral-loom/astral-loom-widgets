@@ -22,8 +22,14 @@ export interface AssetSelectorProps {
 }
 
 export function AssetSelector({
-  assets, value, onChange, allowCustomAsset = false, placeholder = 'Search assets…',
-  label = 'Select asset', disabled = false, className = '',
+  assets,
+  value,
+  onChange,
+  allowCustomAsset = false,
+  placeholder = 'Search assets…',
+  label = 'Select asset',
+  disabled = false,
+  className = '',
 }: AssetSelectorProps): React.ReactElement {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -34,8 +40,10 @@ export function AssetSelector({
   const [customError, setCustomError] = useState('');
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return assets.filter((asset) =>
-      !q || [asset.code, asset.issuer, asset.name].some((part) => part?.toLowerCase().includes(q)),
+    return assets.filter(
+      (asset) =>
+        !q ||
+        [asset.code, asset.issuer, asset.name].some((part) => part?.toLowerCase().includes(q)),
     );
   }, [assets, query]);
   const activeId = open && filtered[active] ? `${id}-option-${active}` : undefined;
@@ -82,11 +90,23 @@ export function AssetSelector({
     <div className={`loom-asset-selector ${className}`.trim()}>
       <label htmlFor={id}>{label}</label>
       <input
-        ref={inputRef} id={id} role="combobox" aria-autocomplete="list" aria-haspopup="listbox"
-        aria-expanded={open} aria-controls={`${id}-listbox`} aria-activedescendant={activeId}
-        value={query} placeholder={placeholder} disabled={disabled}
+        ref={inputRef}
+        id={id}
+        role="combobox"
+        aria-autocomplete="list"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={`${id}-listbox`}
+        aria-activedescendant={activeId}
+        value={query}
+        placeholder={placeholder}
+        disabled={disabled}
         onFocus={() => setOpen(true)}
-        onChange={(event) => { setQuery(event.target.value); setActive(0); setOpen(true); }}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          setActive(0);
+          setOpen(true);
+        }}
         onKeyDown={onKeyDown}
       />
       {open && (
@@ -94,7 +114,9 @@ export function AssetSelector({
           <ul id={`${id}-listbox`} role="listbox" aria-label="Available assets">
             {filtered.map((asset, index) => (
               <li
-                id={`${id}-option-${index}`} role="option" aria-selected={value?.code === asset.code && value?.issuer === asset.issuer}
+                id={`${id}-option-${index}`}
+                role="option"
+                aria-selected={value?.code === asset.code && value?.issuer === asset.issuer}
                 key={`${asset.code}:${asset.issuer ?? 'native'}`}
                 className={index === active ? 'is-active' : ''}
                 onMouseEnter={() => setActive(index)}
@@ -103,7 +125,9 @@ export function AssetSelector({
               >
                 <AssetBadge assetCode={asset.code} issuer={asset.issuer} size="sm" />
                 {asset.name && <span>{asset.name}</span>}
-                {asset.balance !== undefined && <span className="loom-asset-selector-balance">{asset.balance}</span>}
+                {asset.balance !== undefined && (
+                  <span className="loom-asset-selector-balance">{asset.balance}</span>
+                )}
                 {asset.verified && <span className="loom-asset-selector-verified">Verified</span>}
               </li>
             ))}
@@ -112,8 +136,15 @@ export function AssetSelector({
           {allowCustomAsset && (
             <form className="loom-asset-selector-custom" onSubmit={addCustom}>
               <label htmlFor={`${id}-issuer`}>Custom asset issuer</label>
-              <input id={`${id}-issuer`} value={customIssuer} onChange={(e) => setCustomIssuer(e.target.value)} placeholder="G…" />
-              <button type="submit" disabled={disabled}>Add {query.trim() || 'custom asset'}</button>
+              <input
+                id={`${id}-issuer`}
+                value={customIssuer}
+                onChange={(e) => setCustomIssuer(e.target.value)}
+                placeholder="G…"
+              />
+              <button type="submit" disabled={disabled}>
+                Add {query.trim() || 'custom asset'}
+              </button>
               {customError && <p role="alert">{customError}</p>}
             </form>
           )}

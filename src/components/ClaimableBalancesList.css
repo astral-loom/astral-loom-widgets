@@ -11,4 +11,8 @@
 .loom-claimable-list p { margin:0; color:var(--loom-text-muted); font-size:.85rem; overflow-wrap:anywhere; }
 .loom-claimable-list button { justify-self:start; min-height:38px; padding:7px 12px; border:0; border-radius:7px; background:var(--loom-accent); color:white; cursor:pointer; }
 .loom-claimable-list button:disabled { opacity:.5; cursor:not-allowed; }
+.loom-claimable-list :is(button):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
+}
 }

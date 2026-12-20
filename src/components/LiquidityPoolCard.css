@@ -12,4 +12,8 @@
 .loom-liquidity-actions button { min-height:38px; padding:7px 13px; border:0; border-radius:7px; background:var(--loom-accent); color:white; cursor:pointer; }
 .loom-liquidity-actions button:disabled { opacity:.5; cursor:not-allowed; }
 @media(max-width:420px) { .loom-liquidity-assets { grid-template-columns:1fr; } }
+.loom-liquidity-pool :is(button):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
+}
 }
