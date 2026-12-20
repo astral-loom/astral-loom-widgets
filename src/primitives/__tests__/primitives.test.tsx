@@ -1,12 +1,27 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { CopyButton, EmptyState, Skeleton, StatusBadge, TruncatedKey, truncateKey } from '../index';
+import {
+  CopyButton,
+  EmptyState,
+  Heading,
+  Skeleton,
+  StatusBadge,
+  TruncatedKey,
+  truncateKey,
+} from '../index';
 
 describe('Shared UI primitives (#120)', () => {
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it.each([1, 2, 3, 4, 5, 6] as const)('renders Heading level %i with matching tag', (level) => {
+    const { container } = render(<Heading level={level}>Section title</Heading>);
+    const heading = container.querySelector('.loom-heading');
+
+    expect(heading?.tagName).toBe(`H${level}`);
   });
 
   describe('truncateKey & TruncatedKey', () => {

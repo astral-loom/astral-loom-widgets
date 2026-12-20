@@ -27,6 +27,36 @@
   --loom-danger: #f87171;
   --loom-danger-bg: #450a0a;
 }
+/* Interactive Loom controls keep a minimum target even when a component is embedded
+   in a host application with small global button styles. */
+:is(
+    .loom-balance-card,
+    .loom-tx-history,
+    .loom-qr-request,
+    .soroban-contract-ui,
+    .loom-signer-editor,
+    .loom-method-selector
+  )
+  :is(button, input, select, textarea, [role='button'], [role='option']) {
+  box-sizing: border-box;
+  min-width: 28px;
+  min-height: 28px;
+}
+
+@media (pointer: coarse) {
+  :is(
+      .loom-balance-card,
+      .loom-tx-history,
+      .loom-qr-request,
+      .soroban-contract-ui,
+      .loom-signer-editor,
+      .loom-method-selector
+    )
+    :is(button, input, select, textarea, [role='button'], [role='option']) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   :is(
@@ -39,14 +69,15 @@
     .loom-primitive-copy-btn
   ),
   :is(
-    .loom-balance-card,
-    .loom-tx-history,
-    .loom-qr-request,
-    .soroban-contract-ui,
-    .loom-signer-editor,
-    .loom-method-selector,
-    .loom-primitive-copy-btn
-  ) *,
+      .loom-balance-card,
+      .loom-tx-history,
+      .loom-qr-request,
+      .soroban-contract-ui,
+      .loom-signer-editor,
+      .loom-method-selector,
+      .loom-primitive-copy-btn
+    )
+    *,
   :is(
     .loom-balance-card,
     .loom-tx-history,
@@ -66,23 +97,25 @@
     .loom-primitive-copy-btn
   )::after,
   :is(
-    .loom-balance-card,
-    .loom-tx-history,
-    .loom-qr-request,
-    .soroban-contract-ui,
-    .loom-signer-editor,
-    .loom-method-selector,
-    .loom-primitive-copy-btn
-  ) *::before,
+      .loom-balance-card,
+      .loom-tx-history,
+      .loom-qr-request,
+      .soroban-contract-ui,
+      .loom-signer-editor,
+      .loom-method-selector,
+      .loom-primitive-copy-btn
+    )
+    *::before,
   :is(
-    .loom-balance-card,
-    .loom-tx-history,
-    .loom-qr-request,
-    .soroban-contract-ui,
-    .loom-signer-editor,
-    .loom-method-selector,
-    .loom-primitive-copy-btn
-  ) *::after {
+      .loom-balance-card,
+      .loom-tx-history,
+      .loom-qr-request,
+      .soroban-contract-ui,
+      .loom-signer-editor,
+      .loom-method-selector,
+      .loom-primitive-copy-btn
+    )
+    *::after {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;

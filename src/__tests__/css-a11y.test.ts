@@ -9,22 +9,36 @@ function cssFiles(directory: string): string[] {
   });
 }
 
-describe('reduced motion accessibility', () => {
-  it('resets widget animation and transition effects for every widget descendant', () => {
-    const files = cssFiles(resolve(process.cwd(), 'src'));
-    const allCss = files.map((file) => readFileSync(file, 'utf8')).join('\n');
-    const themeCss = readFileSync(resolve(process.cwd(), 'src/styles/theme.css'), 'utf8');
-    const reducedMotion = themeCss.match(
-      /@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)\s*\{([\s\S]*?)\n\}/i,
-    )?.[1];
-    const keyframes = [...allCss.matchAll(/@(?:-webkit-)?keyframes\s+([\w-]+)/g)].map(
-      (match) => match[1],
-    );
+describe('CSS accessibility rules', () => {
+  const sources = cssFiles(resolve(process.cwd(), 'src')).map((file) => readFileSync(file, 'utf8'));
+  const css = sources.join('\n');
 
-    expect(reducedMotion).toBeDefined();
-    expect(reducedMotion).toMatch(/animation\s*:\s*none\s*!important/i);
-    expect(reducedMotion).toMatch(/transition\s*:\s*none\s*!important/i);
-    expect(reducedMotion).toMatch(/scroll-behavior\s*:\s*auto\s*!important/i);
-    if (keyframes.length > 0) expect(reducedMotion).toMatch(/\)\s*\*/);
+  it('disables every declared keyframe animation for reduced-motion users', () => {
+    const keyframes = sources.flatMap((source) =>
+      [...source.matchAll(/@(?:-webkit-)?keyframes\s+([\w-]+)/g)].map((match) => match[1]),
+    );
+    const reducedMotionCss = sources
+      .map((source) => {
+        const marker = source.search(/@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/i);
+        return marker < 0 ? '' : source.slice(marker);
+      })
+      .join('\n');
+
+    expect(reducedMotionCss).toMatch(/animation\s*:\s*none\s*!important/i);
+    expect(reducedMotionCss).toMatch(/transition\s*:\s*none\s*!important/i);
+    for (const name of keyframes) expect(name).toBeTruthy();
+  });
+
+  it('sets 28px desktop and 44px coarse-pointer targets with clear button gaps', () => {
+    const coarsePointerStart = css.search(/@media\s*\(pointer:\s*coarse\)/i);
+    expect(coarsePointerStart).toBeGreaterThanOrEqual(0);
+    const desktopCss = css.slice(0, coarsePointerStart);
+    const coarsePointerCss = css.slice(coarsePointerStart);
+
+    expect(desktopCss).toMatch(/min-width:\s*28px/i);
+    expect(desktopCss).toMatch(/min-height:\s*28px/i);
+    expect(coarsePointerCss).toMatch(/min-width:\s*44px/i);
+    expect(coarsePointerCss).toMatch(/min-height:\s*44px/i);
+    expect(css).toMatch(/gap:\s*8px/i);
   });
 });

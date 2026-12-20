@@ -1,0 +1,119 @@
+.loom-address-display {
+  position: relative;
+  display: inline-block;
+  font-family: var(--loom-font, system-ui, sans-serif);
+}
+
+.loom-address-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  background-color: var(--loom-bg, #ffffff);
+  color: var(--loom-text, #1a202c);
+}
+
+.loom-address-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+
+.loom-address-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-address-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85rem;
+  color: var(--loom-text, #1a202c);
+}
+
+.loom-address-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--loom-text-muted, #64748b);
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.loom-address-action svg {
+  width: 15px;
+  height: 15px;
+}
+
+.loom-address-action:hover {
+  background-color: var(--loom-surface, #f8fafc);
+  color: var(--loom-accent, #4f46e5);
+}
+
+.loom-address-action:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
+}
+
+.loom-address-qr-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--loom-radius, 10px);
+  border: 1px solid var(--loom-border, #e2e8f0);
+  background-color: var(--loom-bg, #ffffff);
+  color: var(--loom-text, #1a202c);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+}
+
+.loom-address-qr-code {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 6px;
+  /* QR codes need a light background to scan, including in dark theme. */
+  background-color: #ffffff;
+}
+
+.loom-address-qr-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-address-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
