@@ -50,3 +50,19 @@ Every widget must be covered by `src/__tests__/strict-mode.test.tsx`.
 2. Add or update unit tests in `src/components/__tests__/`.
 3. Verify `lint`, `format:check`, `typecheck`, `test`, and `build` all pass locally.
 4. Submit a Pull Request referencing any related issue (`Closes #<issue>`).
+
+## End-to-end smoke tests (#147)
+
+From the repository root with Node.js 22.12 or newer:
+
+```sh
+npm ci
+npm ci --prefix examples/demo-app
+npm ci --prefix site
+npx playwright install chromium
+npm run test:e2e
+```
+
+The suite builds the root library, stages its built package in the site's installed dependency (without modifying its manifest or lockfile), then builds both applications and launches their production preview servers on ports 4180 and 4181. The demo already links to the root library. Running `npm ci --prefix site` again restores the published site dependency.
+
+Browser requests to Horizon and Soroban RPC are fulfilled with deterministic local fixtures; the site's Google Fonts stylesheet is mocked with an empty response to use offline fallback fonts. Unexpected external requests, uncaught page exceptions, console errors, HTTP errors and broken images fail the tests. The suite exercises widget rendering, keyboard theme switching, invalid account input and Soroban argument validation. No live Stellar credentials are required. CI uses Ubuntu 24.04. Failure screenshots and traces are saved under `test-results/`.

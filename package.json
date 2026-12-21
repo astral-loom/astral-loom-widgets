@@ -33,7 +33,8 @@
     "test": "vitest run",
     "test:react-compat": "npm run typecheck && npm run build && npm test",
     "test:coverage": "vitest run --coverage",
-    "prepublishOnly": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run build"
+    "prepublishOnly": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run build",
+    "test:e2e": "npm run build && node scripts/prepare-e2e-site.mjs && npm --prefix examples/demo-app run build && npm --prefix site run build && playwright test --config=playwright.e2e.config.ts"
   },
   "keywords": [
     "stellar",
@@ -60,6 +61,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.51.1",
     "@stellar/stellar-sdk": "^17.4.0",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/react": "^16.3.2",
