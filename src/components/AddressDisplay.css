@@ -71,9 +71,6 @@
 }
 
 .loom-address-action:focus-visible {
-  outline: 2px solid var(--loom-accent, #4f46e5);
-  outline-offset: 2px;
-
   outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
   outline-offset: var(--loom-focus-ring-offset, 2px);
 }
@@ -122,7 +119,7 @@
 }
 
 
-.loom-address-display :is(a, button, input, select, textarea):focus-visible {
+.loom-address-display :is(a, button):focus-visible {
   outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
   outline-offset: var(--loom-focus-ring-offset, 2px);
 }

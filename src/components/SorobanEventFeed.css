@@ -58,9 +58,6 @@
 .loom-event-feed-toggle:focus-visible,
 .loom-event-feed-expand:focus-visible,
 .loom-event-feed-search:focus-visible {
-  outline: 2px solid var(--loom-accent, #4f46e5);
-  outline-offset: 1px;
-
   outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
   outline-offset: var(--loom-focus-ring-offset, 2px);
 }
@@ -171,7 +168,7 @@
 }
 
 
-.loom-event-feed :is(a, button, input, select, textarea):focus-visible {
+.loom-event-feed :is(button, input):focus-visible {
   outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
   outline-offset: var(--loom-focus-ring-offset, 2px);
 }

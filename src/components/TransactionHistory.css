@@ -1,4 +1,7 @@
 .loom-tx-history {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  container-type: inline-size;
   border: 1px solid var(--loom-border, #e2e8f0);
   border-radius: var(--loom-radius, 10px);
   padding: 16px;
@@ -15,6 +18,7 @@
 
 .loom-tx-table-wrap {
   overflow-x: auto;
+  max-width: 100%;
 }
 
 .loom-tx-table {
@@ -66,6 +70,7 @@
 }
 
 .loom-error {
+  overflow-wrap: anywhere;
   background: var(--loom-danger-bg, #fee2e2);
   color: var(--loom-danger, #b91c1c);
   padding: 12px;
@@ -100,7 +105,17 @@
 }
 
 
-.loom-tx-history :is(a, button, input, select, textarea):focus-visible {
+.loom-tx-history :is(button):focus-visible {
   outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
   outline-offset: var(--loom-focus-ring-offset, 2px);
+}
+
+
+@container (max-width: 480px) {
+  .loom-tx-table td::before {
+    content: attr(data-label);
+  }
+  .loom-tx-table td::before {
+    content: attr(data-label) / '';
+  }
 }

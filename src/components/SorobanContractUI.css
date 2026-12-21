@@ -67,7 +67,7 @@
   .soroban-contract-ui :is(a, button, input, select, textarea, [tabindex]):focus-visible {
     outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
     outline-offset: var(--loom-focus-ring-offset, 2px);
-}
+  }
 
   .soroban-contract-ui .error-box {
     display: flex;
@@ -117,9 +117,6 @@
 .soroban-contract-ui input:focus-visible,
 .soroban-contract-ui button:focus-visible,
 .soroban-contract-ui .result-box:focus-visible {
-  outline: 2px solid var(--loom-accent, #4f46e5);
-  outline-offset: 2px;
-
   outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
   outline-offset: var(--loom-focus-ring-offset, 2px);
 }
@@ -164,9 +161,6 @@
 }
 
 .soroban-contract-ui :focus-visible {
-  outline: 2px solid var(--loom-accent, #4f46e5);
-  outline-offset: 2px;
-
   outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
   outline-offset: var(--loom-focus-ring-offset, 2px);
 }
@@ -185,10 +179,4 @@
   .soroban-contract-ui .error-box {
     overflow-wrap: anywhere;
   }
-}
-
-
-.soroban-contract-ui :is(a, button, input, select, textarea):focus-visible {
-  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
-  outline-offset: var(--loom-focus-ring-offset, 2px);
 }

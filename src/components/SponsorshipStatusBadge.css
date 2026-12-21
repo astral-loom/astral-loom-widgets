@@ -38,9 +38,6 @@
 }
 
 .loom-sponsorship-pill:focus-visible {
-  outline: 2px solid var(--loom-accent);
-  outline-offset: 2px;
-
   outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
   outline-offset: var(--loom-focus-ring-offset, 2px);
 }
@@ -128,9 +125,6 @@
 }
 
 .loom-sponsorship-revoke-btn:focus-visible {
-  outline: 2px solid var(--loom-danger);
-  outline-offset: 2px;
-
   outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
   outline-offset: var(--loom-focus-ring-offset, 2px);
 }
@@ -160,7 +154,7 @@
 }
 
 
-.loom-sponsorship-wrapper :is(a, button, input, select, textarea):focus-visible {
+.loom-sponsorship-wrapper :is(a, button):focus-visible {
   outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
   outline-offset: var(--loom-focus-ring-offset, 2px);
 }

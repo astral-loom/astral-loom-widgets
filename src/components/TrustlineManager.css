@@ -175,9 +175,6 @@
 }
 
 .loom-trustline-input:focus-visible {
-  outline: 2px solid var(--loom-accent);
-  outline-offset: 1px;
-
   outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
   outline-offset: var(--loom-focus-ring-offset, 2px);
 }
@@ -204,9 +201,6 @@
 }
 
 .loom-trustline-btn:focus-visible {
-  outline: 2px solid var(--loom-accent);
-  outline-offset: 2px;
-
   outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
   outline-offset: var(--loom-focus-ring-offset, 2px);
 }
@@ -260,7 +254,7 @@
 }
 
 
-.loom-trustline-manager :is(a, button, input, select, textarea):focus-visible {
+.loom-trustline-manager :is(button, input):focus-visible {
   outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
   outline-offset: var(--loom-focus-ring-offset, 2px);
 }
