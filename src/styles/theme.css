@@ -13,6 +13,9 @@
   --loom-danger-bg: #fee2e2;
   --loom-radius: 10px;
   --loom-font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --loom-focus-ring-width: 2px;
+  --loom-focus-ring-offset: 2px;
+  --loom-focus-ring-color: #4f46e5;
 }
 
 [data-loom-theme='dark'],
@@ -28,7 +31,29 @@
   --loom-success-bg: #14532d;
   --loom-danger: #f87171;
   --loom-danger-bg: #450a0a;
+  --loom-focus-ring-width: 2px;
+  --loom-focus-ring-offset: 2px;
+  --loom-focus-ring-color: #818cf8;
 }
+[data-loom-theme='high-contrast'] {
+  --loom-bg: #ffffff;
+  --loom-surface: #f8fafc;
+  --loom-border: #000000;
+  --loom-text: #000000;
+  --loom-text-muted: #1f2937;
+  --loom-accent: #1d4ed8;
+  --loom-accent-hover: #1e40af;
+  --loom-success: #15803d;
+  --loom-success-bg: #dcfce7;
+  --loom-danger: #7f1d1d;
+  --loom-danger-bg: #fee2e2;
+  --loom-radius: 10px;
+  --loom-font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --loom-focus-ring-width: 2px;
+  --loom-focus-ring-offset: 2px;
+  --loom-focus-ring-color: #1d4ed8;
+}
+
 /* Interactive Loom controls keep a minimum target even when a component is embedded
    in a host application with small global button styles. */
 :is(
@@ -134,4 +159,40 @@
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+:root, :host {
+  --loom-bg: #ffffff;
+  --loom-surface: #f8fafc;
+  --loom-border: #e2e8f0;
+  --loom-text: #1a202c;
+  --loom-text-muted: #64748b;
+  --loom-accent: #4f46e5;
+  --loom-accent-hover: #4338ca;
+  --loom-success: #15803d;
+  --loom-success-bg: #dcfce7;
+  --loom-danger: #b91c1c;
+  --loom-danger-bg: #fee2e2;
+  --loom-radius: 10px;
+  --loom-font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --loom-focus-ring-width: 2px;
+  --loom-focus-ring-offset: 2px;
+  --loom-focus-ring-color: #4f46e5;
+}
+
+[data-loom-theme='dark'], :host([data-loom-theme='dark']) {
+  --loom-bg: #0f172a;
+  --loom-surface: #1e293b;
+  --loom-border: #334155;
+  --loom-text: #f1f5f9;
+  --loom-text-muted: #94a3b8;
+  --loom-accent: #6366f1;
+  --loom-accent-hover: #818cf8;
+  --loom-success: #4ade80;
+  --loom-success-bg: #14532d;
+  --loom-danger: #f87171;
+  --loom-danger-bg: #450a0a;
+  --loom-focus-ring-width: 2px;
+  --loom-focus-ring-offset: 2px;
+  --loom-focus-ring-color: #818cf8;
 }

@@ -5,6 +5,7 @@ import { EmptyState, TruncatedKey } from '../primitives';
 import './QRPaymentRequest.css';
 import { interpolate } from '../i18n/defaultMessages';
 import { useLoomLocale } from '../i18n/LoomLocaleProvider';
+import { sanitizeDisplayText } from '../utils/sanitize';
 
 export interface QRPaymentRequestProps {
   /**
@@ -29,8 +30,11 @@ export interface QRPaymentRequestProps {
 const MAX_MEMO_TEXT_BYTES = 28;
 
 function isValidAmount(amount: string): boolean {
-  if (!/^\d+(\.\d{1,7})?$/.test(amount.trim())) return false;
-  return Number(amount) > 0;
+  const trimmed = amount.trim();
+  if (!/^\d+(\.\d{1,7})?$/.test(trimmed)) return false;
+  const [whole, fraction = ''] = trimmed.split('.');
+  const stroops = BigInt(whole ?? '0') * 10000000n + BigInt(fraction.padEnd(7, '0'));
+  return stroops > 0n && stroops <= 9223372036854775807n;
 }
 
 function getUtf8ByteLength(value: string): number {
@@ -154,7 +158,7 @@ export function QRPaymentRequest({
         {memo && (
           <>
             <div className="loom-qr-memo-label">{messages.memo}</div>
-            <div className="loom-qr-memo-value">{memo}</div>
+            <div className="loom-qr-memo-value">{sanitizeDisplayText(memo)}</div>
           </>
         )}
       </div>

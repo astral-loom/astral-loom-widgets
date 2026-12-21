@@ -40,8 +40,8 @@
 }
 
 .loom-wallet-pill-trigger:focus-visible {
-  outline: 2px solid var(--loom-accent, #4f46e5);
-  outline-offset: 2px;
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-wallet-pill-network {
@@ -151,10 +151,14 @@
   box-sizing: border-box;
 }
 
-.loom-wallet-pill-menu-item:hover,
+ .loom-wallet-pill-menu-item:hover {
+  background-color: var(--loom-surface, #f8fafc);
+}
+
 .loom-wallet-pill-menu-item:focus-visible {
   background-color: var(--loom-surface, #f8fafc);
-  outline: none;
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-wallet-pill-menu-item--active {
@@ -167,9 +171,7 @@
 }
 
 .loom-wallet-pill-menu-item--danger:hover,
-.loom-wallet-pill-menu-item--danger:focus-visible {
-  background-color: var(--loom-danger-bg, #fee2e2);
-}
+.loom-wallet-pill-menu-item--danger:focus-visible {background-color: var(--loom-danger-bg, #fee2e2); outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5); outline-offset: var(--loom-focus-ring-offset, 2px);}
 
 .loom-wallet-pill-menu-divider {
   height: 1px;
@@ -188,4 +190,10 @@
 
 .loom-wallet-pill-check {
   font-size: 0.75rem;
+}
+
+
+.loom-wallet-pill :is(a, button):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
