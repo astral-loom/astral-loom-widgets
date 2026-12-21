@@ -10,6 +10,7 @@ import { AssetBadge } from '../components/AssetBadge';
 import { SorobanContractUI } from '../components/SorobanContractUI';
 import { AccountSignerEditor } from '../components/AccountSignerEditor';
 import { SignerProgressTracker } from '../components/SignerProgressTracker';
+import { ConfirmTransactionModal } from '../components/ConfirmTransactionModal';
 import { LoomLocaleProvider } from '../i18n/LoomLocaleProvider';
 import { EmbedGenerator } from '../components/EmbedGenerator';
 import { ContractMethodSelector } from '../components/ContractMethodSelector';
@@ -78,6 +79,18 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
         network="testnet"
         signers={[{ key: PUBLIC_KEY, weight: 1 }]}
         requiredWeight={1}
+      />
+    ),
+  },
+  {
+    name: 'ConfirmTransactionModal',
+    element: (
+      <ConfirmTransactionModal
+        isOpen
+        xdr="not-valid-xdr"
+        network="testnet"
+        onConfirm={() => undefined}
+        onCancel={() => undefined}
       />
     ),
   },

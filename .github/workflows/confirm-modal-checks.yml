@@ -1,0 +1,39 @@
+name: Transaction modal checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ['feat/152-confirm-transaction-modal']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Modal tests
+        run: npx vitest run src/components/__tests__/ConfirmTransactionModal.test.tsx
+      - name: Modal formatting
+        if: always()
+        run: npx prettier --check src/components/ConfirmTransactionModal.tsx src/components/__tests__/ConfirmTransactionModal.test.tsx
+      - name: Lint
+        if: always()
+        run: npm run lint
+      - name: Formatting
+        if: always()
+        run: npm run format:check
+      - name: Typecheck
+        if: always()
+        run: npm run typecheck
+      - name: Unit tests
+        if: always()
+        run: npm test
+      - name: Build
+        if: always()
+        run: npm run build
