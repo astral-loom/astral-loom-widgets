@@ -1,0 +1,153 @@
+.loom-keypair {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 16px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: var(--loom-radius, 10px);
+  background: var(--loom-surface, #f8fafc);
+  color: var(--loom-text, #1a202c);
+  font-family: var(--loom-font, system-ui, sans-serif);
+}
+
+.loom-keypair-banner {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--loom-radius, 10px);
+  background: var(--loom-danger-bg, #fee2e2);
+  color: var(--loom-danger, #b91c1c);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.loom-keypair-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+}
+
+.loom-keypair-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.loom-keypair-field dt {
+  color: var(--loom-text-muted, #64748b);
+  font-size: 0.8rem;
+}
+
+.loom-keypair-field dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+.loom-keypair-value {
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.loom-keypair-warning {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--loom-danger, #b91c1c);
+  border-radius: var(--loom-radius, 10px);
+  background: var(--loom-danger-bg, #fee2e2);
+  color: var(--loom-danger, #b91c1c);
+  font-size: 0.85rem;
+}
+
+.loom-keypair-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.loom-keypair-button {
+  box-sizing: border-box;
+  min-width: 28px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--loom-accent, #4f46e5);
+  border-radius: var(--loom-radius, 10px);
+  background: var(--loom-accent, #4f46e5);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.loom-keypair-button:hover:not(:disabled) {
+  background: var(--loom-accent-hover, #4338ca);
+}
+
+.loom-keypair-button:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
+}
+
+.loom-keypair-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.loom-keypair-button--ghost {
+  background: transparent;
+  color: var(--loom-accent, #4f46e5);
+}
+
+.loom-keypair-button--ghost:hover:not(:disabled) {
+  background: var(--loom-surface, #f8fafc);
+  color: var(--loom-accent-hover, #4338ca);
+}
+
+.loom-keypair-message {
+  margin: 0;
+  color: var(--loom-text-muted, #64748b);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.loom-keypair-message:empty {
+  display: none;
+}
+
+.loom-keypair-message--error {
+  color: var(--loom-danger, #b91c1c);
+}
+
+.loom-keypair-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .loom-keypair-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loom-keypair-button {
+    transition: none;
+  }
+}

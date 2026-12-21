@@ -79,7 +79,7 @@ copy-to-clipboard on the truncated public key.
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `publicKey` | `string` | none | yes | Stellar account (`G…`, 56 chars). Validated with `StrKey.isValidEd25519PublicKey`. |
+| `publicKey` | `string` | none | yes | Stellar account (`Gâ€¦`, 56 chars). Validated with `StrKey.isValidEd25519PublicKey`. |
 | `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'` | no | Selects the Horizon endpoint from `NETWORK_PRESETS`. |
 | `horizonUrl` | `string` | `NETWORK_PRESETS[network].horizonUrl` | no | Overrides the Horizon endpoint (local standalone nodes, private Horizon). |
 | `className` | `string` | `''` | no | Extra class names on the root `.loom-balance-card`. |
@@ -118,7 +118,7 @@ cursor-based pagination.
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `publicKey` | `string` | none | yes | Stellar account (`G…`, 56 chars). Validated with `StrKey`. |
+| `publicKey` | `string` | none | yes | Stellar account (`Gâ€¦`, 56 chars). Validated with `StrKey`. |
 | `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'` | no | Selects the Horizon endpoint. |
 | `horizonUrl` | `string` | `NETWORK_PRESETS[network].horizonUrl` | no | Overrides the Horizon endpoint. |
 | `limit` | `number` | `10` | no | Operations fetched per page; also drives the **Load More** cursor. |
@@ -165,7 +165,7 @@ Renders a SEP-0007 `web+stellar:pay` payment request as a scannable QR code.
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `destination` | `string` | none | yes | Receiving account (`G…`). Invalid keys render an error instead of a QR. |
+| `destination` | `string` | none | yes | Receiving account (`Gâ€¦`). Invalid keys render an error instead of a QR. |
 | `amount` | `string` | `undefined` | no | Positive decimal, max 7 decimal places. Omitted from the URI when absent. |
 | `assetCode` | `string` | `'XLM'` | no | Asset code; blank values fall back to `XLM`. |
 | `assetIssuer` | `string` | `undefined` | for non-native assets | Required (and `StrKey` validated) whenever `assetCode` is not native `XLM`. |
@@ -204,7 +204,7 @@ Compact asset label for native XLM or an issued asset.
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `assetCode` | `string` | none | yes | Displayed asset code (`XLM`, `USDC`, …). |
+| `assetCode` | `string` | none | yes | Displayed asset code (`XLM`, `USDC`, â€¦). |
 | `issuer` | `string` | `undefined` | no | Issuer public key, truncated to `GABC...WXYZ`. Omit for native XLM. |
 | `iconUrl` | `string` | `undefined` | no | Optional asset icon; falls back to the inline SVG / letter tile if it fails to load. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | no | Badge density. |
@@ -236,7 +236,7 @@ the decoded return value.
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `contractId` | `string` | none | yes | Soroban contract (`C…`, 56 chars). Validated with `StrKey.isValidContract`. |
+| `contractId` | `string` | none | yes | Soroban contract (`Câ€¦`, 56 chars). Validated with `StrKey.isValidContract`. |
 | `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'` | no | Supplies the RPC endpoint and the network passphrase used to build the simulation transaction. |
 | `rpcUrl` | `string` | `NETWORK_PRESETS[network].rpcUrl` | no | Overrides the Soroban RPC endpoint. |
 | `headingLevel` | `number` | `3` | no | Heading level for the contract title. |
@@ -408,3 +408,19 @@ Provides locale and translated messages to widgets.
 - `useLoomLocale()` reads the nearest provider's messages and formatters.
 
  `fiatCurrency` `headingLevel` `hideZeroBalances` `horizonServer` `maxHeight` `onRowActivate` `priceProvider` `searchable` `showTrustlineLimits` `sortable` `virtualized`
+
+## KeypairGeneratorWidget
+
+Testnet/Futurenet keypair generator. The secret key is masked until revealed, and Friendbot funding is one click. Props: network (testnet or futurenet, mainnet is refused), onAccountReady, showSecretToggle, className.
+
+## OrderbookViewer
+
+Live SDEX bid/ask table with cumulative depth bars, mid price and spread in basis points. Props: selling, buying, network, horizonUrl, limit, refreshIntervalMs, onSelectPrice, className.
+
+## Sep7UriPreview
+
+Security preview for web+stellar:pay and web+stellar:tx links. Flags unsigned requests and network passphrase mismatches. Props: uri, network, onApprove, onReject, className.
+
+## PaymentReceiptCard
+
+Printable payment receipt. Pass receipt fields directly, or pass txHash and network to look the transaction up on Horizon. Includes Copy hash, Stellar Expert link and print layout.
