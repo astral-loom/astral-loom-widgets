@@ -42,8 +42,8 @@
 }
 
 .loom-federation-input:focus-visible {
-  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
-  outline-offset: var(--loom-focus-ring-offset);
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-federation-input[aria-invalid='true'] {
@@ -69,8 +69,8 @@
 }
 
 .loom-federation-submit:focus-visible {
-  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
-  outline-offset: var(--loom-focus-ring-offset);
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-federation-submit:disabled {
@@ -140,8 +140,8 @@
 }
 
 .loom-federation-copy:focus-visible {
-  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
-  outline-offset: var(--loom-focus-ring-offset);
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-federation-memo {
@@ -173,7 +173,8 @@
   font-weight: 600;
 }
 
-:is(a, button, input, select, textarea):focus-visible {
-  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
-  outline-offset: var(--loom-focus-ring-offset);
+
+.loom-federation-lookup :is(button, input):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }

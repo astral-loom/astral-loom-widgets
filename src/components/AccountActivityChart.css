@@ -48,22 +48,13 @@
   cursor: default;
 }
 
-.loom-activity-point:focus-visible {
-  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
-  outline-offset: var(--loom-focus-ring-offset);
-}
-
 .loom-activity-point.is-active .loom-activity-hit {
   fill: var(--loom-surface, #f8fafc);
 }
 
-.loom-activity-point:focus-visible .loom-activity-hit {
-  stroke: var(--loom-focus-ring-color);
-  stroke-width: var(--loom-focus-ring-width);
-  vector-effect: non-scaling-stroke;
-  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
-  outline-offset: var(--loom-focus-ring-offset);
-}
+.loom-activity-point:focus-visible .loom-activity-hit {stroke: var(--loom-accent, #4f46e5);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke; outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5); outline-offset: var(--loom-focus-ring-offset, 2px);}
 
 .loom-activity-tooltip {
   position: absolute;
@@ -139,8 +130,8 @@
 }
 
 .loom-activity-toggle:focus-visible {
-  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
-  outline-offset: var(--loom-focus-ring-offset);
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-activity-table-wrap {
@@ -178,7 +169,8 @@
   color: var(--loom-text-muted, #64748b);
 }
 
-:is(a, button, input, select, textarea):focus-visible {
-  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
-  outline-offset: var(--loom-focus-ring-offset);
+
+.loom-activity :is(button):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }

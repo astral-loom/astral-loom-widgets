@@ -35,11 +35,12 @@
 }
 
 .loom-error-boundary-btn:focus-visible {
-  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
-  outline-offset: var(--loom-focus-ring-offset);
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
-:is(a, button, input, select, textarea):focus-visible {
-  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
-  outline-offset: var(--loom-focus-ring-offset);
+
+.loom-error-boundary :is(button):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }

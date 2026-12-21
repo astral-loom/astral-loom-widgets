@@ -93,8 +93,8 @@
 }
 
 .soroban-storage-viewer :focus-visible {
-  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
-  outline-offset: var(--loom-focus-ring-offset);
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-storage-status {
@@ -230,7 +230,8 @@
   color: #fbbf24;
 }
 
-:is(a, button, input, select, textarea):focus-visible {
-  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
-  outline-offset: var(--loom-focus-ring-offset);
+
+.soroban-storage-viewer :is(button, input, select):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }

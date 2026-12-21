@@ -54,8 +54,8 @@
 }
 
 .loom-code-block-button:focus-visible {
-  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
-  outline-offset: var(--loom-focus-ring-offset);
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-code-block-button[aria-pressed='true'] {
@@ -89,7 +89,8 @@
   overflow-x: hidden;
 }
 
-:is(a, button, input, select, textarea):focus-visible {
-  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
-  outline-offset: var(--loom-focus-ring-offset);
+
+.loom-code-block :is(button):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }

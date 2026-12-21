@@ -217,7 +217,7 @@ const scenarios: Record<string, Scenario[]> = {
         state.accountCall.mockReturnValue(account.promise);
 
         const { unmount } = render(<BalanceCard publicKey={accountKey} />);
-        expect(screen.getByRole('status')).toBeTruthy();
+        expect(screen.getByText('Loading balances...')).toBeTruthy();
 
         unmount();
         account.resolve({ balances: [{ asset_type: 'native', balance: '1.0000000' }] });
