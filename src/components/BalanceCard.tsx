@@ -296,7 +296,8 @@ export function BalanceCard({
         );
         if (!signal.aborted) setBalances(account.balances);
       } catch (err: unknown) {
-        if (!signal.aborted) setError(err instanceof Error ? err.message : 'Failed to fetch balances');
+        if (!signal.aborted)
+          setError(err instanceof Error ? err.message : 'Failed to fetch balances');
       } finally {
         if (!signal.aborted) setLoading(false);
       }

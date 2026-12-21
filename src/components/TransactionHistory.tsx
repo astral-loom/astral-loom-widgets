@@ -419,7 +419,8 @@ export function TransactionHistory({
       setAnnouncement(
         more.length === 1 ? '1 more transaction loaded' : `${more.length} more transactions loaded`,
       );
-      nextPageRef.current = typeof nextPage.next === 'function' ? nextPage.next.bind(nextPage) : null;
+      nextPageRef.current =
+        typeof nextPage.next === 'function' ? nextPage.next.bind(nextPage) : null;
       setHasMore(nextPage.records.length === limit && nextPageRef.current !== null);
     } catch (err: unknown) {
       if (!signal.aborted) {
