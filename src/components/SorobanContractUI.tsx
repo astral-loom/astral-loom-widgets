@@ -12,24 +12,56 @@ import {
   xdr,
 } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName, SIMULATION_SOURCE_ACCOUNT } from '../network';
-import { EmptyState, Heading, truncateKey } from '../primitives';
+import { CopyButton, EmptyState, Heading, truncateKey } from '../primitives';
+import type { HeadingLevel } from '../primitives';
+import { ErrorIcon, SuccessIcon } from './StatusIcons';
 import './SorobanContractUI.css';
 import { interpolate } from '../i18n/defaultMessages';
 import { useLoomLocale } from '../i18n/LoomLocaleProvider';
 
+export interface SorobanInvocationHistoryItem {
+  method: string;
+  argsStr: string;
+  timestamp: number;
+  status: 'success' | 'error';
+}
+
 export interface SorobanContractUIProps {
   contractId: string;
   network?: NetworkName;
-  rpcUrl?: string;
-  className?: string;
-  headingLevel?: number;
+  rpcUrl?: string | undefined;
+  /**
+   * A pre-configured Soroban RPC client to use instead of building one from
+   * `rpcUrl` / `network`. When given, `rpcUrl` is ignored; `network` still
+   * selects the passphrase the simulated transaction is built for.
+   */
+  sorobanServer?: rpc.Server | undefined;
+  /** Initial method name for embedding prefilled contract examples. */
   initialMethod?: string;
+  /** Initial comma-separated arguments for embedding prefilled contract examples. */
   initialArgs?: string;
-  sorobanServer?: rpc.Server;
+  /** Persist recent invocations in localStorage and show a collapsible Recent Calls list. */
+  enableHistory?: boolean;
+  /** Maximum number of recent invocations to persist per contract (default: 10). */
+  maxHistoryItems?: number;
+  className?: string;
+  headingLevel?: HeadingLevel;
 }
+
+const METHOD_ERROR = 'Method name is required';
+const HISTORY_KEY_PREFIX = 'astral-loom:soroban-history:';
 
 function formatBigIntSafe(value: unknown): string {
   return JSON.stringify(value, (_key, val) => (typeof val === 'bigint' ? val.toString() : val), 2);
+}
+
+function parseArgs(argsStr: string): { args: unknown[] } | null {
+  if (!argsStr.trim()) return { args: [] };
+  try {
+    return { args: JSON.parse(`[${argsStr}]`) as unknown[] };
+  } catch {
+    return null;
+  }
 }
 
 function toScValArg(raw: unknown): xdr.ScVal {
@@ -59,63 +91,154 @@ function toScValArg(raw: unknown): xdr.ScVal {
   return nativeToScVal(raw);
 }
 
+function historyStorageKey(network: NetworkName, contractId: string): string {
+  return `${HISTORY_KEY_PREFIX}${network}:${contractId}`;
+}
+
+function isHistoryItem(value: unknown): value is SorobanInvocationHistoryItem {
+  if (!value || typeof value !== 'object') return false;
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate['method'] === 'string' &&
+    typeof candidate['argsStr'] === 'string' &&
+    typeof candidate['timestamp'] === 'number' &&
+    Number.isFinite(candidate['timestamp']) &&
+    (candidate['status'] === 'success' || candidate['status'] === 'error')
+  );
+}
+
+function readStoredHistory(key: string, maxItems: number): SorobanInvocationHistoryItem[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const storage = window.localStorage;
+    if (!storage) return [];
+    const raw = storage.getItem(key);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(isHistoryItem).slice(0, maxItems);
+  } catch {
+    return [];
+  }
+}
+
+function writeStoredHistory(key: string, items: SorobanInvocationHistoryItem[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage?.setItem(key, JSON.stringify(items));
+  } catch {
+    // Ignore SecurityError, QuotaExceededError, or unavailable storage
+  }
+}
+
+function removeStoredHistory(key: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage?.removeItem(key);
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
 export function SorobanContractUI({
   contractId,
   network = 'testnet',
   rpcUrl,
-  className = '',
-  headingLevel = 3,
+  sorobanServer,
   initialMethod = '',
   initialArgs = '',
-  sorobanServer,
+  enableHistory = false,
+  maxHistoryItems = 10,
+  className = '',
+  headingLevel = 3,
 }: SorobanContractUIProps): React.ReactElement {
-  const { messages } = useLoomLocale();
+  const { messages, formatDate } = useLoomLocale();
   const [method, setMethod] = useState(initialMethod);
   const [argsStr, setArgsStr] = useState(initialArgs);
   const [result, setResult] = useState<string | null>(null);
+  const [rawXdr, setRawXdr] = useState<string | null>(null);
+  const [resultView, setResultView] = useState<'formatted' | 'raw'>('formatted');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [argsInvalid, setArgsInvalid] = useState(false);
   const [methodError, setMethodError] = useState<string | null>(null);
-  const [methodTouched, setMethodTouched] = useState(false);
-  const [showSyntaxHelp, setShowSyntaxHelp] = useState(false);
-
-  const alertRef = useRef<HTMLDivElement | null>(null);
-  const resultRef = useRef<HTMLDivElement | null>(null);
-  const hintId = useId();
-  const alertId = useId();
-  const helpId = useId();
+  const [argsError, setArgsError] = useState<string | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [history, setHistory] = useState<SorobanInvocationHistoryItem[]>([]);
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   const methodInputId = useId();
   const argsInputId = useId();
+  const submitHintId = useId();
+  const methodErrorId = useId();
+  const argsErrorId = useId();
+  const helpId = useId();
+  const historyPanelId = useId();
   const active = useRef<AbortController | null>(null);
+  const alertRef = useRef<HTMLDivElement | null>(null);
+  const resultRef = useRef<HTMLPreElement | null>(null);
 
-  useEffect(() => {
-    setLoading(false);
-    setError(null);
-    setResult(null);
-    return () => active.current?.abort();
-  }, [contractId, network, rpcUrl]);
+  const safeMaxHistory = Math.max(1, Math.trunc(maxHistoryItems));
+  const storageKey = historyStorageKey(network, contractId);
+  const isValidContract = StrKey.isValidContract(contractId);
 
-  useEffect(() => {
-    if (error) alertRef.current?.focus();
-  }, [error]);
-
+  // Move focus to the result once a simulation completes so keyboard and screen-reader users land on it.
   useEffect(() => {
     if (result) resultRef.current?.focus();
   }, [result]);
 
-  const isValidContract = StrKey.isValidContract(contractId);
+  useEffect(() => {
+    setLoading(false);
+    setError(null);
+    setMethodError(null);
+    setArgsError(null);
+    setResult(null);
+    setRawXdr(null);
+    setResultView('formatted');
+    return () => active.current?.abort();
+  }, [contractId, network, rpcUrl, sorobanServer]);
 
-  const simulateCall = async (e?: React.FormEvent) => {
-    e?.preventDefault();
-    const trimmedMethod = method.trim();
-    if (!trimmedMethod) {
-      setMethodError('Method name is required');
-      setMethodTouched(true);
+  useEffect(() => {
+    if (!enableHistory || !isValidContract) {
+      setHistory([]);
       return;
     }
+    setHistory(readStoredHistory(storageKey, safeMaxHistory));
+  }, [enableHistory, isValidContract, storageKey, safeMaxHistory]);
+
+  const summaryMessages = [methodError, argsError, error].filter((m): m is string => m !== null);
+  const hasAlert = summaryMessages.length > 0;
+  useEffect(() => {
+    if (hasAlert) alertRef.current?.focus();
+  }, [hasAlert, methodError, argsError, error]);
+
+  const appendHistory = (entry: SorobanInvocationHistoryItem) => {
+    if (!enableHistory) return;
+    setHistory((prev) => {
+      const next = [entry, ...prev].slice(0, safeMaxHistory);
+      writeStoredHistory(storageKey, next);
+      return next;
+    });
+  };
+
+  const simulateCall = async (
+    e?: React.FormEvent,
+    overrideMethod?: string,
+    overrideArgsStr?: string,
+  ) => {
+    e?.preventDefault();
+    const targetMethod = (overrideMethod ?? method).trim();
+    const targetArgsStr = overrideArgsStr ?? argsStr;
     if (!isValidContract) return;
+
+    const mErr = targetMethod ? null : METHOD_ERROR;
+    const parsed = parseArgs(targetArgsStr);
+    const aErr = parsed ? null : messages.invalidArguments;
+    setMethodError(mErr);
+    setArgsError(aErr);
+    if (mErr || aErr || !parsed) {
+      setError(null);
+      return;
+    }
 
     active.current?.abort();
     active.current = new AbortController();
@@ -123,26 +246,13 @@ export function SorobanContractUI({
     setLoading(true);
     setError(null);
     setResult(null);
+    setRawXdr(null);
+    setResultView('formatted');
 
     try {
       const preset = NETWORK_PRESETS[network];
       const server = sorobanServer ?? new rpc.Server(rpcUrl ?? preset.rpcUrl);
-
-      let parsedArgs: unknown[] = [];
-      if (argsStr.trim()) {
-        try {
-          parsedArgs = JSON.parse(`[${argsStr}]`) as unknown[];
-          setArgsInvalid(false);
-        } catch (_parseErr) {
-          setArgsInvalid(true);
-          setError(messages.invalidArguments);
-          return;
-        }
-      } else {
-        setArgsInvalid(false);
-      }
-
-      const scValArgs = parsedArgs.map((arg) => toScValArg(arg));
+      const scValArgs = parsed.args.map((arg) => toScValArg(arg));
       const contract = new Contract(contractId);
 
       const account = new Account(SIMULATION_SOURCE_ACCOUNT, '0');
@@ -150,7 +260,7 @@ export function SorobanContractUI({
         fee: '100',
         networkPassphrase: preset.networkPassphrase,
       })
-        .addOperation(contract.call(trimmedMethod, ...scValArgs))
+        .addOperation(contract.call(targetMethod, ...scValArgs))
         .setTimeout(30)
         .build();
 
@@ -172,17 +282,38 @@ export function SorobanContractUI({
 
       if (rpc.Api.isSimulationSuccess(simResult)) {
         if (simResult.result?.retval) {
-          const decoded = scValToNative(simResult.result.retval);
+          const retval = simResult.result.retval;
+          const decoded = scValToNative(retval);
+          let encodedXdr: string | null = null;
+          try {
+            encodedXdr = retval.toXDR('base64');
+          } catch {
+            encodedXdr = null;
+          }
+          setRawXdr(encodedXdr);
           setResult(`${messages.simulationSuccess}\n${formatBigIntSafe(decoded)}`);
         } else {
+          setRawXdr(null);
           setResult(messages.simulationSuccessNoReturn);
         }
+        appendHistory({
+          method: targetMethod,
+          argsStr: targetArgsStr,
+          timestamp: Date.now(),
+          status: 'success',
+        });
       } else {
         throw new Error(messages.simulationFailed);
       }
     } catch (err: unknown) {
       if (!signal.aborted) {
         setError(err instanceof Error ? err.message : String(err));
+        appendHistory({
+          method: targetMethod,
+          argsStr: targetArgsStr,
+          timestamp: Date.now(),
+          status: 'error',
+        });
       }
     } finally {
       if (!signal.aborted) {
@@ -191,22 +322,35 @@ export function SorobanContractUI({
     }
   };
 
+  const handleReplay = (item: SorobanInvocationHistoryItem) => {
+    setMethod(item.method);
+    setArgsStr(item.argsStr);
+    setMethodError(null);
+    setArgsError(null);
+    void simulateCall(undefined, item.method, item.argsStr);
+  };
+
+  const handleClearHistory = () => {
+    setHistory([]);
+    removeStoredHistory(storageKey);
+  };
+
   if (!isValidContract) {
     return (
       <EmptyState
         variant="error"
         className={`soroban-contract-ui loom-soroban-ui ${className}`.trim()}
       >
-        <Heading level={Math.min(6, Math.max(1, headingLevel)) as 1 | 2 | 3 | 4 | 5 | 6}>
-          {messages.invalidContractTitle}
-        </Heading>
-        <p className="error-box">{messages.invalidContractMessage}</p>
+        <Heading level={headingLevel}>{messages.invalidContractTitle}</Heading>
+        <p className="error-box">
+          <ErrorIcon />
+          <span>{messages.invalidContractMessage}</span>
+        </p>
       </EmptyState>
     );
   }
 
-  const methodEmpty = !method.trim();
-  const argsDescribedBy = argsInvalid ? alertId : showSyntaxHelp ? helpId : undefined;
+  const displayedResult = resultView === 'raw' && rawXdr !== null ? rawXdr : (result ?? '');
 
   return (
     <form
@@ -214,7 +358,7 @@ export function SorobanContractUI({
       onSubmit={simulateCall}
       aria-busy={loading}
     >
-      <Heading level={Math.min(6, Math.max(1, headingLevel)) as 1 | 2 | 3 | 4 | 5 | 6}>
+      <Heading level={headingLevel}>
         {interpolate(messages.contractTitle, { contractId: truncateKey(contractId, 8, 8, 20) })}
       </Heading>
 
@@ -226,17 +370,20 @@ export function SorobanContractUI({
           value={method}
           onChange={(e) => {
             setMethod(e.target.value);
-            if (e.target.value.trim()) setMethodError(null);
+            setMethodError(null);
           }}
-          onBlur={() => {
-            setMethodTouched(true);
-            if (!method.trim()) setMethodError('Method name is required');
-          }}
-          placeholder={messages.methodPlaceholder}
+          onBlur={() => setMethodError(method.trim() ? null : METHOD_ERROR)}
           aria-required="true"
+          autoComplete="off"
+          placeholder={messages.methodPlaceholder}
           aria-invalid={methodError ? 'true' : undefined}
-          aria-describedby={methodError ? alertId : undefined}
+          aria-describedby={methodError ? methodErrorId : undefined}
         />
+        {methodError && (
+          <span id={methodErrorId} className="field-error">
+            {methodError}
+          </span>
+        )}
       </div>
 
       <div className="form-group">
@@ -247,54 +394,186 @@ export function SorobanContractUI({
           value={argsStr}
           onChange={(e) => {
             setArgsStr(e.target.value);
-            setArgsInvalid(false);
-            if (error === messages.invalidArguments) setError(null);
+            setArgsError(null);
           }}
+          autoComplete="off"
           placeholder={messages.argumentsPlaceholder}
-          aria-invalid={argsInvalid ? 'true' : undefined}
-          aria-describedby={argsDescribedBy}
+          aria-invalid={argsError ? 'true' : undefined}
+          aria-describedby={
+            [argsError ? argsErrorId : null, helpOpen ? helpId : null].filter(Boolean).join(' ') ||
+            undefined
+          }
         />
+        {argsError && (
+          <span id={argsErrorId} className="field-error">
+            {argsError}
+          </span>
+        )}
         <button
           type="button"
-          onClick={() => setShowSyntaxHelp((v) => !v)}
-          aria-expanded={showSyntaxHelp}
+          className="syntax-toggle"
+          aria-expanded={helpOpen}
           aria-controls={helpId}
+          onClick={() => setHelpOpen((o) => !o)}
         >
-          {showSyntaxHelp ? 'Hide syntax help' : 'Show syntax help'}
+          {helpOpen ? 'Hide syntax help' : 'Show syntax help'}
         </button>
-        {showSyntaxHelp && <div id={helpId}>address:G... i128:100 bool:true</div>}
+        {helpOpen && (
+          <div id={helpId} className="syntax-help">
+            Typed prefixes, quoted in JSON:
+            <ul>
+              <li>
+                <code>&quot;address:G...&quot;</code>
+              </li>
+              <li>
+                <code>&quot;i128:100&quot;</code>
+              </li>
+              <li>
+                <code>&quot;bool:true&quot;</code>
+              </li>
+            </ul>
+          </div>
+        )}
       </div>
 
       <button
         type="submit"
-        disabled={loading || methodEmpty}
-        aria-describedby={methodEmpty ? hintId : undefined}
+        disabled={loading || !method.trim()}
+        aria-describedby={!method.trim() ? submitHintId : undefined}
       >
         {loading ? messages.simulating : messages.simulateInvocation}
       </button>
-      {methodEmpty && <span id={hintId}>Enter a method name</span>}
-
-      <span role="status" aria-live="polite">
-        {loading ? messages.simulating : ''}
+      <span id={submitHintId} className="loom-sr-only">
+        Enter a method name to enable simulation.
+      </span>
+      <span className="loom-sr-only" role="status" aria-live="polite">
+        {loading ? 'Simulating contract call' : ''}
       </span>
 
-      {error && (
-        <div ref={alertRef} tabIndex={-1} role="alert" id={alertId}>
-          {error}
-        </div>
-      )}
-      {methodError && methodTouched && !error && (
-        <div ref={alertRef} tabIndex={-1} role="alert" id={alertId}>
-          {methodError}
+      {hasAlert && (
+        <div ref={alertRef} role="alert" tabIndex={-1} className="error-box">
+          <ErrorIcon />
+          {summaryMessages.length > 1 && <strong>Please fix the following:</strong>}
+          <ul>
+            {summaryMessages.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ul>
         </div>
       )}
 
       {result && (
-        <div ref={resultRef} tabIndex={-1} role="region" aria-label="Simulation result">
-          <pre className="result-box">
-            <svg aria-hidden="true" />
-            {result}
-          </pre>
+        <div className="result-panel">
+          <div className="result-toolbar">
+            {rawXdr !== null && (
+              <div className="result-view-toggle" role="group" aria-label="Result format">
+                <button
+                  type="button"
+                  className={`result-toolbar-btn ${resultView === 'formatted' ? 'is-active' : ''}`.trim()}
+                  aria-pressed={resultView === 'formatted'}
+                  onClick={() => setResultView('formatted')}
+                >
+                  Formatted
+                </button>
+                <button
+                  type="button"
+                  className={`result-toolbar-btn ${resultView === 'raw' ? 'is-active' : ''}`.trim()}
+                  aria-pressed={resultView === 'raw'}
+                  onClick={() => setResultView('raw')}
+                >
+                  Raw XDR
+                </button>
+              </div>
+            )}
+            <CopyButton
+              value={displayedResult}
+              label="Copy Result"
+              copiedLabel={messages.copiedLabel}
+              copySuccessStatus={messages.copySuccessStatus}
+              ariaLabel="Copy simulation result"
+              className="result-toolbar-btn result-copy-btn"
+            />
+          </div>
+          <div className="result-box" role="status">
+            <SuccessIcon className="loom-icon-success" />
+            <pre
+              ref={resultRef}
+              className="result-box-content"
+              tabIndex={-1}
+              role="region"
+              aria-label="Simulation result"
+            >
+              {displayedResult}
+            </pre>
+          </div>
+        </div>
+      )}
+
+      {enableHistory && (
+        <div className="soroban-history">
+          <div className="soroban-history-header">
+            <button
+              type="button"
+              className="soroban-history-toggle"
+              aria-expanded={historyOpen}
+              aria-controls={historyPanelId}
+              onClick={() => setHistoryOpen((prev) => !prev)}
+            >
+              Recent Calls ({history.length})
+            </button>
+            {historyOpen && history.length > 0 && (
+              <button type="button" className="soroban-history-clear" onClick={handleClearHistory}>
+                Clear History
+              </button>
+            )}
+          </div>
+          {historyOpen && (
+            <div id={historyPanelId} className="soroban-history-panel">
+              {history.length === 0 ? (
+                <p className="soroban-history-empty">No recent calls for this contract.</p>
+              ) : (
+                <ul className="soroban-history-list">
+                  {history.map((item, idx) => (
+                    <li
+                      key={`${item.timestamp}-${item.method}-${idx}`}
+                      className="soroban-history-item"
+                    >
+                      <div className="soroban-history-meta">
+                        <div className="soroban-history-title">
+                          <code className="soroban-history-method">{item.method}</code>
+                          <span
+                            className={`soroban-history-status soroban-history-status-${item.status}`}
+                          >
+                            {item.status === 'success' ? 'Success' : 'Error'}
+                          </span>
+                        </div>
+                        {item.argsStr && (
+                          <code className="soroban-history-args">{item.argsStr}</code>
+                        )}
+                        <span className="soroban-history-time">
+                          {formatDate(item.timestamp, {
+                            month: 'short',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="soroban-history-replay"
+                        onClick={() => handleReplay(item)}
+                        disabled={loading}
+                        aria-label={`Replay ${item.method}`}
+                      >
+                        Replay
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
       )}
     </form>

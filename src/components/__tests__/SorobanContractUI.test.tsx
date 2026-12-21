@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { Keypair, StrKey, nativeToScVal } from '@stellar/stellar-sdk';
+import { expectAccessible } from '../../__tests__/a11y';
 
 const rpc = await vi.hoisted(async () => {
   const m = await import('../../test-utils/stellar-mocks');
@@ -305,4 +306,189 @@ describe('SorobanContractUI accessibility', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('boom');
     expect(container.querySelector('form')?.getAttribute('aria-busy')).toBe('false');
   });
+});
+
+describe('SorobanContractUI history, replay, and result actions (#110)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    rpc.reset();
+    window.localStorage.clear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    window.localStorage.clear();
+  });
+
+  it('persists invocations per network:contractId, caps by maxHistoryItems, replays, and clears history', async () => {
+    const retval1 = nativeToScVal(42, { type: 'u32' });
+    const retval2 = nativeToScVal(99, { type: 'u32' });
+    rpc.simulateTransaction
+      .mockResolvedValueOnce({
+        id: 'h1',
+        latestLedger: 1,
+        minResourceFee: '10',
+        transactionData: {},
+        result: { retval: retval1, auth: [] },
+      })
+      .mockResolvedValueOnce({
+        id: 'h2',
+        latestLedger: 2,
+        error: 'HostError: Error(Contract, #5)',
+      })
+      .mockResolvedValueOnce({
+        id: 'h3',
+        latestLedger: 3,
+        minResourceFee: '10',
+        transactionData: {},
+        result: { retval: retval2, auth: [] },
+      });
+
+    render(
+      <SorobanContractUI
+        contractId={validContractId}
+        network="testnet"
+        enableHistory
+        maxHistoryItems={2}
+      />,
+    );
+
+    const methodInput = screen.getByLabelText('Method Name') as HTMLInputElement;
+    const argsInput = screen.getByLabelText(/Arguments/i) as HTMLInputElement;
+    const submitBtn = screen.getByRole('button', { name: 'Simulate Invocation' });
+
+    fireEvent.change(methodInput, { target: { value: 'get_balance' } });
+    fireEvent.change(argsInput, { target: { value: '10' } });
+    fireEvent.click(submitBtn);
+    expect(await screen.findByText(/42/)).toBeTruthy();
+
+    fireEvent.change(methodInput, { target: { value: 'failing_op' } });
+    fireEvent.change(argsInput, { target: { value: '' } });
+    fireEvent.click(submitBtn);
+    expect((await screen.findByRole('alert')).textContent).toContain('HostError');
+
+    const toggle = screen.getByRole('button', { name: /Recent Calls \(2\)/ });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+
+    // Replay the older successful call and verify inputs + re-simulation
+    fireEvent.click(screen.getByRole('button', { name: 'Replay get_balance' }));
+    expect(methodInput.value).toBe('get_balance');
+    expect(argsInput.value).toBe('10');
+    expect(await screen.findByText(/99/)).toBeTruthy();
+
+    // History capped at maxHistoryItems=2 and persisted to localStorage
+    const stored = JSON.parse(
+      window.localStorage.getItem(`astral-loom:soroban-history:testnet:${validContractId}`) ?? '[]',
+    ) as Array<{ method: string; status: string }>;
+    expect(stored).toHaveLength(2);
+    expect(stored[0]?.method).toBe('get_balance');
+    expect(stored[0]?.status).toBe('success');
+    expect(stored[1]?.method).toBe('failing_op');
+    expect(stored[1]?.status).toBe('error');
+
+    // Clear History empties both UI and localStorage
+    fireEvent.click(screen.getByRole('button', { name: 'Clear History' }));
+    expect(screen.getByText('No recent calls for this contract.')).toBeTruthy();
+    expect(
+      window.localStorage.getItem(`astral-loom:soroban-history:testnet:${validContractId}`),
+    ).toBeNull();
+  });
+
+  it('supports Formatted / Raw XDR toggle and Copy Result button', async () => {
+    const retval = nativeToScVal(777n, { type: 'i128' });
+    const expectedXdr = retval.toXDR('base64');
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+
+    rpc.simulateTransaction.mockResolvedValueOnce({
+      id: 'xdr-1',
+      latestLedger: 1,
+      minResourceFee: '10',
+      transactionData: {},
+      result: { retval, auth: [] },
+    });
+
+    render(<SorobanContractUI contractId={validContractId} />);
+    fireEvent.change(screen.getByLabelText('Method Name'), { target: { value: 'supply' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Simulate Invocation' }));
+
+    const region = await screen.findByRole('region', { name: 'Simulation result' });
+    expect(region.textContent).toContain('777');
+
+    const rawBtn = screen.getByRole('button', { name: 'Raw XDR' });
+    const formattedBtn = screen.getByRole('button', { name: 'Formatted' });
+    expect(formattedBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(rawBtn.getAttribute('aria-pressed')).toBe('false');
+
+    fireEvent.click(rawBtn);
+    expect(rawBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(region.textContent).toBe(expectedXdr);
+
+    const copyBtn = screen.getByRole('button', { name: 'Copy simulation result' });
+    await act(async () => {
+      fireEvent.click(copyBtn);
+      await Promise.resolve();
+    });
+    expect(writeText).toHaveBeenCalledWith(expectedXdr);
+
+    fireEvent.click(formattedBtn);
+    expect(region.textContent).toContain('Simulation Success:');
+  });
+
+  it('works safely when localStorage throws SecurityError', async () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError');
+    });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError');
+    });
+
+    rpc.simulateTransaction.mockResolvedValueOnce({
+      id: 'sec-1',
+      latestLedger: 1,
+      minResourceFee: '10',
+      transactionData: {},
+      result: { retval: nativeToScVal(5, { type: 'u32' }), auth: [] },
+    });
+
+    render(<SorobanContractUI contractId={validContractId} enableHistory />);
+    fireEvent.change(screen.getByLabelText('Method Name'), { target: { value: 'ping' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Simulate Invocation' }));
+
+    expect(await screen.findByText(/5/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Recent Calls \(1\)/ }));
+    expect(screen.getByText('ping')).toBeTruthy();
+  });
+
+  it.each(['light', 'dark'] as const)(
+    'passes WCAG 2.2 AA accessibility audit with history open and result shown in %s theme',
+    async (theme) => {
+      rpc.simulateTransaction.mockResolvedValueOnce({
+        id: 'a11y-1',
+        latestLedger: 1,
+        minResourceFee: '10',
+        transactionData: {},
+        result: { retval: nativeToScVal(123, { type: 'u32' }), auth: [] },
+      });
+
+      const { container } = render(
+        <div data-loom-theme={theme}>
+          <SorobanContractUI contractId={validContractId} enableHistory />
+        </div>,
+      );
+
+      fireEvent.change(screen.getByLabelText('Method Name'), { target: { value: 'count' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Simulate Invocation' }));
+      await screen.findByText(/123/);
+      fireEvent.click(screen.getByRole('button', { name: /Recent Calls \(1\)/ }));
+
+      await expectAccessible(container);
+    },
+  );
 });
