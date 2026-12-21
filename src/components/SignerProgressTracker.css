@@ -1,0 +1,165 @@
+.loom-signer-progress {
+  background: var(--loom-bg);
+  color: var(--loom-text);
+  border: 1px solid var(--loom-border);
+  border-radius: var(--loom-radius);
+  padding: 18px;
+  font-family: var(--loom-font);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.loom-signer-progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.loom-signer-progress-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.loom-signer-progress-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--loom-surface);
+  border: 1px solid var(--loom-border);
+}
+
+.loom-signer-progress-pill--met {
+  background: var(--loom-success-bg);
+  color: var(--loom-success);
+  border-color: var(--loom-success);
+}
+
+.loom-signer-progress-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--loom-surface);
+  border: 1px solid var(--loom-border);
+  overflow: hidden;
+}
+
+.loom-signer-progress-fill {
+  height: 100%;
+  background: var(--loom-accent);
+  transition: width 0.2s ease;
+}
+
+.loom-signer-progress-hash {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--loom-text-muted);
+}
+
+.loom-signer-progress-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.loom-signer-progress-item {
+  display: grid;
+  grid-template-columns: 20px 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--loom-surface);
+  border: 1px solid var(--loom-border);
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+.loom-signer-progress-item--signed {
+  border-color: var(--loom-success);
+}
+
+.loom-signer-progress-item--signed .loom-signer-progress-mark,
+.loom-signer-progress-item--signed .loom-signer-progress-status {
+  color: var(--loom-success);
+}
+
+.loom-signer-progress-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.loom-signer-progress-name code {
+  color: var(--loom-text-muted);
+  font-size: 0.78rem;
+}
+
+.loom-signer-progress-weight,
+.loom-signer-progress-status {
+  font-size: 0.78rem;
+  color: var(--loom-text-muted);
+}
+
+.loom-signer-progress-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--loom-danger-bg);
+  color: var(--loom-danger);
+  font-size: 0.85rem;
+}
+
+.loom-signer-progress-success {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--loom-success-bg);
+  color: var(--loom-success);
+  font-size: 0.85rem;
+}
+
+.loom-signer-progress-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.loom-signer-progress-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--loom-border);
+  background: var(--loom-surface);
+  color: var(--loom-text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.loom-signer-progress-btn:hover:not(:disabled) {
+  border-color: var(--loom-accent);
+}
+
+.loom-signer-progress-btn--primary {
+  background: var(--loom-accent);
+  border-color: var(--loom-accent);
+  color: #fff;
+}
+
+.loom-signer-progress-btn--primary:hover:not(:disabled) {
+  background: var(--loom-accent-hover);
+}
+
+.loom-signer-progress-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.loom-signer-progress :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
+}
