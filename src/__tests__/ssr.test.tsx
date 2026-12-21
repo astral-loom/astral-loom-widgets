@@ -12,6 +12,7 @@ import { SacTokenCard } from '../components/SacTokenCard';
 import { AccountSignerEditor } from '../components/AccountSignerEditor';
 import { LoomLocaleProvider } from '../i18n/LoomLocaleProvider';
 import { EmbedGenerator } from '../components/EmbedGenerator';
+import { ContractMethodSelector } from '../components/ContractMethodSelector';
 
 /**
  * Valid StrKey values used across the SSR cases. They are hard-coded so the
@@ -81,6 +82,10 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
   {
     name: 'EmbedGenerator',
     element: <EmbedGenerator initialWidget="AssetBadge" initialTheme="dark" />,
+  },
+  {
+    name: 'ContractMethodSelector',
+    element: <ContractMethodSelector methods={[]} onSelect={() => undefined} />,
   },
 ];
 

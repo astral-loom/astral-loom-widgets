@@ -25,12 +25,29 @@ Shared conventions:
   element's own classes, so composition with utility frameworks works.
 - `network?: 'mainnet' | 'testnet' | 'futurenet'` defaults to `'testnet'` and is
   resolved through `NETWORK_PRESETS` from `src/network.ts`.
-- No widget exposes a callback prop today. Interactions (copy, pagination,
-  simulation) are handled internally and surfaced through `role="status"` /
-  `role="alert"` regions.
+- Most interactions (copy, pagination, simulation) are handled internally and
+  surfaced through `role="status"` / `role="alert"` regions. Widgets with
+  selection callbacks document them in their props below.
 - Every widget is keyboard operable and screen-reader labelled; colours come
   from `--loom-*` tokens so light and dark themes both work. See
   [THEMING.md](./THEMING.md).
+
+## `<ContractMethodSelector />`
+
+Search and browse Soroban contract methods by name, argument, return type, or
+documentation. Methods are grouped into read and write actions. Arrow keys move
+the active option, and Enter selects it.
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `methods` | `ContractMethod[]` | required | Methods to display. Each method includes a `name`, `inputs`, `outputs`, and optional `doc`. |
+| `selectedMethod` | `string` | none | Name of the currently selected method. |
+| `onSelect` | `(methodName: string) => void` | required | Called when the active method is selected. |
+| `className` | `string` | `''` | Optional class appended to the selector root. |
+
+The exported `ContractMethod` type describes each entry in `methods`.
 
 ---
 
