@@ -1,70 +1,138 @@
 @layer loom {
-.loom-asset-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--loom-border, #e2e8f0);
-  background-color: var(--loom-bg, #ffffff);
-  color: var(--loom-text, #1a202c);
-  font-family: var(--loom-font, system-ui, sans-serif);
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-}
+  .loom-asset-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--loom-border, #e2e8f0);
+    background-color: var(--loom-bg, #ffffff);
+    color: var(--loom-text, #1a202c);
+    font-family: var(--loom-font, system-ui, sans-serif);
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
 
-.loom-asset-badge-sm {
-  padding: 4px 8px;
-  font-size: 0.8rem;
-}
+  .loom-asset-badge-sm {
+    padding: 4px 8px;
+    font-size: 0.8rem;
+  }
 
-.loom-asset-badge-lg {
-  padding: 8px 16px;
-  font-size: 1rem;
-}
+  .loom-asset-badge-lg {
+    padding: 8px 16px;
+    font-size: 1rem;
+  }
 
-.loom-asset-icon,
-.loom-asset-icon-fallback {
-  width: 24px;
-  height: 24px;
-  border-radius: 999px;
-  flex-shrink: 0;
-}
+  .loom-asset-icon,
+  .loom-asset-icon-fallback {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    object-fit: cover;
+  }
 
-.loom-asset-icon-fallback {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--loom-accent, #4f46e5);
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 0.8rem;
-}
+  .loom-asset-badge-sm .loom-asset-icon,
+  .loom-asset-badge-sm .loom-asset-icon-fallback {
+    width: 20px;
+    height: 20px;
+    font-size: 0.7rem;
+  }
 
-.loom-asset-info {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
+  .loom-asset-badge-lg .loom-asset-icon,
+  .loom-asset-badge-lg .loom-asset-icon-fallback {
+    width: 28px;
+    height: 28px;
+    font-size: 0.9rem;
+  }
 
-.loom-asset-code {
-  font-weight: 600;
-}
+  .loom-asset-icon-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--loom-accent, #4f46e5);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.8rem;
+  }
 
-.loom-asset-issuer {
-  font-size: 0.72rem;
-  color: var(--loom-text-muted, #64748b);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-}
+  .loom-asset-icon-pair {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
 
-/* RTL: Stellar StrKeys, hashes, and numeric amounts always read LTR. */
-.loom-asset-issuer,
-.loom-asset-code {
-  direction: ltr;
-  unicode-bidi: isolate;
-}
+  .loom-asset-icon-pair-primary {
+    position: relative;
+    z-index: 1;
+  }
 
+  .loom-asset-icon-pair-secondary {
+    position: relative;
+    z-index: 2;
+    margin-inline-start: -8px;
+    box-shadow: 0 0 0 2px var(--loom-bg, #ffffff);
+  }
+
+  .loom-asset-badge-sm .loom-asset-icon-pair-secondary {
+    margin-inline-start: -6px;
+  }
+
+  .loom-asset-badge-lg .loom-asset-icon-pair-secondary {
+    margin-inline-start: -10px;
+  }
+
+  .loom-asset-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .loom-asset-header {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .loom-asset-code {
+    font-weight: 600;
+  }
+
+  .loom-asset-sac-chip,
+  .loom-asset-fee-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.03em;
+    background-color: var(--loom-surface, #f8fafc);
+    border: 1px solid var(--loom-border, #e2e8f0);
+    color: var(--loom-text-muted, #64748b);
+  }
+
+  .loom-asset-sac-chip {
+    color: var(--loom-accent, #4f46e5);
+    border-color: var(--loom-accent, #4f46e5);
+  }
+
+  .loom-asset-issuer {
+    font-size: 0.72rem;
+    color: var(--loom-text-muted, #64748b);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  /* RTL: Stellar StrKeys, hashes, and numeric amounts always read LTR. */
+  .loom-asset-issuer,
+  .loom-asset-code,
+  .loom-asset-fee-pill {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
 }
