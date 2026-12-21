@@ -60,6 +60,7 @@ vi.mock('@stellar/stellar-sdk', async (importOriginal) => {
 import { AccountSignerEditor } from '../components/AccountSignerEditor';
 import { AssetBadge } from '../components/AssetBadge';
 import { BalanceCard } from '../components/BalanceCard';
+import { CopyButton } from '../primitives/CopyButton';
 import { QRPaymentRequest } from '../components/QRPaymentRequest';
 import { SorobanContractUI } from '../components/SorobanContractUI';
 import { TransactionHistory } from '../components/TransactionHistory';
@@ -190,10 +191,10 @@ describe('React.StrictMode double-invocation (#141)', () => {
     try {
       const { unmount } = render(
         <StrictMode>
-          <BalanceCard publicKey={account} />
+          <CopyButton value={account} />
         </StrictMode>,
       );
-      const btn = screen.getByRole('button', { name: 'Copy public key' });
+      const btn = screen.getByRole('button', { name: 'Copy to clipboard' });
       await act(async () => {
         btn.click();
       });

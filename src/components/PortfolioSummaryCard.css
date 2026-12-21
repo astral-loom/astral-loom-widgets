@@ -49,8 +49,8 @@
 }
 
 .loom-portfolio-toggle input:focus-visible {
-  outline: 2px solid var(--loom-accent, #4f46e5);
-  outline-offset: 2px;
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-portfolio-status {
@@ -117,4 +117,10 @@
   height: 100%;
   border-radius: 999px;
   background-color: var(--loom-accent, #4f46e5);
+}
+
+
+.loom-portfolio-card :is(input):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
