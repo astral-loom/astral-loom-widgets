@@ -6,6 +6,7 @@ export * from './components/QRPaymentRequest';
 export * from './components/AssetBadge';
 export * from './components/SorobanContractUI';
 export * from './components/AccountSignerEditor';
+export * from './components/SignerProgressTracker';
 export * from './components/EmbedGenerator';
 export * from './components/AddressInput';
 export * from './embed/generateSnippet';
@@ -23,3 +24,4 @@ export type { NetworkName, NetworkPreset } from './network';
 
 export * from './i18n/LoomLocaleProvider';
 export type { LoomMessages } from './i18n/defaultMessages';
+export * from './components/ContractMethodSelector';
