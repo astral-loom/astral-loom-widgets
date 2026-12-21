@@ -1,13 +1,13 @@
-import { cancelOnAbort, withExponentialRetry } from '../utils/retry';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Horizon, StrKey } from '@stellar/stellar-sdk';
-import { NETWORK_PRESETS, NetworkName } from '../network';
+import React, { useCallback, useRef, useState } from 'react';
+import type { Horizon } from '@stellar/stellar-sdk';
+import type { NetworkName } from '../network';
 import { EmptyState, Heading, Skeleton, StatusBadge, truncateKey } from '../primitives';
 import type { HeadingLevel } from '../primitives';
-import { STELLAR_DECIMALS, formatStellarAmount } from '../utils/format';
-import { sanitizeDisplayText } from '../utils/sanitize';
 import { VirtualList } from '../primitives/VirtualList';
-import { useLoomData } from '../data/LoomDataProvider';
+import {
+  useTransactionHistory,
+  type TransactionHistoryRecord,
+} from '../hooks/useTransactionHistory';
 import {
   AccountCreatedIcon,
   AccountFundedIcon,
@@ -18,18 +18,20 @@ import {
 } from './StatusIcons';
 import './TransactionHistory.css';
 
+export type { TransactionHistoryRecord } from '../hooks/useTransactionHistory';
+
 export interface TransactionHistoryProps {
   /** The Stellar public key to fetch transactions for */
   publicKey: string;
   /** The network to query */
   network?: NetworkName;
   /** Optional custom Horizon URL, overrides the network preset */
-  horizonUrl?: string;
+  horizonUrl?: string | undefined;
   /**
    * A pre-configured Horizon client to use instead of building one from
    * `horizonUrl` / `network`. When given, `horizonUrl` is ignored.
    */
-  horizonServer?: Horizon.Server;
+  horizonServer?: Horizon.Server | undefined;
   /** Number of operations to fetch per page (default 10) */
   limit?: number;
   /** Optional extra CSS class */
@@ -51,53 +53,10 @@ export interface TransactionHistoryProps {
   onRowActivate?: (record: TransactionHistoryRecord) => void;
 }
 
-export interface TransactionHistoryRecord {
-  id: string;
-  date: string;
-  type: string;
-  direction: 'in' | 'out' | 'neutral';
-  amount: string;
-  asset: string;
-  counterparty: string;
-}
-
-interface ProcessedPayment {
-  id: string;
-  date: string;
-  type: string;
-  direction: 'in' | 'out' | 'neutral';
-  amount: string;
-  asset: string;
-  counterparty: string;
-}
-
-interface RawOperationRecord {
-  id: string;
-  created_at: string;
-  type: string;
-  source_account: string;
-  to?: string;
-  from?: string;
-  amount?: string;
-  asset_type?: string;
-  asset_code?: string;
-  starting_balance?: string;
-  funder?: string;
-  account?: string;
-}
-
-interface OperationsPage {
-  records: RawOperationRecord[];
-  next?: () => Promise<OperationsPage>;
-}
-
 /** Fixed row height used by the virtualized table, in px. */
 const TX_ROW_HEIGHT = 41;
 const DEFAULT_TABLE_MAX_HEIGHT = 480;
 const COLUMN_COUNT = 5;
-
-/** Horizon amounts always carry seven decimals; keep them, but format exactly. */
-const EXACT_AMOUNT = { minDecimals: STELLAR_DECIMALS, trimTrailingZeros: false } as const;
 
 function renderTypeIcon(type: string): React.ReactElement {
   switch (type) {
@@ -112,54 +71,6 @@ function renderTypeIcon(type: string): React.ReactElement {
     default:
       return <NeutralOpIcon />;
   }
-}
-
-function processOperations(records: RawOperationRecord[], publicKey: string): ProcessedPayment[] {
-  return records.map((op) => {
-    const date = new Date(op.created_at).toLocaleDateString(undefined, {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-
-    let type = op.type;
-    let direction: 'in' | 'out' | 'neutral' = 'neutral';
-    let amount = '-';
-    let asset = '-';
-    let counterparty = '-';
-
-    if (
-      op.type === 'payment' ||
-      op.type === 'path_payment_strict_receive' ||
-      op.type === 'path_payment_strict_send'
-    ) {
-      const isReceive = op.to === publicKey;
-      type = isReceive ? 'Receive' : 'Send';
-      direction = isReceive ? 'in' : 'out';
-      amount = formatStellarAmount(op.amount, EXACT_AMOUNT);
-      asset = op.asset_type === 'native' ? 'XLM' : sanitizeDisplayText(op.asset_code, 12) || '-';
-      counterparty = isReceive ? (op.from ?? op.source_account) : (op.to ?? '-');
-    } else if (op.type === 'create_account') {
-      const isFunder = op.funder === publicKey && op.account !== publicKey;
-      type = isFunder ? 'Account Funded' : 'Account Created';
-      direction = isFunder ? 'out' : 'in';
-      amount = formatStellarAmount(op.starting_balance, EXACT_AMOUNT);
-      asset = 'XLM';
-      counterparty = isFunder ? (op.account ?? '-') : (op.funder ?? op.source_account);
-    }
-
-    return {
-      id: op.id,
-      date,
-      type,
-      direction,
-      amount,
-      asset,
-      counterparty,
-    };
-  });
 }
 
 function TableHead({ virtual }: { virtual: boolean }): React.ReactElement {
@@ -177,7 +88,7 @@ function TableHead({ virtual }: { virtual: boolean }): React.ReactElement {
 }
 
 interface TxRowProps {
-  payment: ProcessedPayment;
+  payment: TransactionHistoryRecord;
   /** 1-based row index within the whole table, set only when virtualized. */
   rowIndex?: number;
   interactive?: boolean;
@@ -284,148 +195,18 @@ export function TransactionHistory({
   headingLevel = 3,
   onRowActivate,
 }: TransactionHistoryProps): React.ReactElement {
-  const [payments, setPayments] = useState<ProcessedPayment[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [hasMore, setHasMore] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const nextPageRef = useRef<(() => Promise<OperationsPage>) | null>(null);
-  const signalRef = useRef<AbortSignal | null>(null);
+  const { payments, loading, loadingMore, hasMore, error, loadMore } = useTransactionHistory({
+    publicKey,
+    network,
+    horizonUrl,
+    horizonServer,
+    limit,
+  });
   const rowRefs = useRef<Array<HTMLTableRowElement | null>>([]);
   const registerRowRef = useCallback((index: number, el: HTMLTableRowElement | null) => {
     rowRefs.current[index] = el;
   }, []);
   const [activeRow, setActiveRow] = useState(0);
-  const loomData = useLoomData();
-  const cache = loomData?.cache;
-  const staleTimeMs = loomData?.staleTimeMs;
-
-  useEffect(() => {
-    setLoadingMore(false);
-    nextPageRef.current = null;
-
-    if (!publicKey) {
-      setPayments([]);
-      setHasMore(false);
-      setError(null);
-      setLoading(false);
-      return;
-    }
-
-    if (!StrKey.isValidEd25519PublicKey(publicKey)) {
-      setPayments([]);
-      setHasMore(false);
-      setError('Invalid Stellar public key.');
-      setLoading(false);
-      return;
-    }
-
-    if (cache) {
-      // Shared path: sibling widgets with the same key reuse one request and cached data.
-      const controller = new AbortController();
-      signalRef.current = controller.signal;
-      let applied: unknown;
-      const unsubscribe = cache.subscribe<OperationsPage>(
-        { resource: `operations:${limit}@${horizonUrl ?? ''}`, publicKey, network },
-        async () => {
-          const server = new Horizon.Server(horizonUrl || NETWORK_PRESETS[network].horizonUrl);
-          return (await withExponentialRetry(() =>
-            server.operations().forAccount(publicKey).order('desc').limit(limit).call(),
-          )) as unknown as OperationsPage;
-        },
-        (snap) => {
-          if (snap.data) {
-            // Only reset the list when a new page arrives, not on validating-flag changes.
-            if (snap.data !== applied) {
-              applied = snap.data;
-              const page = snap.data;
-              setPayments(processOperations(page.records, publicKey));
-              nextPageRef.current = typeof page.next === 'function' ? page.next.bind(page) : null;
-              setHasMore(page.records.length === limit && nextPageRef.current !== null);
-            }
-            setError(null);
-          } else {
-            applied = undefined;
-            setPayments([]);
-            setHasMore(false);
-            setError(snap.error ? snap.error.message : null);
-          }
-          setLoading(snap.isLoading);
-        },
-        { staleTimeMs },
-      );
-      return () => {
-        unsubscribe();
-        controller.abort();
-        signalRef.current = null;
-      };
-    }
-
-    const controller = new AbortController();
-    const { signal } = controller;
-    signalRef.current = signal;
-    const fetchHistory = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        const server =
-          horizonServer ?? new Horizon.Server(horizonUrl || NETWORK_PRESETS[network].horizonUrl);
-
-        // A widget-owned client is cancelled through its interceptors. An injected
-        // client is shared with the host app and is never modified: an abort only
-        // stops this widget waiting on it (withExponentialRetry races the signal).
-        if (!horizonServer) cancelOnAbort(server.httpClient, signal);
-        const page = (await withExponentialRetry(
-          () => server.operations().forAccount(publicKey).order('desc').limit(limit).call(),
-          { signal },
-        )) as unknown as OperationsPage;
-
-        if (!signal.aborted) {
-          setPayments(processOperations(page.records, publicKey));
-          nextPageRef.current = typeof page.next === 'function' ? page.next.bind(page) : null;
-          setHasMore(page.records.length === limit && nextPageRef.current !== null);
-        }
-      } catch (err: unknown) {
-        if (!signal.aborted) {
-          setError(err instanceof Error ? err.message : 'Failed to fetch transaction history');
-        }
-      } finally {
-        if (!signal.aborted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    void fetchHistory();
-
-    return () => {
-      controller.abort();
-      signalRef.current = null;
-    };
-  }, [publicKey, network, horizonUrl, horizonServer, limit, cache, staleTimeMs]);
-
-  const handleLoadMore = async () => {
-    const signal = signalRef.current;
-    if (!signal || !nextPageRef.current || loadingMore) return;
-    setLoadingMore(true);
-    try {
-      const nextPage = await withExponentialRetry(nextPageRef.current, { signal });
-      if (signal.aborted) return;
-      const more = processOperations(nextPage.records, publicKey);
-      setPayments((prev) => [...prev, ...more]);
-      nextPageRef.current =
-        typeof nextPage.next === 'function' ? nextPage.next.bind(nextPage) : null;
-      setHasMore(nextPage.records.length === limit && nextPageRef.current !== null);
-    } catch (err: unknown) {
-      if (!signal.aborted) {
-        setError(err instanceof Error ? err.message : 'Failed to load more transactions');
-      }
-    } finally {
-      if (!signal.aborted) {
-        setLoadingMore(false);
-      }
-    }
-  };
 
   const interactive = typeof onRowActivate === 'function';
   const currentRow = Math.min(activeRow, Math.max(payments.length - 1, 0));
@@ -576,7 +357,7 @@ export function TransactionHistory({
             <button
               type="button"
               className="loom-load-more-btn"
-              onClick={handleLoadMore}
+              onClick={() => void loadMore()}
               disabled={loadingMore}
             >
               {loadingMore ? 'Loading...' : 'Load More'}

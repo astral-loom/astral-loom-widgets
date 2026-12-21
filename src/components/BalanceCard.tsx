@@ -1,13 +1,19 @@
-import { cancelOnAbort, withExponentialRetry } from '../utils/retry';
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { Horizon, StrKey } from '@stellar/stellar-sdk';
-import { NETWORK_PRESETS, NetworkName } from '../network';
-import { CopyButton, EmptyState, Skeleton, StatusBadge, TruncatedKey } from '../primitives';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import type { Horizon } from '@stellar/stellar-sdk';
+import type { NetworkName } from '../network';
+import {
+  CopyButton,
+  EmptyState,
+  Heading,
+  Skeleton,
+  StatusBadge,
+  TruncatedKey,
+} from '../primitives';
+import type { HeadingLevel } from '../primitives';
 import { VirtualList } from '../primitives/VirtualList';
-import { Heading } from '../primitives/Heading';
-import { useLoomData } from '../data/LoomDataProvider';
 import { NetworkIcon } from './StatusIcons';
 import { STELLAR_DECIMALS, formatStellarAmount } from '../utils/format';
+import { useBalanceData, type AccountBalance } from '../hooks/useBalanceData';
 import './BalanceCard.css';
 
 export interface BalanceAsset {
@@ -18,8 +24,14 @@ export type BalanceSort = 'balance-desc' | 'code-asc';
 export interface BalanceCardProps {
   publicKey: string;
   network?: NetworkName;
-  horizonUrl?: string;
-  horizonServer?: Horizon.Server;
+  horizonUrl?: string | undefined;
+  /**
+   * A pre-configured Horizon client to use instead of building one from
+   * `horizonUrl` / `network`. When given, `horizonUrl` is ignored.
+   */
+  horizonServer?: Horizon.Server | undefined;
+  /** Heading level for the card title (default 3) */
+  headingLevel?: HeadingLevel;
   className?: string;
   searchable?: boolean;
   sortable?: boolean;
@@ -27,29 +39,31 @@ export interface BalanceCardProps {
   showTrustlineLimits?: boolean;
   priceProvider?: (assets: BalanceAsset[]) => Promise<Record<string, number>>;
   fiatCurrency?: string;
-  headingLevel?: number;
   virtualized?: boolean;
   maxHeight?: number;
 }
-type Balance = NonNullable<Horizon.AccountResponse['balances']>[number];
-type ExtendedBalance = Balance & {
+
+type ExtendedBalance = AccountBalance & {
   limit?: string;
   buying_liabilities?: string;
   selling_liabilities?: string;
   liquidity_pool_id?: string;
 };
-function assetLabel(balance: Balance): string {
+
+function assetLabel(balance: AccountBalance): string {
   if (balance.asset_type === 'native') return 'XLM';
   if ('asset_code' in balance) return balance.asset_code;
   return 'LP Shares';
 }
-function balanceKey(balance: Balance): string {
+
+function balanceKey(balance: AccountBalance): string {
   if (balance.asset_type === 'native') return 'native';
   if ('asset_code' in balance && 'asset_issuer' in balance)
     return `${balance.asset_code}:${balance.asset_issuer}`;
   if ('liquidity_pool_id' in balance) return `lp:${balance.liquidity_pool_id}`;
   return 'unknown';
 }
+
 function decimalUnits(value: string): bigint {
   const match = /^(-?)(\d+)(?:\.(\d*))?$/.exec(value);
   if (!match) return 0n;
@@ -57,15 +71,17 @@ function decimalUnits(value: string): bigint {
   const units = BigInt(match[2] ?? '0') * 10_000_000n + BigInt(fraction || '0');
   return match[1] === '-' ? -units : units;
 }
+
 function isZero(value: string): boolean {
   return /^-?0(?:\.0*)?$/.test(value.trim());
 }
+
 function priceKey(asset: BalanceAsset): string {
   return `${asset.code}:${asset.issuer ?? ''}`;
 }
 
 interface BalanceListProps {
-  balances: Balance[];
+  balances: AccountBalance[];
   prices: Record<string, number>;
   showLimits: boolean;
   money: (value: number) => string;
@@ -211,6 +227,7 @@ export function BalanceCard({
   network = 'testnet',
   horizonUrl,
   horizonServer,
+  headingLevel = 3,
   className = '',
   searchable = false,
   sortable = false,
@@ -218,16 +235,15 @@ export function BalanceCard({
   showTrustlineLimits = false,
   priceProvider,
   fiatCurrency = 'USD',
-  headingLevel = 3,
   virtualized = false,
   maxHeight = 320,
 }: BalanceCardProps): React.ReactElement {
-  const loomData = useLoomData();
-  const cache = loomData?.cache;
-  const staleTimeMs = loomData?.staleTimeMs;
-  const [balances, setBalances] = useState<Balance[]>([]);
-  const [loading, setLoading] = useState<boolean>(StrKey.isValidEd25519PublicKey(publicKey));
-  const [error, setError] = useState<string | null>(null);
+  const { balances, loading, error } = useBalanceData({
+    publicKey,
+    network,
+    horizonUrl,
+    horizonServer,
+  });
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<BalanceSort>('balance-desc');
   const [hideZero, setHideZero] = useState(hideZeroBalances);
@@ -235,87 +251,17 @@ export function BalanceCard({
   const [prices, setPrices] = useState<Record<string, number>>({});
   const [priceError, setPriceError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!publicKey) {
-      setBalances([]);
-      setError('No Stellar public key provided.');
-      setLoading(false);
-      return;
-    }
-    if (!StrKey.isValidEd25519PublicKey(publicKey)) {
-      setBalances([]);
-      setError('Invalid Stellar public key.');
-      setLoading(false);
-      return;
-    }
-
-    // Shared cache path: sibling widgets with the same key reuse one request.
-    if (cache && !horizonServer) {
-      let applied: unknown;
-      const unsubscribe = cache.subscribe<{ balances: Balance[] }>(
-        { resource: `balances@${horizonUrl ?? ''}`, publicKey, network },
-        async () => {
-          const server = new Horizon.Server(horizonUrl || NETWORK_PRESETS[network].horizonUrl);
-          return (await withExponentialRetry(() =>
-            server.accounts().accountId(publicKey).call(),
-          )) as { balances: Balance[] };
-        },
-        (snap) => {
-          if (snap.data) {
-            if (snap.data !== applied) {
-              applied = snap.data;
-              setBalances(snap.data.balances);
-            }
-            setError(null);
-          } else {
-            applied = undefined;
-            setBalances([]);
-            setError(snap.error ? snap.error.message : null);
-          }
-          setLoading(snap.isLoading);
-        },
-        { staleTimeMs },
-      );
-      return () => {
-        unsubscribe();
-      };
-    }
-
-    const controller = new AbortController();
-    const { signal } = controller;
-    async function fetchBalances() {
-      setLoading(true);
-      setError(null);
-      try {
-        const server =
-          horizonServer ?? new Horizon.Server(horizonUrl || NETWORK_PRESETS[network].horizonUrl);
-        if (!horizonServer) cancelOnAbort(server.httpClient, signal);
-        const account = await withExponentialRetry(
-          () => server.accounts().accountId(publicKey).call(),
-          { signal },
-        );
-        if (!signal.aborted) setBalances(account.balances);
-      } catch (err: unknown) {
-        if (!signal.aborted)
-          setError(err instanceof Error ? err.message : 'Failed to fetch balances');
-      } finally {
-        if (!signal.aborted) setLoading(false);
-      }
-    }
-    void fetchBalances();
-    return () => controller.abort();
-  }, [publicKey, network, horizonUrl, horizonServer, cache, staleTimeMs]);
-
   const assets = useMemo(
     () =>
       balances
         .filter(
-          (b): b is Extract<Balance, { asset_code: string; asset_issuer: string }> =>
+          (b): b is Extract<AccountBalance, { asset_code: string; asset_issuer: string }> =>
             'asset_code' in b && 'asset_issuer' in b,
         )
         .map((b) => ({ code: b.asset_code, issuer: b.asset_issuer })),
     [balances],
   );
+
   useEffect(() => {
     let active = true;
     if (!priceProvider) {
@@ -388,12 +334,10 @@ export function BalanceCard({
   return (
     <div className={`loom-balance-card astral-balance-card ${className}`.trim()}>
       <div className="loom-balance-header">
-        <Heading level={Math.min(6, Math.max(1, headingLevel)) as 1 | 2 | 3 | 4 | 5 | 6}>
-          Account Balance
-        </Heading>
+        <Heading level={headingLevel}>Account Balance</Heading>
         <StatusBadge variant="accent" className="loom-network-pill">
           <NetworkIcon />
-          {network}
+          <span>{network}</span>
         </StatusBadge>
       </div>
       {publicKey && !loading && (

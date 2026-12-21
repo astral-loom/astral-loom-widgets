@@ -57,12 +57,12 @@ Interactive widget embed & code generator workspace supporting live prop configu
 
 ### Props
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `initialWidget` | `'BalanceCard' \| 'TransactionHistory' \| 'QRPaymentRequest' \| 'AssetBadge' \| 'SorobanContractUI'` | `'BalanceCard'` | Initial widget selected in the workspace. |
-| `initialTheme` | `'light' \| 'dark'` | `'dark'` | Initial theme for preview and generated code. |
-| `embedBaseUrl` | `string` | `window.location.origin` | Base URL used for generated iframe `src` and live iframe sandbox. |
-| `className` | `string` | `''` | Optional extra CSS class appended to the root element. |
+| Prop            | Type                                                                                                 | Default                  | Description                                                       |
+| --------------- | ---------------------------------------------------------------------------------------------------- | ------------------------ | ----------------------------------------------------------------- |
+| `initialWidget` | `'BalanceCard' \| 'TransactionHistory' \| 'QRPaymentRequest' \| 'AssetBadge' \| 'SorobanContractUI'` | `'BalanceCard'`          | Initial widget selected in the workspace.                         |
+| `initialTheme`  | `'light' \| 'dark'`                                                                                  | `'dark'`                 | Initial theme for preview and generated code.                     |
+| `embedBaseUrl`  | `string`                                                                                             | `window.location.origin` | Base URL used for generated iframe `src` and live iframe sandbox. |
+| `className`     | `string`                                                                                             | `''`                     | Optional extra CSS class appended to the root element.            |
 
 ---
 
@@ -77,12 +77,14 @@ copy-to-clipboard on the truncated public key.
 
 ### Props
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `publicKey` | `string` | none | yes | Stellar account (`G…`, 56 chars). Validated with `StrKey.isValidEd25519PublicKey`. |
-| `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'` | no | Selects the Horizon endpoint from `NETWORK_PRESETS`. |
-| `horizonUrl` | `string` | `NETWORK_PRESETS[network].horizonUrl` | no | Overrides the Horizon endpoint (local standalone nodes, private Horizon). |
-| `className` | `string` | `''` | no | Extra class names on the root `.loom-balance-card`. |
+| Prop            | Type                                    | Default                               | Required | Description                                                                        |
+| --------------- | --------------------------------------- | ------------------------------------- | -------- | ---------------------------------------------------------------------------------- |
+| `publicKey`     | `string`                                | none                                  | yes      | Stellar account (`G…`, 56 chars). Validated with `StrKey.isValidEd25519PublicKey`. |
+| `network`       | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'`                           | no       | Selects the Horizon endpoint from `NETWORK_PRESETS`.                               |
+| `horizonUrl`    | `string`                                | `NETWORK_PRESETS[network].horizonUrl` | no       | Overrides the Horizon endpoint (local standalone nodes, private Horizon).          |
+| `horizonServer` | `Horizon.Server`                        | `undefined`                           | no       | Pre-configured Horizon client instance (overrides `horizonUrl`).                   |
+| `headingLevel`  | `1 \| 2 \| 3 \| 4 \| 5 \| 6`            | `3`                                   | no       | Heading level for the balance card title.                                          |
+| `className`     | `string`                                | `''`                                  | no       | Extra class names on the root `.loom-balance-card`.                                |
 
 ### Behavior
 
@@ -96,12 +98,12 @@ copy-to-clipboard on the truncated public key.
 
 ### Error states
 
-| Situation | Rendered output |
-| --- | --- |
-| No `publicKey` | `role="alert"`: `No Stellar public key provided.` |
-| Malformed key | `role="alert"`: `Invalid Stellar public key.` |
-| Horizon request failed | `role="alert"` with the Horizon error message. |
-| Empty account | Neutral `No balances found.` status row. |
+| Situation              | Rendered output                                   |
+| ---------------------- | ------------------------------------------------- |
+| No `publicKey`         | `role="alert"`: `No Stellar public key provided.` |
+| Malformed key          | `role="alert"`: `Invalid Stellar public key.`     |
+| Horizon request failed | `role="alert"` with the Horizon error message.    |
+| Empty account          | Neutral `No balances found.` status row.          |
 
 ---
 
@@ -116,13 +118,13 @@ cursor-based pagination.
 
 ### Props
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `publicKey` | `string` | none | yes | Stellar account (`G…`, 56 chars). Validated with `StrKey`. |
-| `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'` | no | Selects the Horizon endpoint. |
-| `horizonUrl` | `string` | `NETWORK_PRESETS[network].horizonUrl` | no | Overrides the Horizon endpoint. |
-| `limit` | `number` | `10` | no | Operations fetched per page; also drives the **Load More** cursor. |
-| `className` | `string` | `''` | no | Extra class names on the root `.loom-tx-history`. |
+| Prop         | Type                                    | Default                               | Required | Description                                                        |
+| ------------ | --------------------------------------- | ------------------------------------- | -------- | ------------------------------------------------------------------ |
+| `publicKey`  | `string`                                | none                                  | yes      | Stellar account (`G…`, 56 chars). Validated with `StrKey`.         |
+| `network`    | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'`                           | no       | Selects the Horizon endpoint.                                      |
+| `horizonUrl` | `string`                                | `NETWORK_PRESETS[network].horizonUrl` | no       | Overrides the Horizon endpoint.                                    |
+| `limit`      | `number`                                | `10`                                  | no       | Operations fetched per page; also drives the **Load More** cursor. |
+| `className`  | `string`                                | `''`                                  | no       | Extra class names on the root `.loom-tx-history`.                  |
 
 ### Behavior
 
@@ -136,13 +138,13 @@ cursor-based pagination.
 
 ### Error states
 
-| Situation | Rendered output |
-| --- | --- |
-| No `publicKey` | `.loom-empty` block: `No public key provided`. |
-| Malformed key | `role="alert"`: `Error: Invalid Stellar public key.` |
-| Fetch or pagination failure | `role="alert"` with the error message. |
-| No operations | `No recent transactions found.` |
-| First page loading | `role="status"` + `aria-busy="true"`: `Loading transaction history...` |
+| Situation                   | Rendered output                                                        |
+| --------------------------- | ---------------------------------------------------------------------- |
+| No `publicKey`              | `.loom-empty` block: `No public key provided`.                         |
+| Malformed key               | `role="alert"`: `Error: Invalid Stellar public key.`                   |
+| Fetch or pagination failure | `role="alert"` with the error message.                                 |
+| No operations               | `No recent transactions found.`                                        |
+| First page loading          | `role="status"` + `aria-busy="true"`: `Loading transaction history...` |
 
 ---
 
@@ -163,15 +165,15 @@ Renders a SEP-0007 `web+stellar:pay` payment request as a scannable QR code.
 
 ### Props
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `destination` | `string` | none | yes | Receiving account (`G…`). Invalid keys render an error instead of a QR. |
-| `amount` | `string` | `undefined` | no | Positive decimal, max 7 decimal places. Omitted from the URI when absent. |
-| `assetCode` | `string` | `'XLM'` | no | Asset code; blank values fall back to `XLM`. |
+| Prop          | Type     | Default     | Required              | Description                                                                 |
+| ------------- | -------- | ----------- | --------------------- | --------------------------------------------------------------------------- |
+| `destination` | `string` | none        | yes                   | Receiving account (`G…`). Invalid keys render an error instead of a QR.     |
+| `amount`      | `string` | `undefined` | no                    | Positive decimal, max 7 decimal places. Omitted from the URI when absent.   |
+| `assetCode`   | `string` | `'XLM'`     | no                    | Asset code; blank values fall back to `XLM`.                                |
 | `assetIssuer` | `string` | `undefined` | for non-native assets | Required (and `StrKey` validated) whenever `assetCode` is not native `XLM`. |
-| `memo` | `string` | `undefined` | no | Encoded as `memo_type=MEMO_TEXT`; rejected above 28 UTF-8 bytes. |
-| `size` | `number` | `200` | no | QR edge length in pixels. |
-| `className` | `string` | `''` | no | Extra class names on the root `.loom-qr-request`. |
+| `memo`        | `string` | `undefined` | no                    | Encoded as `memo_type=MEMO_TEXT`; rejected above 28 UTF-8 bytes.            |
+| `size`        | `number` | `200`       | no                    | QR edge length in pixels.                                                   |
+| `className`   | `string` | `''`        | no                    | Extra class names on the root `.loom-qr-request`.                           |
 
 ### Behavior
 
@@ -183,12 +185,12 @@ Renders a SEP-0007 `web+stellar:pay` payment request as a scannable QR code.
 
 ### Error states
 
-| Situation | Rendered output |
-| --- | --- |
-| Invalid `destination` | `role="alert"`: `Invalid Stellar address` |
-| Non-native asset without a valid `assetIssuer` | `role="alert"`: `Invalid asset issuer` |
-| Non-positive or > 7 decimal `amount` | `role="alert"`: `Invalid amount` |
-| `memo` over 28 UTF-8 bytes | `role="alert"`: `Invalid memo` |
+| Situation                                      | Rendered output                           |
+| ---------------------------------------------- | ----------------------------------------- |
+| Invalid `destination`                          | `role="alert"`: `Invalid Stellar address` |
+| Non-native asset without a valid `assetIssuer` | `role="alert"`: `Invalid asset issuer`    |
+| Non-positive or > 7 decimal `amount`           | `role="alert"`: `Invalid amount`          |
+| `memo` over 28 UTF-8 bytes                     | `role="alert"`: `Invalid memo`            |
 
 ---
 
@@ -202,13 +204,13 @@ Compact asset label for native XLM or an issued asset.
 
 ### Props
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `assetCode` | `string` | none | yes | Displayed asset code (`XLM`, `USDC`, …). |
-| `issuer` | `string` | `undefined` | no | Issuer public key, truncated to `GABC...WXYZ`. Omit for native XLM. |
-| `iconUrl` | `string` | `undefined` | no | Optional asset icon; falls back to the inline SVG / letter tile if it fails to load. |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | no | Badge density. |
-| `className` | `string` | `''` | no | Extra class names on the root `.loom-asset-badge`. |
+| Prop        | Type                   | Default     | Required | Description                                                                          |
+| ----------- | ---------------------- | ----------- | -------- | ------------------------------------------------------------------------------------ |
+| `assetCode` | `string`               | none        | yes      | Displayed asset code (`XLM`, `USDC`, …).                                             |
+| `issuer`    | `string`               | `undefined` | no       | Issuer public key, truncated to `GABC...WXYZ`. Omit for native XLM.                  |
+| `iconUrl`   | `string`               | `undefined` | no       | Optional asset icon; falls back to the inline SVG / letter tile if it fails to load. |
+| `size`      | `'sm' \| 'md' \| 'lg'` | `'md'`      | no       | Badge density.                                                                       |
+| `className` | `string`               | `''`        | no       | Extra class names on the root `.loom-asset-badge`.                                   |
 
 ### Behavior
 
@@ -234,16 +236,16 @@ the decoded return value.
 
 ### Props
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `contractId` | `string` | none | yes | Soroban contract (`C…`, 56 chars). Validated with `StrKey.isValidContract`. |
-| `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'` | no | Supplies the RPC endpoint and the network passphrase used to build the simulation transaction. |
-| `rpcUrl` | `string` | `NETWORK_PRESETS[network].rpcUrl` | no | Overrides the Soroban RPC endpoint. |
-| `headingLevel` | `number` | `3` | no | Heading level for the contract title. |
-| `initialMethod` | `string` | `''` | no | Prefills the method name input. |
-| `initialArgs` | `string` | `''` | no | Prefills the arguments input. |
-| `sorobanServer` | `rpc.Server` | none | no | Injected Soroban RPC client. |
-| `className` | `string` | `''` | no | Extra class names on the root `.soroban-contract-ui`. |
+| Prop            | Type                                    | Default                           | Required | Description                                                                                    |
+| --------------- | --------------------------------------- | --------------------------------- | -------- | ---------------------------------------------------------------------------------------------- |
+| `contractId`    | `string`                                | none                              | yes      | Soroban contract (`C…`, 56 chars). Validated with `StrKey.isValidContract`.                    |
+| `network`       | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'`                       | no       | Supplies the RPC endpoint and the network passphrase used to build the simulation transaction. |
+| `rpcUrl`        | `string`                                | `NETWORK_PRESETS[network].rpcUrl` | no       | Overrides the Soroban RPC endpoint.                                                            |
+| `sorobanServer` | `rpc.Server`                            | `undefined`                       | no       | Pre-configured Soroban RPC client instance (overrides `rpcUrl`).                               |
+| `initialMethod` | `string`                                | `''`                              | no       | Initial method name prefilled for embedded contract examples.                                  |
+| `initialArgs`   | `string`                                | `''`                              | no       | Initial comma-separated arguments prefilled for embedded contract examples.                    |
+| `headingLevel`  | `1 \| 2 \| 3 \| 4 \| 5 \| 6`            | `3`                               | no       | Heading level for the contract title.                                                          |
+| `className`     | `string`                                | `''`                              | no       | Extra class names on the root `.soroban-contract-ui`.                                          |
 
 ### Behavior
 
@@ -259,13 +261,13 @@ the decoded return value.
 
 ### Error states
 
-| Situation | Rendered output |
-| --- | --- |
-| Invalid `contractId` | `role="alert"` block: `Invalid Soroban Contract ID` |
-| Unparsable arguments | Error box: `Arguments must be valid JSON values separated by commas` |
-| Simulation error | Error box with the RPC error string |
-| Expired contract state | Error box naming the minimum restore fee in stroops |
-| Successful call | `<pre class="result-box">` with `Simulation Success:` and the decoded value |
+| Situation              | Rendered output                                                             |
+| ---------------------- | --------------------------------------------------------------------------- |
+| Invalid `contractId`   | `role="alert"` block: `Invalid Soroban Contract ID`                         |
+| Unparsable arguments   | Error box: `Arguments must be valid JSON values separated by commas`        |
+| Simulation error       | Error box with the RPC error string                                         |
+| Expired contract state | Error box naming the minimum restore fee in stroops                         |
+| Successful call        | `<pre class="result-box">` with `Simulation Success:` and the decoded value |
 
 ---
 
@@ -329,13 +331,13 @@ thresholds and hands back the minimal diff to submit.
 
 ### Props
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `currentSigners` | `AccountSigner[]` (`{ key, weight }`) | none | yes | Signers currently on the account, excluding the master key. Seeded into the editable draft. |
-| `currentThresholds` | `AccountThresholds` (`{ masterWeight, lowThreshold, medThreshold, highThreshold }`) | none | yes | Current weights used both to seed the draft and to compute the diff. |
-| `onSubmit` | `(plan: SignerUpdatePlan) => Promise<void> \| void` | none | yes | Receives `{ added, updated, removed, thresholds, thresholdsChanged }` on submit. A returned promise puts the form in its submitting state until it settles. |
-| `disabled` | `boolean` | `false` | no | Disables threshold inputs, signer rows, the add-signer row and the submit button. |
-| `className` | `string` | `''` | no | Extra class names on the root `.loom-signer-editor`. |
+| Prop                | Type                                                                                | Default | Required | Description                                                                                                                                                 |
+| ------------------- | ----------------------------------------------------------------------------------- | ------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `currentSigners`    | `AccountSigner[]` (`{ key, weight }`)                                               | none    | yes      | Signers currently on the account, excluding the master key. Seeded into the editable draft.                                                                 |
+| `currentThresholds` | `AccountThresholds` (`{ masterWeight, lowThreshold, medThreshold, highThreshold }`) | none    | yes      | Current weights used both to seed the draft and to compute the diff.                                                                                        |
+| `onSubmit`          | `(plan: SignerUpdatePlan) => Promise<void> \| void`                                 | none    | yes      | Receives `{ added, updated, removed, thresholds, thresholdsChanged }` on submit. A returned promise puts the form in its submitting state until it settles. |
+| `disabled`          | `boolean`                                                                           | `false` | no       | Disables threshold inputs, signer rows, the add-signer row and the submit button.                                                                           |
+| `className`         | `string`                                                                            | `''`    | no       | Extra class names on the root `.loom-signer-editor`.                                                                                                        |
 
 ### Behavior
 
@@ -345,7 +347,7 @@ thresholds and hands back the minimal diff to submit.
 - New signer keys are validated with `StrKey.isValidEd25519PublicKey`, so a typo
   cannot be added to the draft.
 - `computeSignerUpdatePlan(currentSigners, nextSigners, currentThresholds,
-  nextThresholds)` is exported alongside the component and returns only what
+nextThresholds)` is exported alongside the component and returns only what
   changed: `added`, `updated` (weight changed), `removed` (key gone), the next
   `thresholds` and a `thresholdsChanged` flag. Submitting an unchanged form
   therefore produces an empty plan.
@@ -356,13 +358,13 @@ thresholds and hands back the minimal diff to submit.
 
 ### Error states
 
-| Situation | Rendered output |
-| --- | --- |
-| Threshold not an integer in `0..255` | `role="alert"` under the field: `Must be an integer 0-255.` |
-| Signer weight not an integer in `1..255` | `role="alert"` under the field: `Signer weight must be an integer 1-255.` (after an edit to that row) |
-| New signer key is not a valid Ed25519 public key | `role="alert"` under the add row: `Signer key must be a valid 56-character G-prefixed Stellar public key.` |
-| Total weight below the high threshold | `Account Lockout Risk:` banner (`data-testid="lockout-alert"`) listing every reason and advising more weight or lower thresholds |
-| No additional signers | `No additional signers configured.` in place of the signer list |
+| Situation                                        | Rendered output                                                                                                                  |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| Threshold not an integer in `0..255`             | `role="alert"` under the field: `Must be an integer 0-255.`                                                                      |
+| Signer weight not an integer in `1..255`         | `role="alert"` under the field: `Signer weight must be an integer 1-255.` (after an edit to that row)                            |
+| New signer key is not a valid Ed25519 public key | `role="alert"` under the add row: `Signer key must be a valid 56-character G-prefixed Stellar public key.`                       |
+| Total weight below the high threshold            | `Account Lockout Risk:` banner (`data-testid="lockout-alert"`) listing every reason and advising more weight or lower thresholds |
+| No additional signers                            | `No additional signers configured.` in place of the signer list                                                                  |
 
 ---
 
@@ -384,7 +386,6 @@ it('encodes a SEP-0007 request', () => {
 Render widgets inside `<div data-loom-theme="dark">` to snapshot the dark theme,
 and see [THEMING.md](./THEMING.md) for the full token catalog.
 
-
 ## `<LoomLocaleProvider />`
 
 Provides locale and translated messages to widgets.
@@ -397,14 +398,14 @@ Provides locale and translated messages to widgets.
 
 ### Props
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `children` | `React.ReactNode` | none | yes | Widgets that consume the locale context. |
-| `locale` | `string` | browser locale | no | Locale passed to Intl formatters. |
-| `messages` | `Partial<LoomMessages>` | built-in English | no | Override any subset of the built-in messages. |
+| Prop       | Type                    | Default          | Required | Description                                   |
+| ---------- | ----------------------- | ---------------- | -------- | --------------------------------------------- |
+| `children` | `React.ReactNode`       | none             | yes      | Widgets that consume the locale context.      |
+| `locale`   | `string`                | browser locale   | no       | Locale passed to Intl formatters.             |
+| `messages` | `Partial<LoomMessages>` | built-in English | no       | Override any subset of the built-in messages. |
 
 ### Behavior
 
 - `useLoomLocale()` reads the nearest provider's messages and formatters.
 
- `fiatCurrency` `headingLevel` `hideZeroBalances` `horizonServer` `maxHeight` `onRowActivate` `priceProvider` `searchable` `showTrustlineLimits` `sortable` `virtualized`
+`fiatCurrency` `headingLevel` `hideZeroBalances` `horizonServer` `maxHeight` `onRowActivate` `priceProvider` `searchable` `showTrustlineLimits` `sortable` `virtualized`

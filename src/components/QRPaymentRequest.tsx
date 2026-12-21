@@ -1,11 +1,10 @@
 import React from 'react';
-import { StrKey } from '@stellar/stellar-sdk';
 import { QRCodeSVG } from 'qrcode.react';
 import { EmptyState, TruncatedKey } from '../primitives';
+import { useSep0007Uri } from '../hooks/useSep0007Uri';
 import './QRPaymentRequest.css';
 import { interpolate } from '../i18n/defaultMessages';
 import { useLoomLocale } from '../i18n/LoomLocaleProvider';
-import { sanitizeDisplayText } from '../utils/sanitize';
 
 export interface QRPaymentRequestProps {
   /**
@@ -14,31 +13,17 @@ export interface QRPaymentRequestProps {
    */
   destination: string;
   /** Optional positive decimal amount to request */
-  amount?: string;
+  amount?: string | undefined;
   /** The asset code (default: XLM) */
-  assetCode?: string;
+  assetCode?: string | undefined;
   /** Required for non-native assets per SEP-0007 */
-  assetIssuer?: string;
+  assetIssuer?: string | undefined;
   /** Optional text memo (max 28 UTF-8 bytes) */
-  memo?: string;
+  memo?: string | undefined;
   /** Size of the QR code in pixels */
   size?: number;
   /** Optional extra CSS class */
   className?: string;
-}
-
-const MAX_MEMO_TEXT_BYTES = 28;
-
-function isValidAmount(amount: string): boolean {
-  const trimmed = amount.trim();
-  if (!/^\d+(\.\d{1,7})?$/.test(trimmed)) return false;
-  const [whole, fraction = ''] = trimmed.split('.');
-  const stroops = BigInt(whole ?? '0') * 10000000n + BigInt(fraction.padEnd(7, '0'));
-  return stroops > 0n && stroops <= 9223372036854775807n;
-}
-
-function getUtf8ByteLength(value: string): number {
-  return new TextEncoder().encode(value).length;
 }
 
 /**
@@ -54,76 +39,26 @@ export function QRPaymentRequest({
   className = '',
 }: QRPaymentRequestProps): React.ReactElement {
   const { messages, formatNumber } = useLoomLocale();
-  if (!StrKey.isValidEd25519PublicKey(destination)) {
+  const { uri, normalizedAsset, displayMemo, error } = useSep0007Uri({
+    destination,
+    amount,
+    assetCode,
+    assetIssuer,
+    memo,
+  });
+
+  if (error || !uri) {
     return (
       <EmptyState
         variant="error"
         className={`loom-qr-request loom-qr-request--error ${className}`.trim()}
-        title={messages.invalidAddressTitle}
+        title={error?.title ?? messages.invalidAddressTitle}
         titleClassName="loom-qr-error-title"
-        message={messages.invalidAddressMessage}
+        message={error?.message ?? messages.invalidAddressMessage}
         messageClassName="loom-qr-error-message"
       />
     );
   }
-
-  const normalizedAsset = assetCode.trim() || 'XLM';
-  const isNative = normalizedAsset.toUpperCase() === 'XLM' && !assetIssuer;
-
-  if (!isNative && (!assetIssuer || !StrKey.isValidEd25519PublicKey(assetIssuer))) {
-    return (
-      <EmptyState
-        variant="error"
-        className={`loom-qr-request loom-qr-request--error ${className}`.trim()}
-        title={messages.invalidIssuerTitle}
-        titleClassName="loom-qr-error-title"
-        message={interpolate(messages.invalidIssuerMessage, { assetCode: normalizedAsset })}
-        messageClassName="loom-qr-error-message"
-      />
-    );
-  }
-
-  if (amount !== undefined && amount !== '' && !isValidAmount(amount)) {
-    return (
-      <EmptyState
-        variant="error"
-        className={`loom-qr-request loom-qr-request--error ${className}`.trim()}
-        title={messages.invalidAmountTitle}
-        titleClassName="loom-qr-error-title"
-        message={messages.invalidAmountMessage}
-        messageClassName="loom-qr-error-message"
-      />
-    );
-  }
-
-  if (memo && getUtf8ByteLength(memo) > MAX_MEMO_TEXT_BYTES) {
-    return (
-      <EmptyState
-        variant="error"
-        className={`loom-qr-request loom-qr-request--error ${className}`.trim()}
-        title={messages.invalidMemoTitle}
-        titleClassName="loom-qr-error-title"
-        message={interpolate(messages.invalidMemoMessage, { max: MAX_MEMO_TEXT_BYTES })}
-        messageClassName="loom-qr-error-message"
-      />
-    );
-  }
-
-  const params = new URLSearchParams();
-  params.set('destination', destination);
-  if (amount) {
-    params.set('amount', amount.trim());
-  }
-  if (!isNative && assetIssuer) {
-    params.set('asset_code', normalizedAsset);
-    params.set('asset_issuer', assetIssuer);
-  }
-  if (memo) {
-    params.set('memo', memo);
-    params.set('memo_type', 'MEMO_TEXT');
-  }
-
-  const uri = `web+stellar:pay?${params.toString()}`;
 
   return (
     <div className={`loom-qr-request ${className}`.trim()} data-sep0007-uri={uri}>
@@ -158,7 +93,7 @@ export function QRPaymentRequest({
         {memo && (
           <>
             <div className="loom-qr-memo-label">{messages.memo}</div>
-            <div className="loom-qr-memo-value">{sanitizeDisplayText(memo)}</div>
+            <div className="loom-qr-memo-value">{displayMemo}</div>
           </>
         )}
       </div>
