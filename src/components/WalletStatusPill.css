@@ -157,7 +157,6 @@
 .loom-wallet-pill-menu-item:hover,
 .loom-wallet-pill-menu-item:focus-visible {
   background-color: var(--loom-surface, #f8fafc);
-  outline: none;
 
   outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
   outline-offset: var(--loom-focus-ring-offset, 2px);

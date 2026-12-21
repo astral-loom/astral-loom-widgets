@@ -12,6 +12,9 @@
   --loom-danger-bg: #fee2e2;
   --loom-radius: 10px;
   --loom-font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --loom-focus-ring-width: 2px;
+  --loom-focus-ring-offset: 2px;
+  --loom-focus-ring-color: #4f46e5;
 }
 
 [data-loom-theme='dark'] {
@@ -26,6 +29,9 @@
   --loom-success-bg: #14532d;
   --loom-danger: #f87171;
   --loom-danger-bg: #450a0a;
+  --loom-focus-ring-width: 2px;
+  --loom-focus-ring-offset: 2px;
+  --loom-focus-ring-color: #a5b4fc;
 }
 /* Interactive Loom controls keep a minimum target even when a component is embedded
    in a host application with small global button styles. */
@@ -120,4 +126,28 @@
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+:root, :host {
+  --loom-bg: #ffffff;
+  --loom-surface: #f8fafc;
+}
+
+[data-loom-theme='dark'], :host([data-loom-theme='dark']) {
+  --loom-bg: #0f172a;
+  --loom-surface: #1e293b;
+  --loom-focus-ring-width: 2px;
+  --loom-focus-ring-offset: 2px;
+  --loom-focus-ring-color: #a5b4fc;
+}
+
+[data-loom-theme='high-contrast'] {
+  --loom-bg: #000000;
+  --loom-surface: #000000;
+  --loom-text: #ffffff;
+  --loom-border: #ffffff;
+  --loom-accent: #ffff00;
+  --loom-focus-ring-width: 2px;
+  --loom-focus-ring-offset: 2px;
+  --loom-focus-ring-color: #ffff00;
 }
