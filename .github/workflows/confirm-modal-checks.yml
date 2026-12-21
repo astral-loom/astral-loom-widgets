@@ -31,9 +31,9 @@ jobs:
       - name: Typecheck
         if: always()
         run: npm run typecheck
-      - name: Unit tests
-        if: always()
-        run: npm test
       - name: Build
         if: always()
         run: npm run build
+      - name: Unit tests
+        if: always()
+        run: npm test

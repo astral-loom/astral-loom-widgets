@@ -94,9 +94,7 @@ describe('ConfirmTransactionModal', () => {
   });
 
   it('shows contract invocation details and requires acknowledgement', () => {
-    const contract = new Contract(
-      'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC',
-    );
+    const contract = new Contract('CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC');
     mount(envelope([contract.call('balance', nativeToScVal(42, { type: 'u32' }))]));
     expect(screen.getByText('invokeHostFunction')).toBeTruthy();
     expect(screen.getByText('balance')).toBeTruthy();
