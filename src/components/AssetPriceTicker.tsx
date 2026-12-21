@@ -184,7 +184,7 @@ export function AssetPriceTicker({
             className={`loom-price-ticker-change loom-price-ticker-change-${direction}`}
             aria-label={`24 hour change ${sign}${Math.abs(change).toFixed(2)} percent`}
           >
-            <span aria-hidden="true">{arrow}</span> {sign}
+            {arrow} {sign}
             {Math.abs(change).toFixed(2)}%
           </span>
           <span className="loom-price-ticker-muted">
