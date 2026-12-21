@@ -49,8 +49,8 @@
 }
 
 .loom-portfolio-toggle input:focus-visible {
-  outline: 2px solid var(--loom-accent, #4f46e5);
-  outline-offset: 2px;
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
 }
 
 .loom-portfolio-status {
@@ -117,4 +117,9 @@
   height: 100%;
   border-radius: 999px;
   background-color: var(--loom-accent, #4f46e5);
+}
+
+:is(a, button, input, select, textarea):focus-visible {
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
 }

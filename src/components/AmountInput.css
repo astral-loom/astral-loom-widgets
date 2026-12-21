@@ -30,8 +30,8 @@
 .loom-amount-field:focus-within {
   border-color: var(--loom-accent, #4f46e5);
   box-shadow: 0 0 0 3px var(--loom-surface, #f8fafc);
-  outline: 2px solid var(--loom-accent, #4f46e5);
-  outline-offset: 1px;
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
 }
 
 .loom-amount-field--invalid {
@@ -63,6 +63,11 @@
 
 .loom-amount-control:focus {
   outline: none;
+}
+
+.loom-amount-control:focus-visible {
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
 }
 
 .loom-amount-control::placeholder {
@@ -110,8 +115,8 @@
 }
 
 .loom-amount-max:focus-visible {
-  outline: 2px solid var(--loom-accent, #4f46e5);
-  outline-offset: 2px;
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
 }
 
 .loom-amount-max:disabled {
@@ -139,4 +144,9 @@
   background-color: var(--loom-danger-bg, #fee2e2);
   color: var(--loom-danger, #b91c1c);
   font-size: 0.875rem;
+}
+
+:is(a, button, input, select, textarea):focus-visible {
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
 }

@@ -256,8 +256,8 @@
 
 .loom-tx-retry-btn:focus-visible,
 .loom-tx-receipt-link:focus-visible {
-  outline: 2px solid var(--loom-accent);
-  outline-offset: 2px;
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
 }
 
 .loom-tx-receipt-link {
@@ -282,4 +282,9 @@
   .loom-tx-retry-btn {
     transition: none;
   }
+}
+
+:is(a, button, input, select, textarea):focus-visible {
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
 }

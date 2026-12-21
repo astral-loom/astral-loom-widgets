@@ -30,3 +30,8 @@
 .loom-ledger-ticker strong {
   font-weight: 650;
 }
+
+:is(a, button, input, select, textarea):focus-visible {
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
+}

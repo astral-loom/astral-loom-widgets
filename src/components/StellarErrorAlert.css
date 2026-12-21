@@ -14,8 +14,8 @@
 }
 
 .loom-error-alert:focus-within {
-  outline: 2px solid var(--loom-danger, #b91c1c);
-  outline-offset: 2px;
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
 }
 
 .loom-error-icon {
@@ -79,8 +79,8 @@
 }
 
 .loom-error-btn:focus-visible {
-  outline: 2px solid var(--loom-danger, #b91c1c);
-  outline-offset: 2px;
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
 }
 
 .loom-error-btn-primary {
@@ -116,6 +116,11 @@
 }
 
 .loom-error-details:focus-visible {
-  outline: 2px solid var(--loom-danger, #b91c1c);
-  outline-offset: 2px;
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
+}
+
+:is(a, button, input, select, textarea):focus-visible {
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
 }

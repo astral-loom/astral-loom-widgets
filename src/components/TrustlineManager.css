@@ -175,8 +175,8 @@
 }
 
 .loom-trustline-input:focus-visible {
-  outline: 2px solid var(--loom-accent);
-  outline-offset: 1px;
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
 }
 
 .loom-trustline-input[aria-invalid='true'] {
@@ -201,8 +201,8 @@
 }
 
 .loom-trustline-btn:focus-visible {
-  outline: 2px solid var(--loom-accent);
-  outline-offset: 2px;
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
 }
 
 .loom-trustline-btn:disabled {
@@ -251,4 +251,9 @@
 .loom-trustline-form-footer {
   display: flex;
   justify-content: flex-end;
+}
+
+:is(a, button, input, select, textarea):focus-visible {
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
 }

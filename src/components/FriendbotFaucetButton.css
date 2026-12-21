@@ -32,8 +32,8 @@
 }
 
 .loom-friendbot-button:focus-visible {
-  outline: 2px solid var(--loom-accent, #4f46e5);
-  outline-offset: 2px;
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
 }
 
 .loom-friendbot-button:disabled {
@@ -77,4 +77,9 @@
 .loom-friendbot-message--success .loom-friendbot-cooldown,
 .loom-friendbot-message--already-funded .loom-friendbot-cooldown {
   color: var(--loom-text-muted, #64748b);
+}
+
+:is(a, button, input, select, textarea):focus-visible {
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
 }

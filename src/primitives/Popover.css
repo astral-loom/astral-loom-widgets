@@ -29,8 +29,8 @@
 }
 
 .loom-popover-trigger:focus-visible {
-  outline: 2px solid var(--loom-accent);
-  outline-offset: 2px;
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
 }
 
 .loom-popover-trigger:disabled {

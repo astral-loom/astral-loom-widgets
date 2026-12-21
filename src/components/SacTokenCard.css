@@ -69,3 +69,8 @@
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
+
+:is(a, button, input, select, textarea):focus-visible {
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
+}

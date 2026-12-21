@@ -38,8 +38,8 @@
 }
 
 .loom-sponsorship-pill:focus-visible {
-  outline: 2px solid var(--loom-accent);
-  outline-offset: 2px;
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
 }
 
 .loom-sponsorship-popover {
@@ -125,8 +125,8 @@
 }
 
 .loom-sponsorship-revoke-btn:focus-visible {
-  outline: 2px solid var(--loom-danger);
-  outline-offset: 2px;
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
 }
 
 .loom-sponsorship-revoke-btn:disabled {
@@ -151,4 +151,9 @@
 [data-loom-theme='high-contrast'] .loom-sponsorship-popover {
   border-width: 2px;
   border-color: currentColor;
+}
+
+:is(a, button, input, select, textarea):focus-visible {
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
 }
