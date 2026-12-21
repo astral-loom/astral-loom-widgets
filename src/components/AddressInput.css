@@ -1,0 +1,89 @@
+.loom-address-input {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--loom-font, system-ui, sans-serif);
+  color: var(--loom-text, #1a202c);
+}
+
+.loom-address-input-label {
+  color: var(--loom-text-muted, #64748b);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.loom-address-input-control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.loom-address-input-field {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 9px 10px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: 8px;
+  background: var(--loom-surface, #f8fafc);
+  color: var(--loom-text, #1a202c);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85rem;
+}
+
+.loom-address-input :is(input):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
+}
+
+.loom-address-input-field[aria-invalid='true'] {
+  border-color: var(--loom-danger, #b91c1c);
+}
+
+.loom-address-input-field:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.loom-address-input-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--loom-danger-bg, #fee2e2);
+  color: var(--loom-danger, #b91c1c);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.loom-address-input-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--loom-text-muted, #64748b);
+  font-size: 0.8rem;
+}
+
+.loom-address-input-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--loom-border, #e2e8f0);
+  border-top-color: var(--loom-accent, #4f46e5);
+  border-radius: 50%;
+  animation: loom-address-input-spin 0.8s linear infinite;
+}
+
+.loom-address-input-preview {
+  align-self: flex-start;
+}
+
+@keyframes loom-address-input-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loom-address-input-spinner {
+    animation: none;
+  }
+}

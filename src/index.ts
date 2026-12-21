@@ -7,6 +7,7 @@ export * from './components/AssetBadge';
 export * from './components/SorobanContractUI';
 export * from './components/AccountSignerEditor';
 export * from './components/EmbedGenerator';
+export * from './components/AddressInput';
 export * from './embed/generateSnippet';
 export {
   LOOM_THEME_TOKENS,

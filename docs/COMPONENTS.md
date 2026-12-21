@@ -48,6 +48,48 @@ Interactive widget embed & code generator workspace supporting live prop configu
 
 ---
 
+## `<AddressInput />`
+
+Validates Stellar account (`G…`), Soroban contract (`C…`), and muxed account
+(`M…`) StrKeys as the user types, with an address-avatar preview. Federation
+addresses can be resolved through a caller-provided SEP-0002 resolver.
+
+```tsx
+<AddressInput
+  value={destination}
+  onChange={setDestination}
+  resolveFederation={resolveFederation}
+  onResolved={({ accountId, memo, memoType }) => {
+    if (memo) setPaymentMemo({ memo, memoType });
+  }}
+/>
+```
+
+### Props
+
+| Prop                | Type                                                                                 | Default             | Description                                                                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------ | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`             | `string`                                                                             | `''`                | Current address value. When omitted, the field manages its own value.                                                                  |
+| `onChange`          | `(value: string) => void`                                                            | none                | Called with the trimmed value after edits.                                                                                             |
+| `allowedTypes`      | `('account' \| 'contract' \| 'muxed')[]`                                             | all three types     | StrKey address kinds accepted by the field.                                                                                            |
+| `resolveFederation` | `(addr: string) => Promise<{ accountId: string; memo?: string; memoType?: string }>` | none                | Resolves a `name*domain.com` federation address; lookups are debounced by 300 ms. The returned account ID must be a valid `G…` StrKey. |
+| `onResolved`        | `(result: { accountId: string; memo?: string; memoType?: string }) => void`          | none                | Called only after a current federation lookup succeeds.                                                                                |
+| `label`             | `string`                                                                             | `'Stellar address'` | Visible label associated with the input.                                                                                               |
+| `disabled`          | `boolean`                                                                            | `false`             | Disables editing and prevents federation lookups.                                                                                      |
+
+### Behavior
+
+- Validates with the SDK's `StrKey.isValidEd25519PublicKey`,
+  `StrKey.isValidContract`, and `StrKey.isValidMed25519PublicKey` methods.
+- Leading and trailing whitespace is removed on input. Invalid checksums and
+  disallowed address types produce linked inline feedback through
+  `aria-invalid` and `aria-describedby`.
+- A federation resolver result that arrives after the value changes or the
+  field unmounts is ignored. Lookup failures are shown as accessible errors.
+- The address preview and controls use `--loom-*` theme tokens.
+
+---
+
 ## `<BalanceCard />`
 
 Live account balances from Horizon, with `StrKey` validation and
