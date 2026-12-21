@@ -9,8 +9,10 @@ import { QRPaymentRequest } from '../components/QRPaymentRequest';
 import { AssetBadge } from '../components/AssetBadge';
 import { SorobanContractUI } from '../components/SorobanContractUI';
 import { AccountSignerEditor } from '../components/AccountSignerEditor';
+import { SignerProgressTracker } from '../components/SignerProgressTracker';
 import { LoomLocaleProvider } from '../i18n/LoomLocaleProvider';
 import { EmbedGenerator } from '../components/EmbedGenerator';
+import { ContractMethodSelector } from '../components/ContractMethodSelector';
 import { AssetSelector } from '../components/AssetSelector';
 import { SessionTimeoutNotice } from '../components/SessionTimeoutNotice';
 import { ClaimableBalancesList } from '../components/ClaimableBalancesList';
@@ -73,6 +75,17 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
     ),
   },
   {
+    name: 'SignerProgressTracker',
+    element: (
+      <SignerProgressTracker
+        xdr="not-valid-xdr"
+        network="testnet"
+        signers={[{ key: PUBLIC_KEY, weight: 1 }]}
+        requiredWeight={1}
+      />
+    ),
+  },
+  {
     name: 'LoomLocaleProvider',
     element: (
       <LoomLocaleProvider>
@@ -83,6 +96,10 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
   {
     name: 'EmbedGenerator',
     element: <EmbedGenerator initialWidget="AssetBadge" initialTheme="dark" />,
+  },
+  {
+    name: 'ContractMethodSelector',
+    element: <ContractMethodSelector methods={[]} onSelect={() => undefined} />,
   },
   {
     name: 'AssetSelector',
