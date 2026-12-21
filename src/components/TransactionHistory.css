@@ -52,8 +52,8 @@
 }
 
 .loom-export-btn:focus-visible {
-  outline: 2px solid var(--loom-accent, #4f46e5);
-  outline-offset: 2px;
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-export-btn:disabled {
@@ -179,8 +179,8 @@
 }
 
 .loom-tx-expand-btn:focus-visible {
-  outline: 2px solid var(--loom-accent, #4f46e5);
-  outline-offset: 2px;
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-tx-expand-icon {
@@ -255,9 +255,10 @@
   border-color: var(--loom-accent, #4f46e5);
 }
 
-.loom-tx-detail-copy-btn:focus-visible {
-  outline: 2px solid var(--loom-accent, #4f46e5);
-  outline-offset: 2px;
+.loom-tx-detail-copy-btn:focus-visible,
+.loom-tx-history :is(button):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 /* RTL: Stellar StrKeys, hashes, and numeric amounts always read LTR. */

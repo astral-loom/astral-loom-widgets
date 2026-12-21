@@ -129,12 +129,15 @@ export function sanitizeExportFilename(
   extension: 'csv' | 'json' | 'svg' | 'png',
   fallbackBase = 'stellar-transactions',
 ): string {
-  const stripped = (filename ?? '')
+  const cleaned = (filename ?? '')
     .trim()
     .replace(/\.(csv|json|svg|png)$/i, '')
-    .replace(/[^a-zA-Z0-9._-]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-  const base = stripped || fallbackBase;
+    .replace(/[^a-zA-Z0-9._-]+/g, '-');
+  let start = 0;
+  let end = cleaned.length;
+  while (start < end && cleaned[start] === '-') start++;
+  while (end > start && cleaned[end - 1] === '-') end--;
+  const base = cleaned.slice(start, end) || fallbackBase;
   return `${base}.${extension}`;
 }
 
