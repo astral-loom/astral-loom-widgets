@@ -81,8 +81,13 @@ export function formatSacAmount(value: bigint, decimals: number): string {
 
   const digits = absolute.toString().padStart(decimals + 1, '0');
   const integer = digits.slice(0, -decimals);
-  const fraction = digits.slice(-decimals).replace(/0+$/, '');
-  return `${negative ? '-' : ''}${integer}${fraction ? `.${fraction}` : ''}`;
+  const fraction = digits.slice(-decimals);
+  let fractionEnd = fraction.length;
+  while (fractionEnd > 0 && fraction.charCodeAt(fractionEnd - 1) === 48) {
+    fractionEnd -= 1;
+  }
+  const trimmedFraction = fraction.slice(0, fractionEnd);
+  return `${negative ? '-' : ''}${integer}${trimmedFraction ? `.${trimmedFraction}` : ''}`;
 }
 
 function asString(value: unknown, label: string): string {

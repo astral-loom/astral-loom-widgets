@@ -115,4 +115,8 @@ describe('SacTokenCard', () => {
     expect(formatSacAmount(100000000n, 8)).toBe('1');
     expect(formatSacAmount(-12n, 3)).toBe('-0.012');
   });
+
+  it('trims trailing fractional zeros with the maximum supported decimals', () => {
+    expect(formatSacAmount(10n ** 255n, 255)).toBe('1');
+  });
 });
