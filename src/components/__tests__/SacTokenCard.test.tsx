@@ -113,6 +113,7 @@ describe('SacTokenCard', () => {
   it('formats scaled values using exact integer arithmetic', () => {
     expect(formatSacAmount(123456789012345678901n, 6)).toBe('123456789012345.678901');
     expect(formatSacAmount(100000000n, 8)).toBe('1');
+    expect(formatSacAmount(1234500n, 4)).toBe('123.45');
     expect(formatSacAmount(-12n, 3)).toBe('-0.012');
   });
 });
