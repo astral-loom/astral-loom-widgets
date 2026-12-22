@@ -34,9 +34,8 @@ describe('ConfirmTransactionModal', () => {
   afterEach(cleanup);
 
   it('shows payment amount, full addresses, network and exact fee before explicit confirmation', async () => {
-    const { onConfirm } = mount(
-      envelope([Operation.payment({ destination, asset: Asset.native(), amount: '12.3456789' })]),
-    );
+    const payment = Operation.payment({ destination, asset: Asset.native(), amount: '12.3456789' });
+    const { onConfirm } = mount(envelope([payment]));
     expect(screen.getByRole('dialog')).toBeTruthy();
     expect(screen.getAllByText(source).length).toBeGreaterThan(0);
     expect(screen.getByText(destination)).toBeTruthy();
@@ -49,12 +48,11 @@ describe('ConfirmTransactionModal', () => {
   });
 
   it('requires acknowledgement for account merge, master weight zero and infinite timeout', () => {
-    mount(
-      envelope(
-        [Operation.accountMerge({ destination }), Operation.setOptions({ masterWeight: 0 })],
-        true,
-      ),
-    );
+    const operations = [
+      Operation.accountMerge({ destination }),
+      Operation.setOptions({ masterWeight: 0 }),
+    ];
+    mount(envelope(operations, true));
     expect(screen.getByText(/Account merge: permanently/)).toBeTruthy();
     expect(screen.getByText(/Master weight 0:/)).toBeTruthy();
     expect(screen.getByText(/Infinite timeout:/)).toBeTruthy();
@@ -121,10 +119,8 @@ describe('ConfirmTransactionModal', () => {
           reject = fail;
         }),
     );
-    mount(
-      envelope([Operation.payment({ destination, asset: Asset.native(), amount: '1' })]),
-      callback,
-    );
+    const payment = Operation.payment({ destination, asset: Asset.native(), amount: '1' });
+    mount(envelope([payment]), callback);
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     const pending = screen.getByRole('button', { name: 'Confirming…' }) as HTMLButtonElement;
     expect(pending.disabled).toBe(true);
@@ -137,23 +133,19 @@ describe('ConfirmTransactionModal', () => {
   it('resets risk acknowledgement when the envelope changes', () => {
     const { rerender, props } = mount(envelope([Operation.accountMerge({ destination })]));
     fireEvent.click(screen.getByRole('checkbox'));
-    rerender(
-      <ConfirmTransactionModal
-        {...props}
-        xdr={envelope([Operation.setOptions({ masterWeight: 0 })])}
-      />,
-    );
+    const nextXdr = envelope([Operation.setOptions({ masterWeight: 0 })]);
+    rerender(<ConfirmTransactionModal {...props} xdr={nextXdr} />);
     expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(false);
     expect(screen.getByRole('button', { name: 'Confirm' })).toHaveProperty('disabled', true);
   });
+
   it('traps focus inside the dialog and restores focus when closed', () => {
     const trigger = document.createElement('button');
     document.body.appendChild(trigger);
     trigger.focus();
     try {
-      const { unmount } = mount(
-        envelope([Operation.payment({ destination, asset: Asset.native(), amount: '1' })]),
-      );
+      const payment = Operation.payment({ destination, asset: Asset.native(), amount: '1' });
+      const { unmount } = mount(envelope([payment]));
       const dialog = screen.getByRole('dialog');
       const cancel = screen.getByRole('button', { name: 'Cancel' });
       const confirm = screen.getByRole('button', { name: 'Confirm' });
