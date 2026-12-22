@@ -262,3 +262,12 @@ The v4 preset is not compatible with v3. To preserve cascade precedence, put thi
 Import `astral-loom-widgets/styles.css` in your app and then use Tailwind utilities in a widget's `className`.
 
 Focus ring tokens: `--loom-focus-ring-width`, `--loom-focus-ring-color`, `--loom-focus-ring-offset`.
+
+### Density Tokens (`data-loom-density`)
+
+| Token | Default (`comfortable`) | `compact` |
+|---|---|---|
+| `--loom-pad-card` | `1.25rem` | `0.75rem` |
+| `--loom-pad-row` | `0.75rem` | `0.45rem` |
+| `--loom-font-size-base` | `0.9375rem` | `0.8125rem` |
+| `--loom-gap` | `0.75rem` | `0.5rem` |

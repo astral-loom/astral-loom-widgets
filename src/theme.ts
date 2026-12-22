@@ -21,6 +21,10 @@ export const LOOM_THEME_TOKENS = [
   '--loom-danger-bg',
   '--loom-radius',
   '--loom-font',
+  '--loom-pad-card',
+  '--loom-pad-row',
+  '--loom-font-size-base',
+  '--loom-gap',
 ] as const;
 
 export type LoomThemeToken = (typeof LOOM_THEME_TOKENS)[number];
@@ -49,6 +53,10 @@ export const LOOM_THEME_DEFAULTS: Readonly<
     '--loom-danger-bg': '#fee2e2',
     '--loom-radius': '10px',
     '--loom-font': "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    '--loom-pad-card': '1.25rem',
+    '--loom-pad-row': '0.75rem',
+    '--loom-font-size-base': '0.9375rem',
+    '--loom-gap': '0.75rem',
   },
   dark: {
     '--loom-bg': '#0f172a',
@@ -67,6 +75,10 @@ export const LOOM_THEME_DEFAULTS: Readonly<
     '--loom-danger-bg': '#450a0a',
     '--loom-radius': '10px',
     '--loom-font': "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    '--loom-pad-card': '1.25rem',
+    '--loom-pad-row': '0.75rem',
+    '--loom-font-size-base': '0.9375rem',
+    '--loom-gap': '0.75rem',
   },
 };
 
