@@ -1,0 +1,134 @@
+.loom-sep7 {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 16px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: var(--loom-radius, 10px);
+  background: var(--loom-surface, #f8fafc);
+  color: var(--loom-text, #1a202c);
+  font-family: var(--loom-font, system-ui, sans-serif);
+}
+
+.loom-sep7--error {
+  border-color: var(--loom-danger, #b91c1c);
+  background: var(--loom-danger-bg, #fee2e2);
+  color: var(--loom-danger, #b91c1c);
+}
+
+.loom-sep7-title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.loom-sep7-error-message {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.loom-sep7-banner {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--loom-radius, 10px);
+  font-size: 0.9rem;
+}
+
+.loom-sep7-banner--warning {
+  border: 1px solid var(--loom-danger, #b91c1c);
+  background: var(--loom-danger-bg, #fee2e2);
+  color: var(--loom-danger, #b91c1c);
+}
+
+.loom-sep7-banner--signed {
+  border: 1px solid var(--loom-success, #15803d);
+  background: var(--loom-success-bg, #dcfce7);
+  color: var(--loom-success, #15803d);
+}
+
+.loom-sep7-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.loom-sep7-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+.loom-sep7-row dt {
+  flex: 0 0 9rem;
+  color: var(--loom-text-muted, #64748b);
+  font-size: 0.85rem;
+}
+
+.loom-sep7-row dd {
+  flex: 1 1 12rem;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.loom-sep7-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+}
+
+.loom-sep7-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.loom-sep7-button {
+  box-sizing: border-box;
+  min-width: 28px;
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 1px solid var(--loom-accent, #4f46e5);
+  border-radius: var(--loom-radius, 10px);
+  background: var(--loom-accent, #4f46e5);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.loom-sep7-button:hover {
+  background: var(--loom-accent-hover, #4338ca);
+}
+
+.loom-sep7-button:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
+}
+
+.loom-sep7-button--ghost {
+  background: transparent;
+  color: var(--loom-accent, #4f46e5);
+}
+
+.loom-sep7--error .loom-sep7-button--ghost {
+  border-color: currentcolor;
+  color: inherit;
+}
+
+@media (pointer: coarse) {
+  .loom-sep7-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loom-sep7-button {
+    transition: none;
+  }
+}

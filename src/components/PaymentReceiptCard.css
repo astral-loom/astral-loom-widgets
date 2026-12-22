@@ -1,0 +1,188 @@
+.loom-receipt {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 16px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: var(--loom-radius, 10px);
+  background: var(--loom-bg, #ffffff);
+  color: var(--loom-text, #1a202c);
+  font-family: var(--loom-font, system-ui, sans-serif);
+}
+
+.loom-receipt--error {
+  border-color: var(--loom-danger, #b91c1c);
+  background: var(--loom-danger-bg, #fee2e2);
+  color: var(--loom-danger, #b91c1c);
+}
+
+.loom-receipt-error-message,
+.loom-receipt-loading {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.loom-receipt-loading {
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-receipt-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.loom-receipt-title {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.loom-receipt-status {
+  padding: 2px 10px;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.loom-receipt-status--success {
+  background: var(--loom-success-bg, #dcfce7);
+  color: var(--loom-success, #15803d);
+}
+
+.loom-receipt-status--failed {
+  background: var(--loom-danger-bg, #fee2e2);
+  color: var(--loom-danger, #b91c1c);
+}
+
+.loom-receipt-status--pending {
+  background: var(--loom-surface, #f8fafc);
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-receipt-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.loom-receipt-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+.loom-receipt-row dt {
+  flex: 0 0 9rem;
+  color: var(--loom-text-muted, #64748b);
+  font-size: 0.85rem;
+}
+
+.loom-receipt-row dd {
+  flex: 1 1 12rem;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.loom-receipt-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+}
+
+.loom-receipt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.loom-receipt-button {
+  box-sizing: border-box;
+  min-width: 28px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--loom-accent, #4f46e5);
+  border-radius: var(--loom-radius, 10px);
+  background: var(--loom-accent, #4f46e5);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.loom-receipt-button:hover {
+  background: var(--loom-accent-hover, #4338ca);
+}
+
+.loom-receipt-button--ghost {
+  background: transparent;
+  color: var(--loom-accent, #4f46e5);
+}
+
+.loom-receipt-link {
+  color: var(--loom-accent, #4f46e5);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.loom-receipt-button:focus-visible,
+.loom-receipt-link:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
+}
+
+.loom-receipt-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .loom-receipt-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loom-receipt-button {
+    transition: none;
+  }
+}
+
+@media print {
+  .loom-receipt {
+    border: 1px solid #000000;
+    background: #ffffff;
+    box-shadow: none;
+    color: #000000;
+    break-inside: avoid;
+  }
+
+  .loom-receipt-row dt {
+    color: #000000;
+  }
+
+  .loom-receipt-status {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .loom-receipt-actions {
+    display: none;
+  }
+}

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Added KeypairGeneratorWidget, OrderbookViewer, Sep7UriPreview and PaymentReceiptCard.
+
 ### Added
 - `<SignerProgressTracker />` shows multi-party signing progress for an XDR envelope: each `DecoratedSignature` is cryptographically verified against the listed signers (a matching 4-byte hint alone is not enough), with a weight progress bar, per-signer checkmarks, Copy XDR, optional Co-sign, and a Submit button gated on `collectedWeight >= requiredWeight`. Malformed XDR is reported via `role="alert"` (closes #59).
 - Theme helpers `buildLoomThemeCss`, `loomThemeStyle`, `sanitizeLoomThemeOverrides`, `isLoomThemeToken`, `LOOM_THEME_TOKENS` and `LOOM_THEME_DEFAULTS` for generating `--loom-*` overrides (unknown tokens and values that could break out of a declaration are dropped).

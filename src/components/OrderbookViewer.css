@@ -1,0 +1,152 @@
+.loom-orderbook {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  container-type: inline-size;
+  max-width: 100%;
+  padding: 16px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: var(--loom-radius, 10px);
+  background: var(--loom-bg, #ffffff);
+  color: var(--loom-text, #1a202c);
+  font-family: var(--loom-font, system-ui, sans-serif);
+}
+
+.loom-orderbook-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+}
+
+.loom-orderbook-summary dt {
+  color: var(--loom-text-muted, #64748b);
+  font-size: 0.8rem;
+}
+
+.loom-orderbook-summary dd {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.loom-orderbook-sides {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.loom-orderbook-scroll {
+  overflow-x: auto;
+}
+
+.loom-orderbook-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.loom-orderbook-table caption {
+  padding-block-end: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: start;
+}
+
+.loom-orderbook-table th {
+  padding: 6px 8px;
+  border-block-end: 1px solid var(--loom-border, #e2e8f0);
+  color: var(--loom-text-muted, #64748b);
+  font-weight: 500;
+  text-align: end;
+}
+
+.loom-orderbook-table th:first-child,
+.loom-orderbook-price {
+  text-align: start;
+}
+
+.loom-orderbook-table td {
+  position: relative;
+  padding: 4px 8px;
+  text-align: end;
+}
+
+.loom-orderbook-row {
+  position: relative;
+}
+
+.loom-orderbook-row::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: var(--loom-depth, 0%);
+  pointer-events: none;
+}
+
+.loom-orderbook-side--bid .loom-orderbook-row::before {
+  background: var(--loom-success-bg, #dcfce7);
+}
+
+.loom-orderbook-side--ask .loom-orderbook-row::before {
+  background: var(--loom-danger-bg, #fee2e2);
+}
+
+.loom-orderbook-side--bid .loom-orderbook-price {
+  color: var(--loom-success, #15803d);
+}
+
+.loom-orderbook-side--ask .loom-orderbook-price {
+  color: var(--loom-danger, #b91c1c);
+}
+
+.loom-orderbook-price-button {
+  box-sizing: border-box;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.loom-orderbook-price-button:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
+}
+
+.loom-orderbook-none {
+  color: var(--loom-text-muted, #64748b);
+  text-align: center;
+}
+
+.loom-orderbook-message {
+  margin: 0;
+  color: var(--loom-text-muted, #64748b);
+  font-size: 0.9rem;
+}
+
+.loom-orderbook-message--error {
+  color: var(--loom-danger, #b91c1c);
+}
+
+@container (min-width: 520px) {
+  .loom-orderbook-sides {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (pointer: coarse) {
+  .loom-orderbook-price-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
