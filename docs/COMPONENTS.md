@@ -10,6 +10,8 @@ import {
   AssetBadge,
   SorobanContractUI,
   ContractMethodSelector,
+  StellarErrorAlert,
+  StellarPassphraseBadge,
 } from 'astral-loom-widgets';
 import 'astral-loom-widgets/styles.css';
 ```
@@ -363,6 +365,57 @@ thresholds and hands back the minimal diff to submit.
 | New signer key is not a valid Ed25519 public key | `role="alert"` under the add row: `Signer key must be a valid 56-character G-prefixed Stellar public key.` |
 | Total weight below the high threshold | `Account Lockout Risk:` banner (`data-testid="lockout-alert"`) listing every reason and advising more weight or lower thresholds |
 | No additional signers | `No additional signers configured.` in place of the signer list |
+
+---
+
+## `<StellarErrorAlert />`
+
+Turns any raw Stellar, Soroban, Horizon, or wallet error into friendly copy.
+The component never throws and never assumes the input is an `Error` instance.
+On the root element it exposes `data-loom-error-category` and `data-loom-error-code`.
+
+```tsx
+<StellarErrorAlert error={error} onRetry={refetch} onDismiss={clearError} />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `error` | `unknown` | none | yes | Raw error thrown by the Stellar SDK, Horizon, Soroban RPC, or a wallet. |
+| `onRetry` | `() => void` | none | no | Shows a Retry button when provided. |
+| `onDismiss` | `() => void` | none | no | Shows a Dismiss button when provided. |
+| `showTechnicalDetails` | `boolean` | `false` | no | Renders the technical details disclosure expanded on first paint. |
+| `className` | `string` | `''` | no | Extra class names on the root `.loom-error-alert`. |
+
+The exported helpers `explainStellarError(error)` and `safeStringify(value)` can be
+reused outside of the alert for toasts, logs, and tests.
+
+---
+
+## `<StellarPassphraseBadge />`
+
+Shows the configured network, its truncated network ID (SHA-256 of the network
+passphrase), and a details popover with the passphrase, network ID, Horizon URL,
+and Soroban RPC URL. Each value has a copy button.
+
+```tsx
+<StellarPassphraseBadge network="testnet" />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `network` | `NetworkName` | none | yes | Built-in network preset the widget is configured for. |
+| `customPassphrase` | `string` | preset passphrase | no | Overrides the network passphrase for local or private networks. |
+| `horizonUrl` | `string` | preset Horizon URL | no | Overrides the Horizon endpoint. |
+| `rpcUrl` | `string` | preset RPC URL | no | Overrides the Soroban RPC endpoint. |
+| `showDetailsPopover` | `boolean` | `false` | no | Opens the details popover on first paint. |
+| `className` | `string` | `''` | no | Extra class names on the root `.loom-passphrase-badge`. |
+
+When an override is active, the badge shows a `custom` flag and the popover
+includes a warning that the passphrase must match the endpoints.
 
 ---
 

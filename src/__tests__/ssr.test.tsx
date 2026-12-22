@@ -102,6 +102,8 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
   {
     name: 'StellarPassphraseBadge',
     element: <StellarPassphraseBadge network="testnet" />,
+  },
+  {
     name: 'ContractMethodSelector',
     element: <ContractMethodSelector methods={[]} onSelect={() => undefined} />,
   },
