@@ -108,4 +108,97 @@ describe('SorobanAuthTree', () => {
     render(<SorobanAuthTree entries={[]} />);
     expect(screen.getByText('No authorization entries')).toBeTruthy();
   });
+
+  it('renders createContract, createContractV2, unknown function types, and plural sub-calls', () => {
+    const createContractSub = new xdr.SorobanAuthorizedInvocation({
+      function: xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeCreateContractHostFn(
+        new xdr.CreateContractArgs({
+          contractIdPreimage: xdr.ContractIdPreimage.contractIdPreimageFromAsset(
+            xdr.Asset.assetTypeNative(),
+          ),
+          executable: xdr.ContractExecutable.contractExecutableStellarAsset(),
+        }),
+      ),
+      subInvocations: [],
+    });
+
+    const createContractV2Sub = new xdr.SorobanAuthorizedInvocation({
+      function: xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeCreateContractV2HostFn(
+        new xdr.CreateContractArgsV2({
+          contractIdPreimage: xdr.ContractIdPreimage.contractIdPreimageFromAsset(
+            xdr.Asset.assetTypeNative(),
+          ),
+          executable: xdr.ContractExecutable.contractExecutableStellarAsset(),
+          constructorArgs: [xdr.ScVal.scvSymbol('init_arg')],
+        }),
+      ),
+      subInvocations: [],
+    });
+
+    const rootEntry = new xdr.SorobanAuthorizationEntry({
+      credentials: xdr.SorobanCredentials.sorobanCredentialsSourceAccount(),
+      rootInvocation: new xdr.SorobanAuthorizedInvocation({
+        function: xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeContractFn(
+          new xdr.InvokeContractArgs({
+            contractAddress: Address.fromString(ROUTER_CONTRACT).toScAddress(),
+            functionName: 'deploy_all',
+            args: [],
+          }),
+        ),
+        subInvocations: [createContractSub, createContractV2Sub],
+      }),
+    });
+
+    render(<SorobanAuthTree entries={[rootEntry]} />);
+    expect(screen.getByText('deploy_all')).toBeTruthy();
+    expect(screen.getByText('2 sub-calls')).toBeTruthy();
+    expect(screen.getByText('create_contract')).toBeTruthy();
+    expect(screen.getByText('create_contract_v2')).toBeTruthy();
+    expect(screen.getByText('init_arg')).toBeTruthy();
+  });
+
+  it('handles empty XDR string and invalid entry objects with alerts', () => {
+    render(<SorobanAuthTree entries={['   ', {} as unknown as xdr.SorobanAuthorizationEntry]} />);
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toContain('Authorization entry XDR string is empty');
+    expect(alert.textContent).toContain('Invalid SorobanAuthorizationEntry object');
+  });
+
+  it('supports toggle buttons and full keyboard navigation (ArrowRight, ArrowLeft, ArrowDown, ArrowUp, Enter, Space)', () => {
+    const entry = buildNestedAuthEntry();
+    render(<SorobanAuthTree entries={[entry]} />);
+
+    const items = screen.getAllByRole('treeitem');
+    const entryItem = items[0]!;
+    const swapItem = items[1]!;
+    const leafItem = items[2]!;
+
+    // ArrowRight on expanded item focuses next item
+    entryItem.focus();
+    fireEvent.keyDown(entryItem, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(swapItem);
+
+    // ArrowDown / ArrowUp
+    fireEvent.keyDown(swapItem, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(leafItem);
+    fireEvent.keyDown(leafItem, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(swapItem);
+
+    // ArrowLeft on leaf focuses parent
+    leafItem.focus();
+    fireEvent.keyDown(leafItem, { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(swapItem);
+
+    // Enter / Space toggle
+    fireEvent.keyDown(swapItem, { key: 'Enter' });
+    expect(swapItem.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.keyDown(swapItem, { key: ' ' });
+    expect(swapItem.getAttribute('aria-expanded')).toBe('true');
+
+    // Toggle button click on entry and invocation
+    fireEvent.click(screen.getByRole('button', { name: /Collapse swap sub-invocations/i }));
+    expect(swapItem.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(screen.getByRole('button', { name: /Collapse authorization entry 1/i }));
+    expect(entryItem.getAttribute('aria-expanded')).toBe('false');
+  });
 });

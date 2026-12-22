@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import {
   Account,
+  Address,
   Asset,
   Operation,
   TransactionBuilder,
@@ -190,5 +191,196 @@ describe('TransactionSimulatorCard', () => {
 
     await Promise.resolve();
     expect(onSimulationSuccess).not.toHaveBeenCalled();
+  });
+
+  it('validates empty XDR input, updates via textarea, and clears state with Clear button', () => {
+    const simulateTransaction = vi.fn();
+    render(<TransactionSimulatorCard network="testnet" rpcServer={{ simulateTransaction }} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Simulate Transaction/i }));
+    expect(screen.getByRole('alert').textContent).toContain('Please paste a base64-encoded');
+    expect(simulateTransaction).not.toHaveBeenCalled();
+
+    const textarea = screen.getByLabelText(/Transaction Envelope XDR/i) as HTMLTextAreaElement;
+    fireEvent.change(textarea, { target: { value: 'AAAA' } });
+    expect(textarea.value).toBe('AAAA');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(textarea.value).toBe('');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('renders rpc-error panel on network rejection and unrecognized simulation responses', async () => {
+    const simulateTransaction = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('RPC timeout'))
+      .mockRejectedValueOnce('non-error-failure')
+      .mockResolvedValueOnce({ id: 'unknown-shape' });
+
+    render(
+      <TransactionSimulatorCard
+        network="testnet"
+        initialXdr={buildValidTestnetXdr()}
+        rpcServer={{ simulateTransaction }}
+      />,
+    );
+
+    const simBtn = screen.getByRole('button', { name: /Simulate Transaction/i });
+
+    fireEvent.click(simBtn);
+    await waitFor(() => {
+      expect(screen.getByText('RPC timeout')).toBeTruthy();
+    });
+
+    fireEvent.click(simBtn);
+    await waitFor(() => {
+      expect(screen.getByText(/Simulation request failed unexpectedly/i)).toBeTruthy();
+    });
+
+    fireEvent.click(simBtn);
+    await waitFor(() => {
+      expect(screen.getByText(/unrecognized simulation response/i)).toBeTruthy();
+    });
+  });
+
+  it('renders void return value, auth tree, and diagnostic events on simulation success', async () => {
+    const authEntry = new xdr.SorobanAuthorizationEntry({
+      credentials: xdr.SorobanCredentials.sorobanCredentialsSourceAccount(),
+      rootInvocation: new xdr.SorobanAuthorizedInvocation({
+        function: xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeContractFn(
+          new xdr.InvokeContractArgs({
+            contractAddress: Address.fromString(
+              'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4',
+            ).toScAddress(),
+            functionName: 'approve',
+            args: [xdr.ScVal.scvU32(1)],
+          }),
+        ),
+        subInvocations: [],
+      }),
+    });
+
+    const diagEventV0 = new xdr.DiagnosticEvent({
+      inSuccessfulContractCall: true,
+      event: new xdr.ContractEvent({
+        ext: xdr.ExtensionPoint.v0(),
+        type: xdr.ContractEventType.diagnostic,
+        body: xdr.ContractEventBody.v0(
+          new xdr.ContractEventV0({
+            topics: [xdr.ScVal.scvSymbol('fn_call')],
+            data: xdr.ScVal.scvU32(7),
+          }),
+        ),
+      }),
+    });
+
+    const malformedEvent = {
+      get event() {
+        throw new Error('bad event');
+      },
+      toXDR: () => {
+        throw new Error('no xdr');
+      },
+    } as unknown as xdr.DiagnosticEvent;
+
+    const mockSuccess = {
+      id: 'sim-5',
+      latestLedger: 500004,
+      minResourceFee: '200000',
+      events: [diagEventV0, malformedEvent],
+      result: {
+        auth: [authEntry],
+        retval: undefined,
+      },
+      transactionData: {} as rpc.Api.SimulateTransactionSuccessResponse['transactionData'],
+      _parsed: true,
+    } as unknown as rpc.Api.SimulateTransactionSuccessResponse;
+
+    const simulateTransaction = vi.fn().mockResolvedValue(mockSuccess);
+
+    render(
+      <TransactionSimulatorCard
+        network="testnet"
+        initialXdr={buildValidTestnetXdr()}
+        rpcServer={{ simulateTransaction }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Simulate Transaction/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Simulation Succeeded')).toBeTruthy();
+    });
+    expect(screen.getByText('No return value (void)')).toBeTruthy();
+    expect(screen.getByText('approve')).toBeTruthy();
+    expect(screen.getByText(/Diagnostic Events \(2\)/)).toBeTruthy();
+    expect(screen.getByText(/#1 \[fn_call\] => 7/)).toBeTruthy();
+    expect(screen.getByText('#2 Diagnostic event')).toBeTruthy();
+  });
+
+  it('handles restore preamble with plain object footprint and throwing transactionData safely', async () => {
+    const restorePlain = {
+      id: 'sim-6',
+      latestLedger: 500005,
+      minResourceFee: '100000',
+      events: [],
+      restorePreamble: {
+        minResourceFee: '500000',
+        transactionData: {
+          build: () => ({
+            resources: {
+              footprint: {
+                readOnly: [{}],
+                readWrite: [{}],
+              },
+            },
+          }),
+        },
+      },
+      transactionData: {},
+      _parsed: true,
+    } as unknown as rpc.Api.SimulateTransactionRestoreResponse;
+
+    const restoreThrowing = {
+      id: 'sim-7',
+      latestLedger: 500006,
+      minResourceFee: '100000',
+      events: [],
+      restorePreamble: {
+        minResourceFee: '600000',
+        transactionData: {
+          build: () => {
+            throw new Error('corrupt');
+          },
+        },
+      },
+      transactionData: {},
+      _parsed: true,
+    } as unknown as rpc.Api.SimulateTransactionRestoreResponse;
+
+    const simulateTransaction = vi
+      .fn()
+      .mockResolvedValueOnce(restorePlain)
+      .mockResolvedValueOnce(restoreThrowing);
+
+    render(
+      <TransactionSimulatorCard
+        network="testnet"
+        initialXdr={buildValidTestnetXdr()}
+        rpcServer={{ simulateTransaction }}
+      />,
+    );
+
+    const simBtn = screen.getByRole('button', { name: /Simulate Transaction/i });
+
+    fireEvent.click(simBtn);
+    await waitFor(() => {
+      expect(screen.getByText('2 archived ledger entries')).toBeTruthy();
+    });
+
+    fireEvent.click(simBtn);
+    await waitFor(() => {
+      expect(screen.getByText('0.0600000 XLM')).toBeTruthy();
+    });
   });
 });
