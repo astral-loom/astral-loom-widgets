@@ -4,7 +4,10 @@ import { describe, expect, it } from 'vitest';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const pkg = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8')) as {
-  exports: Record<string, string | { import?: { types?: string; default?: string }; require?: { types?: string; default?: string } }>;
+  exports: Record<
+    string,
+    string | { import?: { types?: string; default?: string }; require?: { types?: string; default?: string } }
+  >;
 };
 
 describe('package.json exports', () => {
@@ -12,16 +15,10 @@ describe('package.json exports', () => {
     expect(pkg.exports['./styles.css']).toBe('./dist/index.css');
     expect(pkg.exports['./styles/theme.css']).toBe('./dist/styles/theme.css');
     expect(pkg.exports['./styles/BalanceCard.css']).toBe('./dist/styles/BalanceCard.css');
-    expect(pkg.exports['./styles/TransactionHistory.css']).toBe(
-      './dist/styles/TransactionHistory.css',
-    );
-    expect(pkg.exports['./styles/QRPaymentRequest.css']).toBe(
-      './dist/styles/QRPaymentRequest.css',
-    );
+    expect(pkg.exports['./styles/TransactionHistory.css']).toBe('./dist/styles/TransactionHistory.css');
+    expect(pkg.exports['./styles/QRPaymentRequest.css']).toBe('./dist/styles/QRPaymentRequest.css');
     expect(pkg.exports['./styles/AssetBadge.css']).toBe('./dist/styles/AssetBadge.css');
-    expect(pkg.exports['./styles/SorobanContractUI.css']).toBe(
-      './dist/styles/SorobanContractUI.css',
-    );
+    expect(pkg.exports['./styles/SorobanContractUI.css']).toBe('./dist/styles/SorobanContractUI.css');
   });
 
   it('has matching source CSS files for every modular CSS export and dist files when built', () => {
