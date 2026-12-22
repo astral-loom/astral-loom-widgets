@@ -8,7 +8,11 @@ export type BalanceDirection = 'in' | 'out' | 'incoming' | 'outgoing';
  * Formats a Stellar public key or contract address into a concise screen-reader label,
  * e.g. `"Stellar account starting with GABC and ending with WXYZ"`.
  */
-export function formatAddressForScreenReader(address: string, prefixLen = 4, suffixLen = 4): string {
+export function formatAddressForScreenReader(
+  address: string,
+  prefixLen = 4,
+  suffixLen = 4,
+): string {
   const trimmed = address.trim();
   if (trimmed.length === 0) {
     return 'Empty Stellar account';
