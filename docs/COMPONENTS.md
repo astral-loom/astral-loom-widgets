@@ -9,6 +9,7 @@ import {
   QRPaymentRequest,
   AssetBadge,
   SorobanContractUI,
+  ContractMethodSelector,
 } from 'astral-loom-widgets';
 import 'astral-loom-widgets/styles.css';
 ```
@@ -24,12 +25,29 @@ Shared conventions:
   element's own classes, so composition with utility frameworks works.
 - `network?: 'mainnet' | 'testnet' | 'futurenet'` defaults to `'testnet'` and is
   resolved through `NETWORK_PRESETS` from `src/network.ts`.
-- No widget exposes a callback prop today. Interactions (copy, pagination,
-  simulation) are handled internally and surfaced through `role="status"` /
-  `role="alert"` regions.
+- Most interactions (copy, pagination, simulation) are handled internally and
+  surfaced through `role="status"` / `role="alert"` regions. Widgets with
+  selection callbacks document them in their props below.
 - Every widget is keyboard operable and screen-reader labelled; colours come
   from `--loom-*` tokens so light and dark themes both work. See
   [THEMING.md](./THEMING.md).
+
+## `<ContractMethodSelector />`
+
+Search and browse Soroban contract methods by name, argument, return type, or
+documentation. Methods are grouped into read and write actions. Arrow keys move
+the active option, and Enter selects it.
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `methods` | `ContractMethod[]` | required | Methods to display. Each method includes a `name`, `inputs`, `outputs`, and optional `doc`. |
+| `selectedMethod` | `string` | none | Name of the currently selected method. |
+| `onSelect` | `(methodName: string) => void` | required | Called when the active method is selected. |
+| `className` | `string` | `''` | Optional class appended to the selector root. |
+
+The exported `ContractMethod` type describes each entry in `methods`.
 
 ---
 
@@ -221,6 +239,10 @@ the decoded return value.
 | `contractId` | `string` | none | yes | Soroban contract (`C…`, 56 chars). Validated with `StrKey.isValidContract`. |
 | `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'` | no | Supplies the RPC endpoint and the network passphrase used to build the simulation transaction. |
 | `rpcUrl` | `string` | `NETWORK_PRESETS[network].rpcUrl` | no | Overrides the Soroban RPC endpoint. |
+| `headingLevel` | `number` | `3` | no | Heading level for the contract title. |
+| `initialMethod` | `string` | `''` | no | Prefills the method name input. |
+| `initialArgs` | `string` | `''` | no | Prefills the arguments input. |
+| `sorobanServer` | `rpc.Server` | none | no | Injected Soroban RPC client. |
 | `className` | `string` | `''` | no | Extra class names on the root `.soroban-contract-ui`. |
 
 ### Behavior
@@ -244,6 +266,51 @@ the decoded return value.
 | Simulation error | Error box with the RPC error string |
 | Expired contract state | Error box naming the minimum restore fee in stroops |
 | Successful call | `<pre class="result-box">` with `Simulation Success:` and the decoded value |
+
+---
+
+## `<SignerProgressTracker />`
+
+Shows which signers have signed a (partially signed) transaction envelope, the
+cumulative weight against the required threshold, and hands the XDR off for
+co-signing or submission.
+
+```tsx
+<SignerProgressTracker
+  xdr={partialXdr}
+  network="testnet"
+  signers={[
+    { key: 'G...', weight: 1, label: 'Treasurer' },
+    { key: 'G...', weight: 1, label: 'Director' },
+  ]}
+  requiredWeight={2}
+  onSign={async () => setPartialXdr(await wallet.sign(partialXdr))}
+  onSubmit={(signedXdr) => submitToHorizon(signedXdr)}
+/>
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `xdr` | `string` | none | yes | Base64 transaction envelope, possibly partially signed. |
+| `network` | `NetworkName` | none | yes | Selects the network passphrase used to hash the transaction. |
+| `signers` | `{ key: string; weight: number; label?: string }[]` | none | yes | Signers to track. Duplicate keys count once. |
+| `requiredWeight` | `number` | none | yes | Cumulative weight needed before Submit is enabled. |
+| `onSign` | `() => Promise<void>` | none | no | Renders a Co-sign button. The parent passes the updated `xdr` back. |
+| `onSubmit` | `(xdr: string) => Promise<void>` | none | no | Called with the XDR when the threshold is met and Submit is pressed. |
+| `className` | `string` | `''` | no | Extra class names on the root `.loom-signer-progress`. |
+
+### Behavior
+
+- Each `DecoratedSignature` is verified with Ed25519 against the transaction hash
+  for each listed signer. A matching 4-byte hint without a valid signature does
+  not count.
+- Submit is enabled only when `collectedWeight >= requiredWeight`, `onSubmit` is
+  provided and no action is in flight.
+- Undecodable XDR renders a `role="alert"` message; `onSign`/`onSubmit` failures
+  render the thrown message in a `role="alert"` as well.
+- Styling uses `--loom-*` tokens, so `data-loom-theme="dark"` works unchanged.
 
 ---
 
@@ -316,3 +383,28 @@ it('encodes a SEP-0007 request', () => {
 
 Render widgets inside `<div data-loom-theme="dark">` to snapshot the dark theme,
 and see [THEMING.md](./THEMING.md) for the full token catalog.
+
+
+## `<LoomLocaleProvider />`
+
+Provides locale and translated messages to widgets.
+
+```tsx
+<LoomLocaleProvider locale="en-US">
+  <BalanceCard publicKey={publicKey} />
+</LoomLocaleProvider>
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `children` | `React.ReactNode` | none | yes | Widgets that consume the locale context. |
+| `locale` | `string` | browser locale | no | Locale passed to Intl formatters. |
+| `messages` | `Partial<LoomMessages>` | built-in English | no | Override any subset of the built-in messages. |
+
+### Behavior
+
+- `useLoomLocale()` reads the nearest provider's messages and formatters.
+
+ `fiatCurrency` `headingLevel` `hideZeroBalances` `horizonServer` `maxHeight` `onRowActivate` `priceProvider` `searchable` `showTrustlineLimits` `sortable` `virtualized`

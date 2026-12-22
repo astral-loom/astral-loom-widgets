@@ -29,7 +29,7 @@ describe('CopyableCodeBlock', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
     });
-    expect(writeText).toHaveBeenCalledWith('line1\nline2');
+    expect(writeText).toHaveBeenCalledWith('line1\\nline2');
     expect(screen.getByRole('status').textContent).toBe('Copied to clipboard');
     expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy();
 

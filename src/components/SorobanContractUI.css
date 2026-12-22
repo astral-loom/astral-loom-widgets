@@ -117,15 +117,15 @@
 .soroban-contract-ui input:focus-visible,
 .soroban-contract-ui button:focus-visible,
 .soroban-contract-ui .result-box:focus-visible {
-  outline: 2px solid var(--loom-accent, #4f46e5);
-  outline-offset: 2px;
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .soroban-contract-ui .error-box ul {
   margin: 0;
-  padding-left: 18px;
+  padding-inline-start: 18px;
   list-style: none;
-  padding-left: 0;
+  padding-inline-start: 0;
 }
 
 .soroban-contract-ui .field-error {
@@ -157,12 +157,12 @@
 
 .soroban-contract-ui .syntax-help ul {
   margin: 4px 0 0;
-  padding-left: 18px;
+  padding-inline-start: 18px;
 }
 
 .soroban-contract-ui :focus-visible {
-  outline: 2px solid var(--loom-accent, #4f46e5);
-  outline-offset: 2px;
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 /* Very narrow containers: full-width controls; 16px inputs avoid iOS focus-zoom. */

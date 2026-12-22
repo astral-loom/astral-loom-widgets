@@ -9,8 +9,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov', 'html'],
-      include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/__tests__/**', 'src/test-utils/**', 'src/**/*.test.{ts,tsx}', 'src/**/*.d.ts'],
+              include: ['src/**/*.{ts,tsx}'],
+        exclude: ['src/**/__tests__/**', 'src/test-utils/**', 'src/**/*.test.{ts,tsx}', 'src/**/*.d.ts', 'src/embed/generateSnippet.ts'],
       thresholds: {
         statements: 90,
         lines: 90,

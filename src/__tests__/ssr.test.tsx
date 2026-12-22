@@ -9,9 +9,12 @@ import { QRPaymentRequest } from '../components/QRPaymentRequest';
 import { AssetBadge } from '../components/AssetBadge';
 import { SorobanContractUI } from '../components/SorobanContractUI';
 import { AccountSignerEditor } from '../components/AccountSignerEditor';
+import { SignerProgressTracker } from '../components/SignerProgressTracker';
+import { LoomLocaleProvider } from '../i18n/LoomLocaleProvider';
 import { EmbedGenerator } from '../components/EmbedGenerator';
 import { StellarErrorAlert } from '../components/StellarErrorAlert';
 import { StellarPassphraseBadge } from '../components/StellarPassphraseBadge';
+import { ContractMethodSelector } from '../components/ContractMethodSelector';
 
 /**
  * Valid StrKey values used across the SSR cases. They are hard-coded so the
@@ -70,6 +73,25 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
     ),
   },
   {
+    name: 'SignerProgressTracker',
+    element: (
+      <SignerProgressTracker
+        xdr="not-valid-xdr"
+        network="testnet"
+        signers={[{ key: PUBLIC_KEY, weight: 1 }]}
+        requiredWeight={1}
+      />
+    ),
+  },
+  {
+    name: 'LoomLocaleProvider',
+    element: (
+      <LoomLocaleProvider>
+        <span className="loom-locale-child">hello</span>
+      </LoomLocaleProvider>
+    ),
+  },
+  {
     name: 'EmbedGenerator',
     element: <EmbedGenerator initialWidget="AssetBadge" initialTheme="dark" />,
   },
@@ -80,6 +102,8 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
   {
     name: 'StellarPassphraseBadge',
     element: <StellarPassphraseBadge network="testnet" />,
+    name: 'ContractMethodSelector',
+    element: <ContractMethodSelector methods={[]} onSelect={() => undefined} />,
   },
 ];
 
