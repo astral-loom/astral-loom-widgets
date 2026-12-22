@@ -62,6 +62,7 @@ import * as widgets from '../index';
 import {
   AssetBadge,
   BalanceCard,
+  LoomThemeProvider,
   QRPaymentRequest,
   SorobanContractUI,
   StellarErrorAlert,
@@ -367,6 +368,38 @@ const scenarios: Record<string, Scenario[]> = {
 
         unmount();
         expectNoPendingTimers();
+      },
+    },
+  ],
+
+  LoomThemeProvider: [
+    {
+      name: 'removes its matchMedia listener and leaves no timers on unmount in system mode',
+      run: async () => {
+        const removeEventListener = vi.fn();
+        const originalMatchMedia = window.matchMedia;
+        window.matchMedia = vi.fn().mockReturnValue({
+          matches: false,
+          media: '(prefers-color-scheme: dark)',
+          addEventListener: vi.fn(),
+          removeEventListener,
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        }) as typeof window.matchMedia;
+        try {
+          const { unmount } = render(
+            <LoomThemeProvider theme="system">
+              <span>child</span>
+            </LoomThemeProvider>,
+          );
+          await flushAsync();
+          unmount();
+          expect(removeEventListener).toHaveBeenCalled();
+          expectNoPendingTimers();
+        } finally {
+          window.matchMedia = originalMatchMedia;
+        }
       },
     },
   ],

@@ -245,6 +245,9 @@ the decoded return value.
 | `initialMethod` | `string` | `''` | no | Prefills the method name input. |
 | `initialArgs` | `string` | `''` | no | Prefills the arguments input. |
 | `sorobanServer` | `rpc.Server` | none | no | Injected Soroban RPC client. |
+| `walletAdapter` | `SorobanWalletAdapter` | none | no | Optional wallet with `getPublicKey`, `connect`, and `signTransaction`. When supplied, a Simulate (read) / Execute (write) radio toggle is rendered; execute mode fetches the account with `getAccount`, simulates, assembles with `rpc.assembleTransaction`, signs via the adapter, submits with `sendTransaction`, and polls `getTransaction` until the receipt lands. Without it the widget stays in read-only simulation mode. |
+| `onTxConfirmed` | `(receipt: SorobanTxConfirmedReceipt) => void` | none | no | Called once with `{ hash, ledger, status, returnValue? }` after an executed invocation confirms on-chain. Not called for simulation-only runs or failed receipts. |
+| `initialMode` | `'simulate' \| 'execute'` | `'simulate'` | no | Initial toggle position when a `walletAdapter` is supplied. |
 | `className` | `string` | `''` | no | Extra class names on the root `.soroban-contract-ui`. |
 
 ### Behavior
@@ -258,6 +261,13 @@ the decoded return value.
   serialiser.
 - Both inputs are labelled with `useId()` ids, so the same markup renders on the
   server and on the client.
+- In execute mode the transaction is built from the wallet account returned by
+  `server.getAccount(publicKey)`, simulated, assembled with
+  `rpc.assembleTransaction`, signed with `walletAdapter.signTransaction(tx, network)`,
+  and submitted with `server.sendTransaction`. The widget then polls
+  `server.getTransaction(hash)` until the receipt is `SUCCESS` or `FAILED`,
+  showing the hash, ledger, and decoded return value. Unmounting or switching
+  contract/network aborts in-flight work and stops polling.
 
 ### Error states
 
@@ -268,6 +278,12 @@ the decoded return value.
 | Simulation error | Error box with the RPC error string |
 | Expired contract state | Error box naming the minimum restore fee in stroops |
 | Successful call | `<pre class="result-box">` with `Simulation Success:` and the decoded value |
+| Wallet connection failure | Error box: `Wallet connection failed` |
+| Wallet signing rejection | Error box: `Wallet rejected or failed to sign the transaction` |
+| Network rejects submission | Error box: `Transaction was rejected by the network` |
+| On-chain `FAILED` receipt | Error box: `Transaction failed on-chain`; `onTxConfirmed` is not called |
+| Confirmation timeout | Error box: `Timed out waiting for transaction confirmation` |
+| Confirmed execution | Result box with `Transaction confirmed`, hash, ledger, and decoded return value; `onTxConfirmed` fires once |
 
 ---
 
