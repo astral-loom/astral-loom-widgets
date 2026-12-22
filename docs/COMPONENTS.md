@@ -385,6 +385,121 @@ Render widgets inside `<div data-loom-theme="dark">` to snapshot the dark theme,
 and see [THEMING.md](./THEMING.md) for the full token catalog.
 
 
+## `<AssetSelector />`
+
+Searchable Stellar asset combobox with keyboard navigation, verified badges,
+balances and custom `code:issuer` entry.
+
+```tsx
+<AssetSelector assets={assets} value={asset} onChange={setAsset} allowCustomAsset />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `assets` | `SelectableAsset[]` | none | yes | Assets shown in the list. Each has `code`, optional `issuer`, `name`, `balance` and `verified`. |
+| `value` | `SelectableAsset` | `undefined` | no | Selected asset; its code pre-fills the input. |
+| `onChange` | `(asset: SelectableAsset) => void` | none | yes | Called when the user selects or adds an asset. |
+| `allowCustomAsset` | `boolean` | `false` | no | Shows the custom asset form with issuer validation. |
+| `placeholder` | `string` | `'Search assets…'` | no | Input placeholder text. |
+| `label` | `string` | `'Select asset'` | no | Accessible label for the input. |
+| `disabled` | `boolean` | `false` | no | Disables the input and custom asset submit button. |
+| `className` | `string` | `''` | no | Extra class names on the root element. |
+
+### Behavior
+
+- Filters assets by code, name and issuer as the user types.
+- Supports ArrowUp, ArrowDown, Enter and Escape keyboard navigation.
+- Custom assets require a 1–12 character alphanumeric code and a valid Stellar issuer key.
+
+---
+
+## `<SessionTimeoutNotice />`
+
+Accessible banner or modal shown when the wallet session expires, is
+reconnected or is disconnected.
+
+```tsx
+<SessionTimeoutNotice reason="expired" onReconnect={reconnect} />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `reason` | `'expired' \| 'account-switched' \| 'disconnected'` | none | yes | Session state that triggered the notice. |
+| `previousPublicKey` | `string` | `undefined` | no | Previous account key; shown when the account switched. |
+| `currentPublicKey` | `string` | `undefined` | no | Current account key; shown when the account switched. |
+| `onReconnect` | `() => void \| Promise<void>` | none | yes | Called when the user clicks **Reconnect wallet**. |
+| `onDismiss` | `() => void` | `undefined` | no | Adds a **Dismiss** button and enables Escape to close the modal. |
+| `variant` | `'banner' \| 'modal'` | `'banner'` | no | Inline banner or modal dialog presentation. |
+| `className` | `string` | `''` | no | Extra class names on the notice element. |
+
+### Behavior
+
+- Uses `role="alert"` for banners and `role="alertdialog"` with focus trapping for modals.
+- Truncates account keys and shows reconnect errors in a `role="alert"` message.
+
+---
+
+## `<ClaimableBalancesList />`
+
+Lists Horizon claimable balances for an account with predicate status badges and
+a claim action.
+
+```tsx
+<ClaimableBalancesList publicKey={publicKey} onClaim={claim} />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `publicKey` | `string` | none | yes | Stellar account (`G…`, 56 chars). Validated with `StrKey`. |
+| `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'` | no | Selects the Horizon endpoint from `NETWORK_PRESETS`. |
+| `horizonUrl` | `string` | `NETWORK_PRESETS[network].horizonUrl` | no | Overrides the Horizon endpoint. |
+| `onClaim` | `(balance: ClaimableBalanceItem) => Promise<void>` | `undefined` | no | Shows the **Claim** button and handles the claim action. |
+| `className` | `string` | `''` | no | Extra class names on the root element. |
+
+### Behavior
+
+- Evaluates `abs_before`, `rel_before`, `and`, `or` and `not` claim predicates.
+- Shows **Claimable**, **Locked** or **Expired** status for the current time.
+- Refreshes predicate status every 30 seconds and warns on invalid keys or Horizon errors.
+
+---
+
+## `<LiquidityPoolCard />`
+
+Displays Horizon AMM liquidity pool reserves, fee tier and the user's
+proportional LP share value.
+
+```tsx
+<LiquidityPoolCard poolId={poolId} userShares="2.0000000" onDeposit={deposit} />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `poolId` | `string` | none | yes | 64 hexadecimal character liquidity pool ID. |
+| `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'` | no | Selects the Horizon endpoint from `NETWORK_PRESETS`. |
+| `horizonUrl` | `string` | `NETWORK_PRESETS[network].horizonUrl` | no | Overrides the Horizon endpoint. |
+| `userShares` | `string` | `'0'` | no | LP shares held by the user; overrides the account lookup. |
+| `publicKey` | `string` | `undefined` | no | Stellar account used to look up the user's LP shares. |
+| `onDeposit` | `() => void \| Promise<void>` | `undefined` | no | Shows the **Deposit** button and handles the action. |
+| `onWithdraw` | `() => void \| Promise<void>` | `undefined` | no | Shows the **Withdraw** button and handles the action. |
+| `className` | `string` | `''` | no | Extra class names on the root element. |
+
+### Behavior
+
+- Computes each reserve's proportional underlying amount with `BigInt` arithmetic.
+- Shows the pool fee as a percentage, total shares and user LP shares.
+- Rejects malformed pool IDs and invalid public keys with an alert.
+
+---
+
 ## `<LoomLocaleProvider />`
 
 Provides locale and translated messages to widgets.

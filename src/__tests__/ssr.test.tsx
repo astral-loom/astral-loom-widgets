@@ -13,6 +13,10 @@ import { SignerProgressTracker } from '../components/SignerProgressTracker';
 import { LoomLocaleProvider } from '../i18n/LoomLocaleProvider';
 import { EmbedGenerator } from '../components/EmbedGenerator';
 import { ContractMethodSelector } from '../components/ContractMethodSelector';
+import { AssetSelector } from '../components/AssetSelector';
+import { SessionTimeoutNotice } from '../components/SessionTimeoutNotice';
+import { ClaimableBalancesList } from '../components/ClaimableBalancesList';
+import { LiquidityPoolCard } from '../components/LiquidityPoolCard';
 
 /**
  * Valid StrKey values used across the SSR cases. They are hard-coded so the
@@ -96,6 +100,22 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
   {
     name: 'ContractMethodSelector',
     element: <ContractMethodSelector methods={[]} onSelect={() => undefined} />,
+  },
+  {
+    name: 'AssetSelector',
+    element: <AssetSelector assets={[{ code: 'XLM' }]} onChange={() => undefined} />,
+  },
+  {
+    name: 'SessionTimeoutNotice',
+    element: <SessionTimeoutNotice reason="expired" onReconnect={() => undefined} />,
+  },
+  {
+    name: 'ClaimableBalancesList',
+    element: <ClaimableBalancesList publicKey={PUBLIC_KEY} />,
+  },
+  {
+    name: 'LiquidityPoolCard',
+    element: <LiquidityPoolCard poolId={'a'.repeat(64)} />,
   },
 ];
 
