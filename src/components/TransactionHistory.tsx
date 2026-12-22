@@ -2,7 +2,7 @@ import { cancelOnAbort, withExponentialRetry } from '../utils/retry';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Horizon, StrKey } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName } from '../network';
-import { EmptyState, Heading, Skeleton, StatusBadge, truncateKey } from '../primitives';
+import { EmptyState, Heading, LiveRegion, Skeleton, StatusBadge, truncateKey } from '../primitives';
 import type { HeadingLevel } from '../primitives';
 import { STELLAR_DECIMALS, formatStellarAmount } from '../utils/format';
 import { sanitizeDisplayText } from '../utils/sanitize';
@@ -94,7 +94,6 @@ interface OperationsPage {
 /** Fixed row height used by the virtualized table, in px. */
 const TX_ROW_HEIGHT = 41;
 const DEFAULT_TABLE_MAX_HEIGHT = 480;
-const VIRTUAL_ROW_STYLE: React.CSSProperties = { height: TX_ROW_HEIGHT };
 const COLUMN_COUNT = 5;
 
 /** Horizon amounts always carry seven decimals; keep them, but format exactly. */
@@ -208,6 +207,7 @@ const TxRow = React.memo(function TxRow({
   const rowRefCallback = React.useCallback(
     (el: HTMLTableRowElement | null) => {
       if (refIndex !== undefined && registerRowRef) registerRowRef(refIndex, el);
+      if (el && rowIndex !== undefined) el.style.height = `${TX_ROW_HEIGHT}px`;
     },
     [refIndex, registerRowRef],
   );
@@ -221,7 +221,6 @@ const TxRow = React.memo(function TxRow({
       onFocus={onFocus}
       onKeyDown={onKeyDown}
       onClick={onActivate}
-      style={rowIndex !== undefined ? VIRTUAL_ROW_STYLE : undefined}
     >
       <td>{payment.date}</td>
       <td>
@@ -261,7 +260,13 @@ const TxRow = React.memo(function TxRow({
 function SpacerRow({ height }: { height: number }): React.ReactElement | null {
   if (height <= 0) return null;
   return (
-    <tr className="loom-virtual-spacer" aria-hidden="true" style={{ height }}>
+    <tr
+      className="loom-virtual-spacer"
+      aria-hidden="true"
+      ref={(el) => {
+        if (el) el.style.height = `${height}px`;
+      }}
+    >
       <td colSpan={COLUMN_COUNT} />
     </tr>
   );
@@ -280,7 +285,8 @@ export function TransactionHistory({
   onRowActivate,
 }: TransactionHistoryProps): React.ReactElement {
   const [payments, setPayments] = useState<ProcessedPayment[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
+  const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -297,6 +303,7 @@ export function TransactionHistory({
 
   useEffect(() => {
     setLoadingMore(false);
+    setAnnouncement('');
     nextPageRef.current = null;
 
     if (!publicKey) {
@@ -403,11 +410,15 @@ export function TransactionHistory({
     const signal = signalRef.current;
     if (!signal || !nextPageRef.current || loadingMore) return;
     setLoadingMore(true);
+    setAnnouncement('');
     try {
       const nextPage = await withExponentialRetry(nextPageRef.current, { signal });
       if (signal.aborted) return;
       const more = processOperations(nextPage.records, publicKey);
       setPayments((prev) => [...prev, ...more]);
+      setAnnouncement(
+        more.length === 1 ? '1 more transaction loaded' : `${more.length} more transactions loaded`,
+      );
       nextPageRef.current =
         typeof nextPage.next === 'function' ? nextPage.next.bind(nextPage) : null;
       setHasMore(nextPage.records.length === limit && nextPageRef.current !== null);
@@ -470,10 +481,10 @@ export function TransactionHistory({
 
   if (loading) {
     return (
-      <Skeleton
-        label="Loading transaction history..."
-        className={`loom-tx-history loom-loading ${className}`.trim()}
-      />
+      <div className={`loom-tx-history loom-loading ${className}`.trim()}>
+        <Heading level={headingLevel}>Recent Transactions</Heading>
+        <Skeleton label="Loading transaction history..." />
+      </div>
     );
   }
 
@@ -489,6 +500,7 @@ export function TransactionHistory({
   return (
     <div className={`loom-tx-history ${className}`.trim()}>
       <Heading level={headingLevel}>Recent Transactions</Heading>
+      <LiveRegion message={announcement} />
       {payments.length === 0 ? (
         <EmptyState as="p" className="loom-empty">
           No recent transactions found.
@@ -556,6 +568,8 @@ export function TransactionHistory({
                       payment={payment}
                       refIndex={index}
                       registerRowRef={registerRowRef}
+                      interactive={interactive}
+                      active={currentRow === index}
                       onFocus={interactive ? () => setActiveRow(index) : undefined}
                       onKeyDown={interactive ? (e) => handleRowKeyDown(e, index) : undefined}
                       onActivate={interactive ? () => onRowActivate?.(payment) : undefined}

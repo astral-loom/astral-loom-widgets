@@ -103,6 +103,7 @@ describe('SorobanContractUI', () => {
     fireEvent.click(submitBtn);
 
     const resultBox = await screen.findByText(/123456789012345/);
+    expect(screen.getByRole('status').textContent).toBe('Simulation succeeded');
     expect(resultBox.textContent).toContain('Simulation Success:');
     expect(rpc.lastUrl).toBe('https://soroban-testnet.stellar.org');
 
@@ -129,6 +130,7 @@ describe('SorobanContractUI', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Simulate Invocation' }));
 
     expect((await screen.findByRole('alert')).textContent).toContain('HostError');
+    expect(screen.getByRole('status').textContent).toBe('Simulation failed');
     expect(rpc.lastUrl).toBe('https://mainnet.sorobanrpc.com');
 
     rpc.simulateTransaction.mockResolvedValueOnce({
