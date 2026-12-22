@@ -14,6 +14,8 @@ export const envelope = (amount: string) => new TransactionBuilder(new Account(a
 }).addOperation(Operation.payment({ destination: issuer, asset: Asset.native(), amount }))
   .setTimebounds(0, 1800000000).build().toXDR();
 
+export const poolId = 'ab'.repeat(32);
+
 export const fixtureNames = [
   'BalanceCard',
   'TransactionHistory',
@@ -25,4 +27,10 @@ export const fixtureNames = [
   'EmbedGenerator',
   'ContractMethodSelector',
   'LoomLocaleProvider',
+  'AssetSelector',
+  'SessionTimeoutNotice',
+  'ClaimableBalancesList',
+  'LiquidityPoolCard',
+  'StellarErrorAlert',
+  'StellarPassphraseBadge',
 ] as const;

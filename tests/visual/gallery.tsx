@@ -12,8 +12,14 @@ import {
   EmbedGenerator,
   ContractMethodSelector,
   LoomLocaleProvider,
+  AssetSelector,
+  SessionTimeoutNotice,
+  ClaimableBalancesList,
+  LiquidityPoolCard,
+  StellarErrorAlert,
+  StellarPassphraseBadge,
 } from '../../src/index';
-import { account, issuer, contract, envelope, fixtureNames } from './fixtures';
+import { account, issuer, contract, envelope, fixtureNames, poolId } from './fixtures';
 import './gallery.css';
 
 const noop = () => undefined;
@@ -59,6 +65,18 @@ const examples: Record<(typeof fixtureNames)[number], React.ReactElement> = {
       <AssetBadge assetCode="XLM" />
     </LoomLocaleProvider>
   ),
+  AssetSelector: (
+    <AssetSelector
+      assets={[{ code: 'XLM', name: 'Stellar Lumens' }, { code: 'USDC', issuer, verified: true }]}
+      value={{ code: 'XLM' }}
+      onChange={noop}
+    />
+  ),
+  SessionTimeoutNotice: <SessionTimeoutNotice reason="expired" onReconnect={noop} onDismiss={noop} />,
+  ClaimableBalancesList: <ClaimableBalancesList publicKey={account} horizonUrl={horizon} onClaim={async () => undefined} />,
+  LiquidityPoolCard: <LiquidityPoolCard poolId={poolId} horizonUrl={horizon} userShares="10" onDeposit={noop} onWithdraw={noop} />,
+  StellarErrorAlert: <StellarErrorAlert error={new Error('op_underfunded')} onRetry={noop} onDismiss={noop} />,
+  StellarPassphraseBadge: <StellarPassphraseBadge network="testnet" />,
 };
 
 // Match the public component-coverage convention used by the SSR test.

@@ -1,5 +1,5 @@
 import { test, expect, type Route } from '@playwright/test';
-import { account, issuer, balances, fees, timestamp, fixtureNames } from './fixtures';
+import { account, issuer, balances, fees, timestamp, fixtureNames, poolId } from './fixtures';
 
 const origin = 'http://127.0.0.1:4179';
 const horizon = 'https://horizon-testnet.stellar.org';
@@ -24,6 +24,30 @@ test('widget gallery snapshots and page overflow', async ({ page }, testInfo) =>
       return route.fulfill({ status: 204, headers });
     }
     if (url.origin === horizon && request.method() === 'GET') {
+      if (url.pathname === '/claimable_balances') {
+        return respond(route, {
+          _links: { next: { href: horizon + '/claimable_balances?cursor=1' }, prev: { href: horizon + '/claimable_balances' } },
+          _embedded: { records: [{
+            id: '00000000' + 'ab'.repeat(32),
+            paging_token: '1',
+            amount: '25.0000000',
+            asset: 'native',
+            last_modified_time: timestamp,
+            claimants: [{ destination: account, predicate: 'unconditional' }],
+          }] },
+        });
+      }
+      if (url.pathname === '/liquidity_pools/' + poolId) {
+        return respond(route, {
+          id: poolId,
+          fee_bp: 30,
+          total_shares: '1000.0000000',
+          reserves: [
+            { asset: 'native', amount: '2000.0000000' },
+            { asset: 'USDC:' + issuer, amount: '1000.0000000' },
+          ],
+        });
+      }
       if (url.pathname.endsWith('/operations')) {
         return respond(route, { _links: { next: { href: horizon + '/accounts/' + account + '/operations?cursor=2' }, prev: { href: horizon + '/accounts/' + account + '/operations' } }, _embedded: { records: [
           { id: '1', paging_token: '1', type: 'payment', source_account: issuer, from: issuer, to: account, amount: '12.5000000', asset_type: 'native', created_at: timestamp },
@@ -56,11 +80,17 @@ test('widget gallery snapshots and page overflow', async ({ page }, testInfo) =>
   const theme = testInfo.project.name.replace(/-(desktop|mobile)$/, '');
   await page.goto('/tests/visual/?theme=' + theme);
   const fixtures = page.locator('.fixture');
-  await expect(fixtures).toHaveCount(fixtureNames.length);
+  try {
+    await expect(fixtures).toHaveCount(fixtureNames.length);
+  } catch (error) {
+    throw new Error('Visual gallery did not render. Browser errors: ' + errors.join('; '), { cause: error });
+  }
   for (const name of fixtureNames) await expect(page.getByTestId(name)).toBeVisible();
   await expect(page.getByTestId('BalanceCard')).toContainText('1250.5000000');
   await expect(page.getByTestId('TransactionHistory')).toContainText('12.5000000');
   await expect(page.getByTestId('SignerProgressTracker')).toContainText('0 / 2');
+  await expect(page.getByTestId('ClaimableBalancesList')).toContainText('25.0000000');
+  await expect(page.getByTestId('LiquidityPoolCard')).toContainText('2000.0000000');
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator('html')).toHaveAttribute('data-loom-theme', theme);
@@ -69,7 +99,8 @@ test('widget gallery snapshots and page overflow', async ({ page }, testInfo) =>
   expect(errors).toEqual([]);
   for (const fixture of await fixtures.all()) {
     const name = await fixture.getAttribute('data-testid');
-    await expect(fixture).toHaveScreenshot(name + '.png');
+    // Collect every missing/different snapshot in one run; soft failures still fail the test.
+    await expect.soft(fixture).toHaveScreenshot(name + '.png');
   }
   const simulation = page.getByTestId('SorobanContractUI');
   await simulation.getByRole('button', { name: 'Simulate Invocation' }).click();
