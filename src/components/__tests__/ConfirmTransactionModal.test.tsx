@@ -101,17 +101,13 @@ describe('ConfirmTransactionModal', () => {
     expect(screen.getByText(contract.contractId())).toBeTruthy();
     expect(screen.getByText('42')).toBeTruthy();
     expect(screen.getByText(/Contract invocation: decoded arguments/)).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Confirm' }) as HTMLButtonElement).disabled).toBe(
-      true,
-    );
+    expect(screen.getByRole('button', { name: 'Confirm' })).toHaveProperty('disabled', true);
   });
 
   it('rejects malformed XDR and allows Escape dismissal', () => {
     const { onCancel, onConfirm } = mount('not-valid-xdr');
     expect(screen.getByRole('alert').textContent).toMatch(/Invalid or unsupported/);
-    expect((screen.getByRole('button', { name: 'Confirm' }) as HTMLButtonElement).disabled).toBe(
-      true,
-    );
+    expect(screen.getByRole('button', { name: 'Confirm' })).toHaveProperty('disabled', true);
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(onConfirm).not.toHaveBeenCalled();
@@ -148,9 +144,7 @@ describe('ConfirmTransactionModal', () => {
       />,
     );
     expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(false);
-    expect((screen.getByRole('button', { name: 'Confirm' }) as HTMLButtonElement).disabled).toBe(
-      true,
-    );
+    expect(screen.getByRole('button', { name: 'Confirm' })).toHaveProperty('disabled', true);
   });
   it('traps focus inside the dialog and restores focus when closed', () => {
     const trigger = document.createElement('button');
