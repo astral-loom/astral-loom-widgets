@@ -41,6 +41,10 @@ extra import.
 | `--loom-success-bg` | `#dcfce7` | `#14532d` | Success badge background. |
 | `--loom-danger` | `#b91c1c` | `#f87171` | Error text and error borders. |
 | `--loom-danger-bg` | `#fee2e2` | `#450a0a` | Error box background. |
+| `--loom-warning` | `#92400e` | `#fbbf24` | Warning text and warning badge foreground (WCAG AA on its paired background and on `--loom-bg`/`--loom-surface`). |
+| `--loom-warning-bg` | `#fef3c7` | `#451a03` | Warning badge background. |
+| `--loom-info` | `#1e40af` | `#93c5fd` | Informational text and info badge foreground (WCAG AA on its paired background and on `--loom-bg`/`--loom-surface`). |
+| `--loom-info-bg` | `#dbeafe` | `#172554` | Info badge background. |
 
 ### Shape and typography
 
@@ -48,6 +52,36 @@ extra import.
 | --- | --- | --- | --- |
 | `--loom-radius` | `10px` | inherited | Corner radius of cards, inputs, error boxes. |
 | `--loom-font` | `system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif` | inherited | Base font stack. |
+| `--loom-radius-sm` | `6px` | inherited | Small corner radius for inputs and chips. |
+| `--loom-radius-md` | `8px` | inherited | Medium corner radius for buttons and panels. |
+| `--loom-radius-lg` | `14px` | inherited | Large corner radius for cards and dialogs. |
+| `--loom-font-mono` | `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` | inherited | Monospace stack for keys, amounts, and code. |
+
+### Focus ring
+
+| Token | Light | Dark | Used for |
+| --- | --- | --- | --- |
+| `--loom-focus-ring-width` | `2px` | `2px` | `:focus-visible` outline thickness on every interactive element. |
+| `--loom-focus-ring-offset` | `2px` | `2px` | Gap between the focus outline and the element. |
+| `--loom-focus-ring-color` | `#4f46e5` | `#818cf8` | Focus outline colour (at least 3:1 against `--loom-bg` and `--loom-surface`). |
+
+### Spacing and elevation
+
+| Token | Light | Dark | Used for |
+| --- | --- | --- | --- |
+| `--loom-space-1` | `4px` | inherited | Tightest gap (icon to label). |
+| `--loom-space-2` | `8px` | inherited | Small gap between grouped controls. |
+| `--loom-space-3` | `12px` | inherited | Default vertical rhythm inside cards. |
+| `--loom-space-4` | `16px` | inherited | Card padding and section gaps. |
+| `--loom-space-5` | `24px` | inherited | Panel padding. |
+| `--loom-space-6` | `32px` | inherited | Page-level spacing. |
+| `--loom-shadow-sm` | `0 1px 2px rgb(15 23 42 / 0.06)` | `0 1px 2px rgb(0 0 0 / 0.4)` | Subtle elevation for raised surfaces. |
+| `--loom-shadow-md` | `0 4px 12px rgb(15 23 42 / 0.12)` | `0 4px 12px rgb(0 0 0 / 0.5)` | Elevation for popovers and dialogs. |
+
+The complete typed contract lives in `src/theme/tokens.ts`: `LOOM_THEME_TOKEN_MANIFEST`
+lists every token name and `LOOM_THEME_TOKEN_VALUES` holds the built-in values per
+theme. A unit test keeps the manifest in sync with `src/styles/theme.css`, and the
+warning/info pairs above are verified to meet WCAG AA contrast in both themes.
 
 ## Dark mode
 

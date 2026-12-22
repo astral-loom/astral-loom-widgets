@@ -24,6 +24,17 @@ export {
   sanitizeLoomThemeOverrides,
 } from './theme';
 export type { LoomThemeOverrides, LoomThemeToken } from './theme';
+export {
+  LOOM_THEME_TOKEN_MANIFEST,
+  LOOM_THEME_TOKEN_VALUES,
+  LOOM_LIGHT_THEME_TOKENS,
+  LOOM_DARK_THEME_TOKENS,
+  LOOM_HIGH_CONTRAST_THEME_TOKENS,
+  LOOM_SEMANTIC_TOKENS,
+  LOOM_LAYOUT_TOKENS,
+  isLoomThemeTokenName,
+} from './theme/tokens';
+export type { LoomThemeTokenName } from './theme/tokens';
 export { NETWORK_PRESETS, SIMULATION_SOURCE_ACCOUNT } from './network';
 export type { NetworkName, NetworkPreset } from './network';
 
