@@ -2,7 +2,7 @@ import { cancelOnAbort, withExponentialRetry } from '../utils/retry';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Horizon, StrKey } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName } from '../network';
-import { EmptyState, Heading, Skeleton, StatusBadge, truncateKey } from '../primitives';
+import { EmptyState, Heading, LiveRegion, Skeleton, StatusBadge, truncateKey } from '../primitives';
 import type { HeadingLevel } from '../primitives';
 import { STELLAR_DECIMALS, formatStellarAmount } from '../utils/format';
 import { sanitizeDisplayText } from '../utils/sanitize';
@@ -285,6 +285,7 @@ export function TransactionHistory({
   onRowActivate,
 }: TransactionHistoryProps): React.ReactElement {
   const [payments, setPayments] = useState<ProcessedPayment[]>([]);
+  const [announcement, setAnnouncement] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
@@ -302,6 +303,7 @@ export function TransactionHistory({
 
   useEffect(() => {
     setLoadingMore(false);
+    setAnnouncement('');
     nextPageRef.current = null;
 
     if (!publicKey) {
@@ -408,11 +410,15 @@ export function TransactionHistory({
     const signal = signalRef.current;
     if (!signal || !nextPageRef.current || loadingMore) return;
     setLoadingMore(true);
+    setAnnouncement('');
     try {
       const nextPage = await withExponentialRetry(nextPageRef.current, { signal });
       if (signal.aborted) return;
       const more = processOperations(nextPage.records, publicKey);
       setPayments((prev) => [...prev, ...more]);
+      setAnnouncement(
+        more.length === 1 ? '1 more transaction loaded' : `${more.length} more transactions loaded`,
+      );
       nextPageRef.current =
         typeof nextPage.next === 'function' ? nextPage.next.bind(nextPage) : null;
       setHasMore(nextPage.records.length === limit && nextPageRef.current !== null);
@@ -494,6 +500,7 @@ export function TransactionHistory({
   return (
     <div className={`loom-tx-history ${className}`.trim()}>
       <Heading level={headingLevel}>Recent Transactions</Heading>
+      <LiveRegion message={announcement} />
       {payments.length === 0 ? (
         <EmptyState as="p" className="loom-empty">
           No recent transactions found.

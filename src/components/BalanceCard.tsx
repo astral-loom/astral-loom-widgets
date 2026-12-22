@@ -399,7 +399,12 @@ export function BalanceCard({
       {publicKey && !loading && (
         <div className="loom-balance-key-row">
           <TruncatedKey value={publicKey} className="loom-balance-key" />
-          <CopyButton value={publicKey} className="loom-copy-btn" ariaLabel="Copy public key" />
+          <CopyButton
+            value={publicKey}
+            className="loom-copy-btn"
+            ariaLabel="Copy public key"
+            copySuccessStatus="Public key copied to clipboard"
+          />
         </div>
       )}
       {priceProvider && hasAnyPrice && (
