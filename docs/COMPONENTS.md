@@ -125,6 +125,9 @@ cursor-based pagination.
 | `horizonUrl` | `string` | `NETWORK_PRESETS[network].horizonUrl` | no | Overrides the Horizon endpoint. |
 | `limit` | `number` | `10` | no | Operations fetched per page; also drives the **Load More** cursor. |
 | `className` | `string` | `''` | no | Extra class names on the root `.loom-tx-history`. |
+| `expandableRows` | `boolean` | `false` | no | When true, adds a keyboard-accessible expand toggle per row showing transaction hash, counterparty, source account, asset issuer, paging token, memo, and copy actions. |
+| `enableExport` | `boolean` | `false` | no | When true, renders client-side **Export CSV** and **Export JSON** buttons for the currently loaded transactions. |
+| `exportFilename` | `string` | `stellar-transactions-<prefix>` | no | Optional base filename for CSV/JSON exports (extension is appended automatically and sanitized). |
 
 ### Behavior
 
@@ -171,9 +174,19 @@ Renders a SEP-0007 `web+stellar:pay` payment request as a scannable QR code.
 | `amount` | `string` | `undefined` | no | Positive decimal, max 7 decimal places. Omitted from the URI when absent. |
 | `assetCode` | `string` | `'XLM'` | no | Asset code; blank values fall back to `XLM`. |
 | `assetIssuer` | `string` | `undefined` | for non-native assets | Required (and `StrKey` validated) whenever `assetCode` is not native `XLM`. |
-| `memo` | `string` | `undefined` | no | Encoded as `memo_type=MEMO_TEXT`; rejected above 28 UTF-8 bytes. |
+| `memo` | `string` | `undefined` | no | Optional memo value; validated according to `memoType` (default `MEMO_TEXT`, max 28 UTF-8 bytes). |
+| `memoType` | `'MEMO_TEXT' \| 'MEMO_ID' \| 'MEMO_HASH' \| 'MEMO_RETURN'` | `'MEMO_TEXT'` | no | SEP-0007 memo type encoded as `memo_type` when `memo` is provided. |
+| `msg` | `string` | `undefined` | no | Optional human-readable payer message (max 300 characters per SEP-0007). |
+| `originDomain` | `string` | `undefined` | no | Optional SEP-0007 `origin_domain` (valid domain name, e.g. `pay.example.com`). |
+| `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `undefined` | no | Automatically attaches `network_passphrase` for non-mainnet networks per SEP-0007. |
+| `networkPassphrase` | `string` | `undefined` | no | Explicit `network_passphrase` override in the SEP-0007 URI. |
 | `size` | `number` | `200` | no | QR edge length in pixels. |
 | `className` | `string` | `''` | no | Extra class names on the root `.loom-qr-request`. |
+| `showCopyUri` | `boolean` | `false` | no | When true, renders a **Copy URI** button with live-region feedback. |
+| `showDownload` | `boolean` | `false` | no | When true, renders QR code download button(s) in the configured `downloadFormat`. |
+| `downloadFormat` | `'svg' \| 'png' \| 'both'` | `'svg'` | no | Graphic format(s) offered when `showDownload` is enabled. |
+| `showOpenWalletLink` | `boolean` | `false` | no | When true, renders an **Open in Wallet** `<a href={uri}>` link. |
+| `logoUrl` | `string` | `undefined` | no | Optional HTTPS or same-origin logo URL embedded in the center of the QR code (upgrades error correction to `H`). |
 
 ### Behavior
 
