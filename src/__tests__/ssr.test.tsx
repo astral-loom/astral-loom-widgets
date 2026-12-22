@@ -12,6 +12,8 @@ import { AccountSignerEditor } from '../components/AccountSignerEditor';
 import { SignerProgressTracker } from '../components/SignerProgressTracker';
 import { LoomLocaleProvider } from '../i18n/LoomLocaleProvider';
 import { EmbedGenerator } from '../components/EmbedGenerator';
+import { StellarErrorAlert } from '../components/StellarErrorAlert';
+import { StellarPassphraseBadge } from '../components/StellarPassphraseBadge';
 import { ContractMethodSelector } from '../components/ContractMethodSelector';
 import { AssetSelector } from '../components/AssetSelector';
 import { SessionTimeoutNotice } from '../components/SessionTimeoutNotice';
@@ -96,6 +98,14 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
   {
     name: 'EmbedGenerator',
     element: <EmbedGenerator initialWidget="AssetBadge" initialTheme="dark" />,
+  },
+  {
+    name: 'StellarErrorAlert',
+    element: <StellarErrorAlert error={new Error('SSR-safe error')} />,
+  },
+  {
+    name: 'StellarPassphraseBadge',
+    element: <StellarPassphraseBadge network="testnet" />,
   },
   {
     name: 'ContractMethodSelector',
