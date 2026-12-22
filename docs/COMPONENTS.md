@@ -575,4 +575,37 @@ Provides locale and translated messages to widgets.
 
 - `useLoomLocale()` reads the nearest provider's messages and formatters.
 
+---
+
+## `<LoomThemeProvider />`
+
+Applies a light, dark, system, or high-contrast theme to every widget below
+it, with optional runtime `--loom-*` token overrides and a density hint.
+
+```tsx
+<LoomThemeProvider theme="system" density="comfortable" tokens={{ '--loom-accent': '#ff0066' }}>
+  <BalanceCard publicKey={publicKey} />
+</LoomThemeProvider>
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `children` | `React.ReactNode` | none | yes | Widgets themed by the provider. |
+| `theme` | `'light' \| 'dark' \| 'system' \| 'high-contrast'` | `'light'` | no | Theme applied via `data-loom-theme`; `system` follows `prefers-color-scheme` live. |
+| `tokens` | `Partial<Record<LoomThemeTokenName, string>>` | none | no | Runtime `--loom-*` overrides scoped to the provider wrapper; unknown keys and unsafe values are dropped. |
+| `density` | `'comfortable' \| 'compact'` | `'comfortable'` | no | Exposed as `data-loom-density` for host stylesheets. |
+| `className` | `string` | none | no | Extra class names on the provider wrapper. |
+
+### Behavior
+
+- Sets `data-loom-theme` (resolved) and `data-loom-density` on the wrapper.
+- Applies token overrides with `style.setProperty`, so no inline `style`
+  attribute is rendered and strict-CSP hosts keep working.
+- In `system` mode, listens to `prefers-color-scheme` changes and removes the
+  listener on unmount; without `window.matchMedia` it falls back to `light`.
+- `useLoomTheme()` reads the requested theme, resolved theme, density, and
+  applied tokens from the nearest provider.
+
  `fiatCurrency` `headingLevel` `hideZeroBalances` `horizonServer` `maxHeight` `onRowActivate` `priceProvider` `searchable` `showTrustlineLimits` `sortable` `virtualized`

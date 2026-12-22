@@ -40,4 +40,5 @@ export type { NetworkName, NetworkPreset } from './network';
 
 export * from './i18n/LoomLocaleProvider';
 export type { LoomMessages } from './i18n/defaultMessages';
+export * from './theme/LoomThemeProvider';
 export * from './components/ContractMethodSelector';
