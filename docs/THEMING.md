@@ -201,8 +201,24 @@ For a per-widget override, change the radius and the base font only:
 
 ## High contrast
 
-Two recipes: keep the light surfaces and strengthen the ink, or invert into a
-near-black theme.
+The stylesheet ships a WCAG AAA preset on `[data-loom-theme='high-contrast']`:
+every text/surface pair, button label, status badge, and focus ring meets a
+contrast ratio of at least 7:1 (verified by a unit test). Apply it like any
+other theme, or through `<LoomThemeProvider theme="high-contrast" />`:
+
+```tsx
+<section data-loom-theme="high-contrast">
+  <BalanceCard publicKey={publicKey} />
+</section>
+```
+
+Windows High Contrast Mode is covered by `@media (forced-colors: active)`
+refinements in `theme.css`: borders fall back to `CanvasText`, interactive
+controls keep a `ButtonText` border, and `:focus-visible` outlines use
+`Highlight`, so badges and focus rings stay crisp when the OS remaps colours.
+
+Two further recipes: keep the light surfaces and strengthen the ink, or invert
+into a near-black theme.
 
 ```css
 /* Stronger ink, still light */
