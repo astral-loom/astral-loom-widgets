@@ -211,11 +211,14 @@ describe('TransactionHistory', () => {
     render(<TransactionHistory publicKey={myKey} limit={2} />);
 
     expect(await screen.findAllByTestId('tx-row')).toHaveLength(2);
+    const region = document.querySelector('[aria-live="polite"]');
+    expect(region?.textContent).toBe('');
     const loadMoreBtn = screen.getByRole('button', { name: 'Load More' });
     fireEvent.click(loadMoreBtn);
 
     await waitFor(() => {
       expect(screen.getAllByTestId('tx-row')).toHaveLength(3);
+      expect(region?.textContent).toBe('1 more transaction loaded');
     });
     expect(nextMock).toHaveBeenCalledTimes(1);
   });

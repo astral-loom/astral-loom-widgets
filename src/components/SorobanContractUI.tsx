@@ -12,7 +12,7 @@ import {
   xdr,
 } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName, SIMULATION_SOURCE_ACCOUNT } from '../network';
-import { EmptyState, Heading, truncateKey } from '../primitives';
+import { EmptyState, Heading, LiveRegion, truncateKey } from '../primitives';
 import './SorobanContractUI.css';
 import { interpolate } from '../i18n/defaultMessages';
 import { useLoomLocale } from '../i18n/LoomLocaleProvider';
@@ -73,6 +73,7 @@ export function SorobanContractUI({
   const [method, setMethod] = useState(initialMethod);
   const [argsStr, setArgsStr] = useState(initialArgs);
   const [result, setResult] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [argsInvalid, setArgsInvalid] = useState(false);
@@ -94,6 +95,7 @@ export function SorobanContractUI({
     setLoading(false);
     setError(null);
     setResult(null);
+    setAnnouncement('');
     return () => active.current?.abort();
   }, [contractId, network, rpcUrl]);
 
@@ -123,6 +125,7 @@ export function SorobanContractUI({
     setLoading(true);
     setError(null);
     setResult(null);
+    setAnnouncement('');
 
     try {
       const preset = NETWORK_PRESETS[network];
@@ -136,6 +139,7 @@ export function SorobanContractUI({
         } catch (_parseErr) {
           setArgsInvalid(true);
           setError(messages.invalidArguments);
+          setAnnouncement('Simulation failed');
           return;
         }
       } else {
@@ -177,12 +181,14 @@ export function SorobanContractUI({
         } else {
           setResult(messages.simulationSuccessNoReturn);
         }
+        setAnnouncement('Simulation succeeded');
       } else {
         throw new Error(messages.simulationFailed);
       }
     } catch (err: unknown) {
       if (!signal.aborted) {
         setError(err instanceof Error ? err.message : String(err));
+        setAnnouncement('Simulation failed');
       }
     } finally {
       if (!signal.aborted) {
@@ -274,9 +280,7 @@ export function SorobanContractUI({
       </button>
       {methodEmpty && <span id={hintId}>Enter a method name</span>}
 
-      <span role="status" aria-live="polite">
-        {loading ? messages.simulating : ''}
-      </span>
+      <LiveRegion message={loading ? messages.simulating : announcement} />
 
       {error && (
         <div ref={alertRef} tabIndex={-1} role="alert" id={alertId}>

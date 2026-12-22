@@ -4,10 +4,17 @@ export * from './components/BalanceCard';
 export * from './components/TransactionHistory';
 export * from './components/QRPaymentRequest';
 export * from './components/AssetBadge';
+export * from './components/AssetSelector';
+export * from './components/SessionTimeoutNotice';
+export * from './components/ClaimableBalancesList';
+export * from './components/LiquidityPoolCard';
 export * from './components/SorobanContractUI';
 export * from './components/AccountSignerEditor';
 export * from './components/AccountAvatar';
 export * from './components/SacTokenCard';
+export * from './components/StellarErrorAlert';
+export * from './components/StellarPassphraseBadge';
+export * from './components/SignerProgressTracker';
 export * from './components/EmbedGenerator';
 export * from './embed/generateSnippet';
 export {
@@ -24,3 +31,4 @@ export type { NetworkName, NetworkPreset } from './network';
 
 export * from './i18n/LoomLocaleProvider';
 export type { LoomMessages } from './i18n/defaultMessages';
+export * from './components/ContractMethodSelector';
