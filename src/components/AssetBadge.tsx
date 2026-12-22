@@ -8,7 +8,7 @@ export interface AssetBadgeProps {
   /** The asset code (e.g., 'XLM', 'USDC') */
   assetCode: string;
   /** The asset issuer's public key (omit only for native XLM) */
-  issuer?: string;
+  issuer?: string | undefined;
   /** Optional URL to the asset's icon */
   iconUrl?: string;
   /** Size of the badge */

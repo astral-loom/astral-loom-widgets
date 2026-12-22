@@ -34,6 +34,8 @@
     "test:react-compat": "npm run typecheck && npm run build && npm test",
     "test:coverage": "vitest run --coverage",
     "prepublishOnly": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run build",
+    "test:visual": "playwright test --config=playwright.config.ts",
+    "visual:serve": "vite --config tests/visual/vite.config.ts",
     "test:e2e": "npm run build && node scripts/prepare-e2e-site.mjs && npm --prefix examples/demo-app run build && npm --prefix site run build && playwright test --config=playwright.e2e.config.ts"
   },
   "keywords": [
@@ -77,6 +79,7 @@
     "tsup": "^9.0.0",
     "typescript": "^5.5.4",
     "typescript-eslint": "^8.67.0",
+    "vite": "8.4.4",
     "vitest": "^5.1.2"
   },
   "files": [

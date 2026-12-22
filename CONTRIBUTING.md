@@ -51,6 +51,19 @@ Every widget must be covered by `src/__tests__/strict-mode.test.tsx`.
 3. Verify `lint`, `format:check`, `typecheck`, `test`, and `build` all pass locally.
 4. Submit a Pull Request referencing any related issue (`Closes #<issue>`).
 
+## Visual regression tests (#139)
+
+The Playwright gallery renders the public widgets exported by `src/index.ts` and a locale-provider example. It checks coverage against the public component exports, uses deterministic Horizon and Soroban RPC responses, and blocks unexpected external requests. Chromium runs desktop (1280px) and mobile (375px) snapshots in light, dark and forced-colors high-contrast modes.
+
+```sh
+npm ci
+npx playwright install --with-deps chromium
+npm run test:visual -- --update-snapshots
+npm run test:visual -- --update-snapshots=none
+```
+
+Generate the first baselines on Ubuntu 24.04 using the pinned Playwright browser version, inspect the PNGs under `tests/visual/snapshots/`, and commit the reviewed images. The visual CI workflow uploads candidate baselines when none exist, but deliberately fails until approved snapshots are committed. On subsequent runs it compares against committed snapshots without updating them. Inspect actual, expected and diff images in `test-results/`; never update snapshots just to silence a regression. The gallery checks page overflow without hiding it, and the visual suite supplements rather than replaces the standard CI checks.
+
 ## End-to-end smoke tests (#147)
 
 From the repository root with Node.js 22.12 or newer:

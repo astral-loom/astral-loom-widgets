@@ -1,0 +1,63 @@
+name: Visual regression
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ['test/139-visual-regression']
+  workflow_dispatch:
+    inputs:
+      update_baselines:
+        description: Generate candidate baselines for review
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Generate candidate screenshots
+        if: github.event_name == 'workflow_dispatch' && inputs.update_baselines
+        run: npm run test:visual -- --update-snapshots
+      - name: Verify visual snapshots
+        if: github.event_name != 'workflow_dispatch' || !inputs.update_baselines
+        shell: bash
+        run: |
+          if ! git ls-files 'tests/visual/snapshots/*.png' | grep -q .; then
+            npm run test:visual -- --update-snapshots
+            echo "::error::Review the generated visual-results artifact and commit the initial snapshot baselines."
+            exit 1
+          fi
+          npm run test:visual -- --update-snapshots=none
+      - name: Upload visual results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-results
+          path: |
+            tests/visual/snapshots/
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+      - name: Lint
+        if: always()
+        run: npm run lint
+      - name: Formatting
+        if: always()
+        run: npm run format:check
+      - name: Typecheck
+        if: always()
+        run: npm run typecheck
+      - name: Build
+        if: always()
+        run: npm run build
+      - name: Unit tests
+        if: always()
+        run: npm test
