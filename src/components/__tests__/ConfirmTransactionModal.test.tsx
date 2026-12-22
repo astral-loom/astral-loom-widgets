@@ -33,7 +33,7 @@ function mount(value: string, onConfirm = vi.fn(), onCancel = vi.fn()) {
 describe('ConfirmTransactionModal', () => {
   afterEach(cleanup);
 
-  it('shows payment amount, full addresses, network and exact fee before explicit confirmation', async () => {
+  it('reviews payment details before confirmation', async () => {
     const payment = Operation.payment({ destination, asset: Asset.native(), amount: '12.3456789' });
     const { onConfirm } = mount(envelope([payment]));
     expect(screen.getByRole('dialog')).toBeTruthy();
@@ -48,10 +48,9 @@ describe('ConfirmTransactionModal', () => {
   });
 
   it('requires acknowledgement for account merge, master weight zero and infinite timeout', () => {
-    const operations = [
-      Operation.accountMerge({ destination }),
-      Operation.setOptions({ masterWeight: 0 }),
-    ];
+    const merge = Operation.accountMerge({ destination });
+    const options = Operation.setOptions({ masterWeight: 0 });
+    const operations = [merge, options];
     mount(envelope(operations, true));
     expect(screen.getByText(/Account merge: permanently/)).toBeTruthy();
     expect(screen.getByText(/Master weight 0:/)).toBeTruthy();
@@ -113,12 +112,11 @@ describe('ConfirmTransactionModal', () => {
 
   it('prevents duplicate confirmation while pending and handles failure', async () => {
     let reject!: (reason: Error) => void;
-    const callback = vi.fn(
-      () =>
-        new Promise<void>((_resolve, fail) => {
-          reject = fail;
-        }),
-    );
+    const callback = vi.fn(() => {
+      return new Promise<void>((_resolve, fail) => {
+        reject = fail;
+      });
+    });
     const payment = Operation.payment({ destination, asset: Asset.native(), amount: '1' });
     mount(envelope([payment]), callback);
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
