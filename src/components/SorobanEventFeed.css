@@ -58,8 +58,8 @@
 .loom-event-feed-toggle:focus-visible,
 .loom-event-feed-expand:focus-visible,
 .loom-event-feed-search:focus-visible {
-  outline: 2px solid var(--loom-accent, #4f46e5);
-  outline-offset: 1px;
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-event-feed-search-row {
@@ -165,4 +165,10 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.75rem;
   overflow-x: auto;
+}
+
+
+.loom-event-feed :is(button, input):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }

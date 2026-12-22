@@ -66,7 +66,11 @@ describe('AssetPriceTicker', () => {
     render(<AssetPriceTicker baseAsset={{ code: 'XLM' }} counterAsset={USDC} />);
     expect(await screen.findByText('0.1024')).toBeTruthy();
     expect(screen.getByText(/▲ \+2\.40%/)).toBeTruthy();
-    expect(screen.getByText(/24h vol 1,500 XLM/)).toBeTruthy();
+    expect(
+      screen.getByText(
+        (_, element) => element?.textContent?.replace(/\s+/g, ' ').trim() === '24h vol 1,500 XLM',
+      ),
+    ).toBeTruthy();
   });
 
   it('shows No recent trades for zero-trade pairs', async () => {
@@ -77,9 +81,7 @@ describe('AssetPriceTicker', () => {
 
   it('refreshes on interval and cleans up on unmount', async () => {
     vi.useFakeTimers();
-    const fetchMock = mockFetch([
-      { timestamp: 't1', open: '1', close: '1', base_volume: '10' },
-    ]);
+    const fetchMock = mockFetch([{ timestamp: 't1', open: '1', close: '1', base_volume: '10' }]);
     vi.stubGlobal('fetch', fetchMock);
     const clearIntervalSpy = vi.spyOn(globalThis, 'clearInterval');
     const { unmount } = render(

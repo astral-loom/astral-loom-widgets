@@ -64,6 +64,8 @@ import {
   BalanceCard,
   QRPaymentRequest,
   SorobanContractUI,
+  StellarErrorAlert,
+  StellarPassphraseBadge,
   TransactionHistory,
 } from '../index';
 
@@ -215,7 +217,7 @@ const scenarios: Record<string, Scenario[]> = {
         state.accountCall.mockReturnValue(account.promise);
 
         const { unmount } = render(<BalanceCard publicKey={accountKey} />);
-        expect(screen.getByRole('status')).toBeTruthy();
+        expect(screen.getByText('Loading balances...')).toBeTruthy();
 
         unmount();
         account.resolve({ balances: [{ asset_type: 'native', balance: '1.0000000' }] });
@@ -324,6 +326,44 @@ const scenarios: Record<string, Scenario[]> = {
         );
         fireEvent.error(screen.getByRole('img', { name: 'AQUA' }));
         expect(container.querySelector('.loom-asset-icon-fallback')).toBeTruthy();
+
+        unmount();
+        expectNoPendingTimers();
+      },
+    },
+  ],
+
+  StellarErrorAlert: [
+    {
+      name: 'mounts and unmounts with retry and dismiss actions without scheduling timers',
+      run: async () => {
+        const { unmount } = render(
+          <StellarErrorAlert
+            error={new Error('boom')}
+            onRetry={() => undefined}
+            onDismiss={() => undefined}
+          />,
+        );
+        expect(screen.getByRole('alert')).toBeTruthy();
+
+        unmount();
+        expectNoPendingTimers();
+      },
+    },
+  ],
+
+  StellarPassphraseBadge: [
+    {
+      name: 'clears the copy reset timer when unmounted right after copying',
+      run: async () => {
+        mockClipboard(() => Promise.resolve());
+
+        const { unmount } = render(<StellarPassphraseBadge network="testnet" />);
+        fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Copy passphrase' }));
+        await flushAsync();
+        expect(screen.getByText('Copied!')).toBeTruthy();
+        expect(vi.getTimerCount()).toBe(1);
 
         unmount();
         expectNoPendingTimers();

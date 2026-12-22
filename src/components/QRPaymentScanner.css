@@ -43,7 +43,9 @@
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .loom-qr-scanner-tab:hover:not(:disabled) {
@@ -131,8 +133,8 @@
 .loom-qr-scanner-tab:focus-visible,
 .loom-qr-scanner-btn:focus-visible,
 .loom-qr-scanner-clear:focus-visible {
-  outline: 2px solid var(--loom-accent, #4f46e5);
-  outline-offset: 2px;
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
 
 .loom-qr-scanner-btn {
@@ -247,4 +249,10 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.82rem;
   word-break: break-all;
+}
+
+
+.loom-qr-scanner :is(button, input):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
 }
