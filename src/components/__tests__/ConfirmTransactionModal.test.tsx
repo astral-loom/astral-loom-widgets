@@ -34,7 +34,8 @@ describe('ConfirmTransactionModal', () => {
   afterEach(cleanup);
 
   it('reviews payment details before confirmation', async () => {
-    const payment = Operation.payment({ destination, asset: Asset.native(), amount: '12.3456789' });
+    const amount = '12.3456789';
+    const payment = Operation.payment({ destination, asset: Asset.native(), amount });
     const { onConfirm } = mount(envelope([payment]));
     expect(screen.getByRole('dialog')).toBeTruthy();
     expect(screen.getAllByText(source).length).toBeGreaterThan(0);
@@ -47,7 +48,7 @@ describe('ConfirmTransactionModal', () => {
     await screen.findByText('Confirmation completed.');
   });
 
-  it('requires acknowledgement for account merge, master weight zero and infinite timeout', () => {
+  it('requires acknowledgement for merge, zero master weight and infinite timeout', () => {
     const merge = Operation.accountMerge({ destination });
     const options = Operation.setOptions({ masterWeight: 0 });
     const operations = [merge, options];
@@ -91,8 +92,10 @@ describe('ConfirmTransactionModal', () => {
   });
 
   it('shows contract invocation details and requires acknowledgement', () => {
-    const contract = new Contract('CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC');
-    mount(envelope([contract.call('balance', nativeToScVal(42, { type: 'u32' }))]));
+    const contractId = 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC';
+    const contract = new Contract(contractId);
+    const argument = nativeToScVal(42, { type: 'u32' });
+    mount(envelope([contract.call('balance', argument)]));
     expect(screen.getByText('invokeHostFunction')).toBeTruthy();
     expect(screen.getByText('balance')).toBeTruthy();
     expect(screen.getByText(contract.contractId())).toBeTruthy();
