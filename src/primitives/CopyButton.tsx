@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './primitives.css';
+import { LiveRegion } from './LiveRegion';
 
 export interface CopyButtonProps {
   /** Text value to copy to the clipboard */
@@ -86,9 +87,7 @@ export function CopyButton({
       >
         {copied ? copiedLabel : label}
       </button>
-      <span className="loom-sr-only" role="status" aria-live="polite" aria-atomic="true">
-        {copied ? copySuccessStatus : ''}
-      </span>
+      <LiveRegion message={copied ? copySuccessStatus : ''} />
     </>
   );
 }
