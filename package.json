@@ -35,7 +35,8 @@
     "test:coverage": "vitest run --coverage",
     "prepublishOnly": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run build",
     "test:visual": "playwright test --config=playwright.config.ts",
-    "visual:serve": "vite --config tests/visual/vite.config.ts"
+    "visual:serve": "vite --config tests/visual/vite.config.ts",
+    "test:e2e": "npm run build && node scripts/prepare-e2e-site.mjs && npm --prefix examples/demo-app run build && npm --prefix site run build && playwright test --config=playwright.e2e.config.ts"
   },
   "keywords": [
     "stellar",
