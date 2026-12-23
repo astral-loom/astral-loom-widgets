@@ -123,6 +123,9 @@ cursor-based pagination.
 | `horizonUrl` | `string` | `NETWORK_PRESETS[network].horizonUrl` | no | Overrides the Horizon endpoint. |
 | `limit` | `number` | `10` | no | Operations fetched per page; also drives the **Load More** cursor. |
 | `className` | `string` | `''` | no | Extra class names on the root `.loom-tx-history`. |
+| `expandableRows` | `boolean` | `false` | no | When true, adds a keyboard-accessible expand toggle per row showing transaction hash, counterparty, source account, asset issuer, paging token, memo, and copy actions. |
+| `enableExport` | `boolean` | `false` | no | When true, renders client-side **Export CSV** and **Export JSON** buttons for the currently loaded transactions. |
+| `exportFilename` | `string` | `stellar-transactions-<prefix>` | no | Optional base filename for CSV/JSON exports (extension is appended automatically and sanitized). |
 
 ### Behavior
 
@@ -169,9 +172,19 @@ Renders a SEP-0007 `web+stellar:pay` payment request as a scannable QR code.
 | `amount` | `string` | `undefined` | no | Positive decimal, max 7 decimal places. Omitted from the URI when absent. |
 | `assetCode` | `string` | `'XLM'` | no | Asset code; blank values fall back to `XLM`. |
 | `assetIssuer` | `string` | `undefined` | for non-native assets | Required (and `StrKey` validated) whenever `assetCode` is not native `XLM`. |
-| `memo` | `string` | `undefined` | no | Encoded as `memo_type=MEMO_TEXT`; rejected above 28 UTF-8 bytes. |
+| `memo` | `string` | `undefined` | no | Optional memo value; validated according to `memoType` (default `MEMO_TEXT`, max 28 UTF-8 bytes). |
+| `memoType` | `'MEMO_TEXT' \| 'MEMO_ID' \| 'MEMO_HASH' \| 'MEMO_RETURN'` | `'MEMO_TEXT'` | no | SEP-0007 memo type encoded as `memo_type` when `memo` is provided. |
+| `msg` | `string` | `undefined` | no | Optional human-readable payer message (max 300 characters per SEP-0007). |
+| `originDomain` | `string` | `undefined` | no | Optional SEP-0007 `origin_domain` (valid domain name, e.g. `pay.example.com`). |
+| `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `undefined` | no | Automatically attaches `network_passphrase` for non-mainnet networks per SEP-0007. |
+| `networkPassphrase` | `string` | `undefined` | no | Explicit `network_passphrase` override in the SEP-0007 URI. |
 | `size` | `number` | `200` | no | QR edge length in pixels. |
 | `className` | `string` | `''` | no | Extra class names on the root `.loom-qr-request`. |
+| `showCopyUri` | `boolean` | `false` | no | When true, renders a **Copy URI** button with live-region feedback. |
+| `showDownload` | `boolean` | `false` | no | When true, renders QR code download button(s) in the configured `downloadFormat`. |
+| `downloadFormat` | `'svg' \| 'png' \| 'both'` | `'svg'` | no | Graphic format(s) offered when `showDownload` is enabled. |
+| `showOpenWalletLink` | `boolean` | `false` | no | When true, renders an **Open in Wallet** `<a href={uri}>` link. |
+| `logoUrl` | `string` | `undefined` | no | Optional HTTPS or same-origin logo URL embedded in the center of the QR code (upgrades error correction to `H`). |
 
 ### Behavior
 
@@ -243,6 +256,9 @@ the decoded return value.
 | `initialMethod` | `string` | `''` | no | Prefills the method name input. |
 | `initialArgs` | `string` | `''` | no | Prefills the arguments input. |
 | `sorobanServer` | `rpc.Server` | none | no | Injected Soroban RPC client. |
+| `walletAdapter` | `SorobanWalletAdapter` | none | no | Optional wallet with `getPublicKey`, `connect`, and `signTransaction`. When supplied, a Simulate (read) / Execute (write) radio toggle is rendered; execute mode fetches the account with `getAccount`, simulates, assembles with `rpc.assembleTransaction`, signs via the adapter, submits with `sendTransaction`, and polls `getTransaction` until the receipt lands. Without it the widget stays in read-only simulation mode. |
+| `onTxConfirmed` | `(receipt: SorobanTxConfirmedReceipt) => void` | none | no | Called once with `{ hash, ledger, status, returnValue? }` after an executed invocation confirms on-chain. Not called for simulation-only runs or failed receipts. |
+| `initialMode` | `'simulate' \| 'execute'` | `'simulate'` | no | Initial toggle position when a `walletAdapter` is supplied. |
 | `className` | `string` | `''` | no | Extra class names on the root `.soroban-contract-ui`. |
 
 ### Behavior
@@ -256,6 +272,13 @@ the decoded return value.
   serialiser.
 - Both inputs are labelled with `useId()` ids, so the same markup renders on the
   server and on the client.
+- In execute mode the transaction is built from the wallet account returned by
+  `server.getAccount(publicKey)`, simulated, assembled with
+  `rpc.assembleTransaction`, signed with `walletAdapter.signTransaction(tx, network)`,
+  and submitted with `server.sendTransaction`. The widget then polls
+  `server.getTransaction(hash)` until the receipt is `SUCCESS` or `FAILED`,
+  showing the hash, ledger, and decoded return value. Unmounting or switching
+  contract/network aborts in-flight work and stops polling.
 
 ### Error states
 
@@ -266,6 +289,12 @@ the decoded return value.
 | Simulation error | Error box with the RPC error string |
 | Expired contract state | Error box naming the minimum restore fee in stroops |
 | Successful call | `<pre class="result-box">` with `Simulation Success:` and the decoded value |
+| Wallet connection failure | Error box: `Wallet connection failed` |
+| Wallet signing rejection | Error box: `Wallet rejected or failed to sign the transaction` |
+| Network rejects submission | Error box: `Transaction was rejected by the network` |
+| On-chain `FAILED` receipt | Error box: `Transaction failed on-chain`; `onTxConfirmed` is not called |
+| Confirmation timeout | Error box: `Timed out waiting for transaction confirmation` |
+| Confirmed execution | Result box with `Transaction confirmed`, hash, ledger, and decoded return value; `onTxConfirmed` fires once |
 
 ---
 
@@ -373,6 +402,57 @@ thresholds and hands back the minimal diff to submit.
 
 ---
 
+## `<StellarErrorAlert />`
+
+Turns any raw Stellar, Soroban, Horizon, or wallet error into friendly copy.
+The component never throws and never assumes the input is an `Error` instance.
+On the root element it exposes `data-loom-error-category` and `data-loom-error-code`.
+
+```tsx
+<StellarErrorAlert error={error} onRetry={refetch} onDismiss={clearError} />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `error` | `unknown` | none | yes | Raw error thrown by the Stellar SDK, Horizon, Soroban RPC, or a wallet. |
+| `onRetry` | `() => void` | none | no | Shows a Retry button when provided. |
+| `onDismiss` | `() => void` | none | no | Shows a Dismiss button when provided. |
+| `showTechnicalDetails` | `boolean` | `false` | no | Renders the technical details disclosure expanded on first paint. |
+| `className` | `string` | `''` | no | Extra class names on the root `.loom-error-alert`. |
+
+The exported helpers `explainStellarError(error)` and `safeStringify(value)` can be
+reused outside of the alert for toasts, logs, and tests.
+
+---
+
+## `<StellarPassphraseBadge />`
+
+Shows the configured network, its truncated network ID (SHA-256 of the network
+passphrase), and a details popover with the passphrase, network ID, Horizon URL,
+and Soroban RPC URL. Each value has a copy button.
+
+```tsx
+<StellarPassphraseBadge network="testnet" />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `network` | `NetworkName` | none | yes | Built-in network preset the widget is configured for. |
+| `customPassphrase` | `string` | preset passphrase | no | Overrides the network passphrase for local or private networks. |
+| `horizonUrl` | `string` | preset Horizon URL | no | Overrides the Horizon endpoint. |
+| `rpcUrl` | `string` | preset RPC URL | no | Overrides the Soroban RPC endpoint. |
+| `showDetailsPopover` | `boolean` | `false` | no | Opens the details popover on first paint. |
+| `className` | `string` | `''` | no | Extra class names on the root `.loom-passphrase-badge`. |
+
+When an override is active, the badge shows a `custom` flag and the popover
+includes a warning that the passphrase must match the endpoints.
+
+---
+
 ## Testing recipes
 
 ```tsx
@@ -391,6 +471,121 @@ it('encodes a SEP-0007 request', () => {
 Render widgets inside `<div data-loom-theme="dark">` to snapshot the dark theme,
 and see [THEMING.md](./THEMING.md) for the full token catalog.
 
+
+## `<AssetSelector />`
+
+Searchable Stellar asset combobox with keyboard navigation, verified badges,
+balances and custom `code:issuer` entry.
+
+```tsx
+<AssetSelector assets={assets} value={asset} onChange={setAsset} allowCustomAsset />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `assets` | `SelectableAsset[]` | none | yes | Assets shown in the list. Each has `code`, optional `issuer`, `name`, `balance` and `verified`. |
+| `value` | `SelectableAsset` | `undefined` | no | Selected asset; its code pre-fills the input. |
+| `onChange` | `(asset: SelectableAsset) => void` | none | yes | Called when the user selects or adds an asset. |
+| `allowCustomAsset` | `boolean` | `false` | no | Shows the custom asset form with issuer validation. |
+| `placeholder` | `string` | `'Search assets…'` | no | Input placeholder text. |
+| `label` | `string` | `'Select asset'` | no | Accessible label for the input. |
+| `disabled` | `boolean` | `false` | no | Disables the input and custom asset submit button. |
+| `className` | `string` | `''` | no | Extra class names on the root element. |
+
+### Behavior
+
+- Filters assets by code, name and issuer as the user types.
+- Supports ArrowUp, ArrowDown, Enter and Escape keyboard navigation.
+- Custom assets require a 1–12 character alphanumeric code and a valid Stellar issuer key.
+
+---
+
+## `<SessionTimeoutNotice />`
+
+Accessible banner or modal shown when the wallet session expires, is
+reconnected or is disconnected.
+
+```tsx
+<SessionTimeoutNotice reason="expired" onReconnect={reconnect} />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `reason` | `'expired' \| 'account-switched' \| 'disconnected'` | none | yes | Session state that triggered the notice. |
+| `previousPublicKey` | `string` | `undefined` | no | Previous account key; shown when the account switched. |
+| `currentPublicKey` | `string` | `undefined` | no | Current account key; shown when the account switched. |
+| `onReconnect` | `() => void \| Promise<void>` | none | yes | Called when the user clicks **Reconnect wallet**. |
+| `onDismiss` | `() => void` | `undefined` | no | Adds a **Dismiss** button and enables Escape to close the modal. |
+| `variant` | `'banner' \| 'modal'` | `'banner'` | no | Inline banner or modal dialog presentation. |
+| `className` | `string` | `''` | no | Extra class names on the notice element. |
+
+### Behavior
+
+- Uses `role="alert"` for banners and `role="alertdialog"` with focus trapping for modals.
+- Truncates account keys and shows reconnect errors in a `role="alert"` message.
+
+---
+
+## `<ClaimableBalancesList />`
+
+Lists Horizon claimable balances for an account with predicate status badges and
+a claim action.
+
+```tsx
+<ClaimableBalancesList publicKey={publicKey} onClaim={claim} />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `publicKey` | `string` | none | yes | Stellar account (`G…`, 56 chars). Validated with `StrKey`. |
+| `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'` | no | Selects the Horizon endpoint from `NETWORK_PRESETS`. |
+| `horizonUrl` | `string` | `NETWORK_PRESETS[network].horizonUrl` | no | Overrides the Horizon endpoint. |
+| `onClaim` | `(balance: ClaimableBalanceItem) => Promise<void>` | `undefined` | no | Shows the **Claim** button and handles the claim action. |
+| `className` | `string` | `''` | no | Extra class names on the root element. |
+
+### Behavior
+
+- Evaluates `abs_before`, `rel_before`, `and`, `or` and `not` claim predicates.
+- Shows **Claimable**, **Locked** or **Expired** status for the current time.
+- Refreshes predicate status every 30 seconds and warns on invalid keys or Horizon errors.
+
+---
+
+## `<LiquidityPoolCard />`
+
+Displays Horizon AMM liquidity pool reserves, fee tier and the user's
+proportional LP share value.
+
+```tsx
+<LiquidityPoolCard poolId={poolId} userShares="2.0000000" onDeposit={deposit} />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `poolId` | `string` | none | yes | 64 hexadecimal character liquidity pool ID. |
+| `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'` | no | Selects the Horizon endpoint from `NETWORK_PRESETS`. |
+| `horizonUrl` | `string` | `NETWORK_PRESETS[network].horizonUrl` | no | Overrides the Horizon endpoint. |
+| `userShares` | `string` | `'0'` | no | LP shares held by the user; overrides the account lookup. |
+| `publicKey` | `string` | `undefined` | no | Stellar account used to look up the user's LP shares. |
+| `onDeposit` | `() => void \| Promise<void>` | `undefined` | no | Shows the **Deposit** button and handles the action. |
+| `onWithdraw` | `() => void \| Promise<void>` | `undefined` | no | Shows the **Withdraw** button and handles the action. |
+| `className` | `string` | `''` | no | Extra class names on the root element. |
+
+### Behavior
+
+- Computes each reserve's proportional underlying amount with `BigInt` arithmetic.
+- Shows the pool fee as a percentage, total shares and user LP shares.
+- Rejects malformed pool IDs and invalid public keys with an alert.
+
+---
 
 ## `<LoomLocaleProvider />`
 
@@ -413,5 +608,153 @@ Provides locale and translated messages to widgets.
 ### Behavior
 
 - `useLoomLocale()` reads the nearest provider's messages and formatters.
+
+---
+
+## `<SorobanRestoreBanner />`
+
+Accessible alert banner displaying Soroban state-archival restoration details
+and an optional restore action button when `simulateTransaction()` returns a
+restore preamble.
+
+```tsx
+<SorobanRestoreBanner
+  minResourceFee="2500000"
+  archivedKeysCount={3}
+  onRestore={handleRestore}
+/>
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `minResourceFee` | `string` | none | yes | Estimated restoration resource fee in stroops. |
+| `archivedKeysCount` | `number` | `undefined` | no | Optional count of archived ledger entries to restore. |
+| `onRestore` | `() => Promise<void>` | `undefined` | no | Async callback invoked when the user triggers restoration. |
+| `restoring` | `boolean` | `false` | no | External loading state disabling the restore button. |
+| `error` | `string \| null` | `null` | no | Optional error message displayed when restoration fails. |
+| `className` | `string` | `''` | no | Extra class names on the root element. |
+
+### Behavior
+
+- Formats `minResourceFee` from stroops to 7-decimal XLM using `BigInt` precision.
+- Disables the restore button and sets `aria-busy` while restoration is in progress.
+
+---
+
+## `<SorobanAuthTree />`
+
+Hierarchical WAI-ARIA tree visualizer for Soroban `SorobanAuthorizationEntry`
+invocations, credentials, BigInt-safe arguments, and nested `subInvocations`.
+
+```tsx
+<SorobanAuthTree entries={authEntries} network="testnet" />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `entries` | `(string \| xdr.SorobanAuthorizationEntry)[]` | none | yes | Base64 XDR strings or SDK `SorobanAuthorizationEntry` objects. |
+| `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `undefined` | no | Optional Stellar network badge shown in the header. |
+| `className` | `string` | `''` | no | Extra class names on the root element. |
+
+### Behavior
+
+- Displays `SourceAccount` vs `Address` credentials, signer address, nonce, and signature expiration ledger.
+- Supports keyboard tree navigation (`ArrowRight`, `ArrowLeft`, `ArrowDown`, `ArrowUp`, `Enter`, `Space`) and renders an empty state or alert for malformed entries.
+
+---
+
+## `<ScValTreeViewer />`
+
+Collapsible interactive tree inspector for arbitrarily nested Soroban
+`xdr.ScVal` values with BigInt 128/256-bit support, UTF-8 byte previews, and
+per-node copy buttons.
+
+```tsx
+<ScValTreeViewer value={scVal} defaultExpandDepth={2} showTypes maxDepth={12} />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `xdr.ScVal \| string` | none | yes | SDK `xdr.ScVal` instance or base64-encoded `ScVal` XDR string. |
+| `defaultExpandDepth` | `number` | `2` | no | Default depth to expand branches automatically. |
+| `showTypes` | `boolean` | `true` | no | Whether to display type badges next to each node. |
+| `maxDepth` | `number` | `12` | no | Maximum recursion depth before truncating nested values. |
+| `className` | `string` | `''` | no | Extra class names on the root element. |
+
+### Behavior
+
+- Supports all `ScVal` discriminants, Expand All / Collapse All toolbar actions, and WAI-ARIA keyboard tree navigation.
+- Renders an accessible alert for empty or malformed base64 XDR inputs.
+
+---
+
+## `<TransactionSimulatorCard />`
+
+Paste-any-XDR preflight simulator card for Stellar and Soroban transactions
+that validates base64 `TransactionEnvelope` XDR locally before invoking
+`rpc.Server.simulateTransaction()`.
+
+```tsx
+<TransactionSimulatorCard
+  network="testnet"
+  initialXdr={envelopeXdr}
+  onSimulationSuccess={(sim) => console.log(sim)}
+/>
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | none | yes | Target Stellar network preset. |
+| `rpcUrl` | `string` | `NETWORK_PRESETS[network].rpcUrl` | no | Optional custom Soroban RPC URL. |
+| `initialXdr` | `string` | `''` | no | Optional initial base64 `TransactionEnvelope` XDR string. |
+| `onSimulationSuccess` | `(sim: rpc.Api.SimulateTransactionSuccessResponse) => void` | `undefined` | no | Callback fired when simulation succeeds. |
+| `rpcServer` | `Pick<rpc.Server, 'simulateTransaction'>` | `undefined` | no | Optional injected Soroban RPC server instance. |
+| `className` | `string` | `''` | no | Extra class names on the root element. |
+
+### Behavior
+
+- Renders distinct accessible panels for validation errors, RPC errors, simulation errors, state-archival restore preambles (`<SorobanRestoreBanner />`), and simulation successes (`<ScValTreeViewer />` + `<SorobanAuthTree />` + diagnostic events).
+
+---
+
+## `<LoomThemeProvider />`
+
+Applies a light, dark, system, or high-contrast theme to every widget below
+it, with optional runtime `--loom-*` token overrides and a density hint.
+
+```tsx
+<LoomThemeProvider theme="system" density="comfortable" tokens={{ '--loom-accent': '#ff0066' }}>
+  <BalanceCard publicKey={publicKey} />
+</LoomThemeProvider>
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `children` | `React.ReactNode` | none | yes | Widgets themed by the provider. |
+| `theme` | `'light' \| 'dark' \| 'system' \| 'high-contrast'` | `'light'` | no | Theme applied via `data-loom-theme`; `system` follows `prefers-color-scheme` live. |
+| `tokens` | `Partial<Record<LoomThemeTokenName, string>>` | none | no | Runtime `--loom-*` overrides scoped to the provider wrapper; unknown keys and unsafe values are dropped. |
+| `density` | `'comfortable' \| 'compact'` | `'comfortable'` | no | Exposed as `data-loom-density` for host stylesheets. |
+| `className` | `string` | none | no | Extra class names on the provider wrapper. |
+
+### Behavior
+
+- Sets `data-loom-theme` (resolved) and `data-loom-density` on the wrapper.
+- Applies token overrides with `style.setProperty`, so no inline `style`
+  attribute is rendered and strict-CSP hosts keep working.
+- In `system` mode, listens to `prefers-color-scheme` changes and removes the
+  listener on unmount; without `window.matchMedia` it falls back to `light`.
+- `useLoomTheme()` reads the requested theme, resolved theme, density, and
+  applied tokens from the nearest provider.
+
 
  `fiatCurrency` `headingLevel` `hideZeroBalances` `horizonServer` `maxHeight` `onRowActivate` `priceProvider` `searchable` `showTrustlineLimits` `sortable` `virtualized`

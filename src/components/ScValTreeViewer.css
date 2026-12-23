@@ -1,0 +1,195 @@
+.loom-scval-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: var(--loom-radius, 10px);
+  background-color: var(--loom-bg, #ffffff);
+  color: var(--loom-text, #1a202c);
+  font-family: var(--loom-font, system-ui, sans-serif);
+  font-size: 0.85rem;
+}
+
+.loom-scval-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--loom-border, #e2e8f0);
+}
+
+.loom-scval-toolbar-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.loom-scval-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.loom-scval-toolbar-btn {
+  padding: 4px 10px;
+  min-width: 28px;
+  min-height: 28px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: 6px;
+  background-color: var(--loom-surface, #f8fafc);
+  color: var(--loom-text, #1a202c);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.loom-scval-toolbar-btn:hover {
+  border-color: var(--loom-accent, #4f46e5);
+}
+
+.loom-scval-tree,
+.loom-scval-group {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.loom-scval-group {
+  padding-inline-start: 18px;
+  margin-inline-start: 8px;
+  border-inline-start: 1px solid var(--loom-border, #e2e8f0);
+}
+
+.loom-scval-item {
+  margin-block: 2px;
+  border-radius: 6px;
+}
+
+.loom-scval-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+
+.loom-scval-row:hover {
+  background-color: var(--loom-surface, #f8fafc);
+}
+
+.loom-scval-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background-color: transparent;
+  color: var(--loom-text-muted, #64748b);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.loom-scval-toggle:hover {
+  background-color: var(--loom-surface, #f8fafc);
+  color: var(--loom-text, #1a202c);
+}
+
+.loom-scval-leaf-spacer {
+  display: inline-block;
+  width: 28px;
+  flex-shrink: 0;
+}
+
+.loom-scval-key {
+  font-weight: 600;
+  color: var(--loom-text, #1a202c);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.loom-scval-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background-color: var(--loom-surface, #f8fafc);
+  border: 1px solid var(--loom-border, #e2e8f0);
+  color: var(--loom-accent, #4f46e5);
+}
+
+.loom-scval-badge--error {
+  color: var(--loom-danger, #b91c1c);
+  background-color: var(--loom-danger-bg, #fee2e2);
+}
+
+.loom-scval-badge--bool,
+.loom-scval-badge--void {
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-scval-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  word-break: break-all;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.loom-scval-value--truncated {
+  font-style: italic;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-scval-utf8 {
+  font-size: 0.78rem;
+  color: var(--loom-text-muted, #64748b);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.loom-scval-copy-btn {
+  margin-inline-start: auto;
+  padding: 2px 8px;
+  min-width: 28px;
+  min-height: 28px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: 6px;
+  background-color: var(--loom-surface, #f8fafc);
+  color: var(--loom-text-muted, #64748b);
+  font-family: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.loom-scval-copy-btn:hover {
+  color: var(--loom-text, #1a202c);
+  border-color: var(--loom-accent, #4f46e5);
+}
+
+.loom-scval-error {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background-color: var(--loom-danger-bg, #fee2e2);
+  color: var(--loom-danger, #b91c1c);
+  font-weight: 500;
+}
+
+.loom-scval-viewer :is(button, [role='treeitem']):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loom-scval-viewer,
+  .loom-scval-viewer * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
