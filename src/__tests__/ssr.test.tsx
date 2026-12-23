@@ -19,6 +19,10 @@ import { AssetSelector } from '../components/AssetSelector';
 import { SessionTimeoutNotice } from '../components/SessionTimeoutNotice';
 import { ClaimableBalancesList } from '../components/ClaimableBalancesList';
 import { LiquidityPoolCard } from '../components/LiquidityPoolCard';
+import { SorobanRestoreBanner } from '../components/SorobanRestoreBanner';
+import { SorobanAuthTree } from '../components/SorobanAuthTree';
+import { ScValTreeViewer } from '../components/ScValTreeViewer';
+import { TransactionSimulatorCard } from '../components/TransactionSimulatorCard';
 
 /**
  * Valid StrKey values used across the SSR cases. They are hard-coded so the
@@ -126,6 +130,22 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
   {
     name: 'LiquidityPoolCard',
     element: <LiquidityPoolCard poolId={'a'.repeat(64)} />,
+  },
+  {
+    name: 'SorobanRestoreBanner',
+    element: <SorobanRestoreBanner minResourceFee="250000" archivedKeysCount={2} />,
+  },
+  {
+    name: 'SorobanAuthTree',
+    element: <SorobanAuthTree entries={[]} network="testnet" />,
+  },
+  {
+    name: 'ScValTreeViewer',
+    element: <ScValTreeViewer value="" />,
+  },
+  {
+    name: 'TransactionSimulatorCard',
+    element: <TransactionSimulatorCard network="testnet" />,
   },
 ];
 
