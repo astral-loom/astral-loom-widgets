@@ -1,0 +1,48 @@
+.loom-asset-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 2px 10px;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  background: var(--loom-surface, #f8fafc);
+  color: var(--loom-text-muted, #64748b);
+  font-family: var(--loom-font, system-ui, sans-serif);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.loom-asset-badge-icon {
+  flex: 0 0 auto;
+}
+
+.loom-asset-badge--verified {
+  background: var(--loom-success-bg, #dcfce7);
+  color: var(--loom-success, #15803d);
+}
+
+.loom-asset-badge--unverified {
+  background: var(--loom-danger-bg, #fee2e2);
+  color: var(--loom-danger, #b91c1c);
+}
+
+.loom-asset-badge--native {
+  background: var(--loom-surface, #f8fafc);
+  color: var(--loom-accent, #4f46e5);
+}
+
+.loom-asset-badge--checking {
+  background: var(--loom-surface, #f8fafc);
+  color: var(--loom-text-muted, #64748b);
+}
+
+@media print {
+  .loom-asset-badge {
+    background: #ffffff;
+    color: #000000;
+  }
+}
