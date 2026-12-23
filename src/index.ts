@@ -58,4 +58,4 @@ export * from './components/SorobanRestoreBanner';
 export * from './components/SorobanAuthTree';
 export * from './components/ScValTreeViewer';
 export * from './components/TransactionSimulatorCard';
-export * from './components/ConfirmTransactionModal';
+ param($m) $m.Groups[1].Value.TrimEnd() + "`nexport { AssetVerificationBadge, clearAssetVerificationCache } from './components/AssetVerificationBadge';`nexport type { AssetVerificationBadgeProps, AssetVerificationResult, AssetVerificationFetch, UnverifiedReason } from './components/AssetVerificationBadge';`n" 
