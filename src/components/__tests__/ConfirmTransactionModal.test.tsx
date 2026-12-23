@@ -65,23 +65,23 @@ describe('ConfirmTransactionModal', () => {
   it('displays trustline and path payment fields including asset issuer', () => {
     const asset = new Asset('USDC', destination);
     const operations = [
-    Operation.changeTrust({ asset, limit: '100' }),
-    Operation.pathPaymentStrictSend({
-      sendAsset: Asset.native(),
-      sendAmount: '10',
-      destination,
-      destAsset: asset,
-      destMin: '5',
-      path: [],
-    }),
-    Operation.pathPaymentStrictReceive({
-      sendAsset: Asset.native(),
-      sendMax: '20',
-      destination,
-      destAsset: asset,
-      destAmount: '5',
-      path: [],
-    }),
+      Operation.changeTrust({ asset, limit: '100' }),
+      Operation.pathPaymentStrictSend({
+        sendAsset: Asset.native(),
+        sendAmount: '10',
+        destination,
+        destAsset: asset,
+        destMin: '5',
+        path: [],
+      }),
+      Operation.pathPaymentStrictReceive({
+        sendAsset: Asset.native(),
+        sendMax: '20',
+        destination,
+        destAsset: asset,
+        destAmount: '5',
+        path: [],
+      }),
     ];
     mount(envelope(operations));
     expect(screen.getByText('changeTrust')).toBeTruthy();
