@@ -83,7 +83,11 @@ test('widget gallery snapshots and page overflow', async ({ page }, testInfo) =>
   const theme = testInfo.project.name.replace(/-(desktop|mobile)$/, '');
   await page.goto('/tests/visual/?theme=' + theme);
   const fixtures = page.locator('.fixture');
-  await expect(fixtures).toHaveCount(fixtureNames.length);
+  try {
+    await expect(fixtures).toHaveCount(fixtureNames.length);
+  } catch (error) {
+    throw new Error('Visual gallery did not render. Browser errors: ' + errors.join('; '), { cause: error });
+  }
   for (const name of fixtureNames) await expect(page.getByTestId(name)).toBeVisible();
   await expect(page.getByTestId('BalanceCard')).toContainText('1250.5000000');
   await expect(page.getByTestId('TransactionHistory')).toContainText('12.5000000');
@@ -96,7 +100,8 @@ test('widget gallery snapshots and page overflow', async ({ page }, testInfo) =>
   expect(errors).toEqual([]);
   for (const fixture of await fixtures.all()) {
     const name = await fixture.getAttribute('data-testid');
-    await expect(fixture).toHaveScreenshot(name + '.png');
+    // Collect every missing/different snapshot in one run; soft failures still fail the test.
+    await expect.soft(fixture).toHaveScreenshot(name + '.png');
   }
   const simulation = page.getByTestId('SorobanContractUI');
   await simulation.getByRole('button', { name: 'Simulate Invocation' }).click();
