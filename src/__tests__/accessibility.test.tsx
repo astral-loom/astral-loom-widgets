@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { act, render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { Keypair, StrKey, nativeToScVal } from '@stellar/stellar-sdk';
 import { expectAccessible } from './a11y';
 
@@ -105,7 +105,7 @@ describe.each(THEMES)('Accessibility (WCAG 2.2 AA) — %s theme', (theme) => {
     });
 
     it('passes in populated state', async () => {
-      mocks.accountCall.mockResolvedValueOnce({
+      const account = {
         balances: [
           { asset_type: 'native', balance: '100.5000000' },
           {
@@ -120,9 +120,19 @@ describe.each(THEMES)('Accessibility (WCAG 2.2 AA) — %s theme', (theme) => {
             balance: '5.0000000',
           },
         ],
+      };
+      let resolveAccount!: (value: typeof account) => void;
+      const accountResult = new Promise<typeof account>((resolve) => {
+        resolveAccount = resolve;
       });
+      mocks.accountCall.mockReturnValueOnce(accountResult);
+
       const { container } = renderWithTheme(<BalanceCard publicKey={validKey} />, theme);
-      await screen.findByText('USDC');
+      await act(async () => {
+        resolveAccount(account);
+        await accountResult;
+      });
+      expect(screen.getByText('USDC')).toBeTruthy();
       await expectAccessible(container);
     });
   });

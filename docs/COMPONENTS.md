@@ -9,9 +9,7 @@ import {
   QRPaymentRequest,
   AssetBadge,
   SorobanContractUI,
-  ContractMethodSelector,
-  StellarErrorAlert,
-  StellarPassphraseBadge,
+  SacTokenCard,
 } from 'astral-loom-widgets';
 import 'astral-loom-widgets/styles.css';
 ```
@@ -300,23 +298,18 @@ the decoded return value.
 
 ---
 
-## `<SignerProgressTracker />`
+## `<SacTokenCard />`
 
-Shows which signers have signed a (partially signed) transaction envelope, the
-cumulative weight against the required threshold, and hands the XDR off for
-co-signing or submission.
+Displays Stellar Asset Contract metadata and, when requested, an account's
+balance and spender allowance using Soroban RPC read simulations.
 
 ```tsx
-<SignerProgressTracker
-  xdr={partialXdr}
+<SacTokenCard
+  assetCode="USDC"
+  assetIssuer={issuer}
+  accountAddress={account}
+  spenderAddress={spender}
   network="testnet"
-  signers={[
-    { key: 'G...', weight: 1, label: 'Treasurer' },
-    { key: 'G...', weight: 1, label: 'Director' },
-  ]}
-  requiredWeight={2}
-  onSign={async () => setPartialXdr(await wallet.sign(partialXdr))}
-  onSubmit={(signedXdr) => submitToHorizon(signedXdr)}
 />
 ```
 
@@ -324,24 +317,36 @@ co-signing or submission.
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `xdr` | `string` | none | yes | Base64 transaction envelope, possibly partially signed. |
-| `network` | `NetworkName` | none | yes | Selects the network passphrase used to hash the transaction. |
-| `signers` | `{ key: string; weight: number; label?: string }[]` | none | yes | Signers to track. Duplicate keys count once. |
-| `requiredWeight` | `number` | none | yes | Cumulative weight needed before Submit is enabled. |
-| `onSign` | `() => Promise<void>` | none | no | Renders a Co-sign button. The parent passes the updated `xdr` back. |
-| `onSubmit` | `(xdr: string) => Promise<void>` | none | no | Called with the XDR when the threshold is met and Submit is pressed. |
-| `className` | `string` | `''` | no | Extra class names on the root `.loom-signer-progress`. |
+| `contractId` | `string` | none | one of `contractId` or `assetCode` | Existing SAC contract address, validated with `StrKey.isValidContract`. |
+| `assetCode` | `string` | none | one of `contractId` or `assetCode` | Classic Stellar asset code. Use `XLM` without an issuer for the native asset. |
+| `assetIssuer` | `string` | none | no | Issuer for a classic credit asset; required unless the asset is native XLM. |
+| `accountAddress` | `string` | none | no | Stellar public key. When set, simulates `balance(address)`. |
+| `spenderAddress` | `string` | none | no | Stellar public key. With `accountAddress`, simulates `allowance(accountAddress, spenderAddress)`. |
+| `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'` | no | Selects the SAC ID derivation passphrase and RPC endpoint. |
+| `rpcUrl` | `string` | `NETWORK_PRESETS[network].rpcUrl` | no | Overrides the Soroban RPC endpoint. |
+| `className` | `string` | `''` | no | Extra class names on the root `.loom-sac-token-card`. |
 
 ### Behavior
 
-- Each `DecoratedSignature` is verified with Ed25519 against the transaction hash
-  for each listed signer. A matching 4-byte hint without a valid signature does
-  not count.
-- Submit is enabled only when `collectedWeight >= requiredWeight`, `onSubmit` is
-  provided and no action is in flight.
-- Undecodable XDR renders a `role="alert"` message; `onSign`/`onSubmit` failures
-  render the thrown message in a `role="alert"` as well.
-- Styling uses `--loom-*` tokens, so `data-loom-theme="dark"` works unchanged.
+- Classic assets derive their deterministic SAC address through
+  `Asset.contractId()` for the selected network.
+- Reads `name()`, `symbol()`, `decimals()`, and the optional balance and
+  allowance methods with Soroban `rpc.Server` simulations.
+- Formats `i128` amounts with integer-only `BigInt` decimal scaling and the
+  on-chain decimals value.
+- Simulations are cancelled on unmount or when relevant props change. Status
+  and error messages use live/alert regions for assistive technology.
+- Uses the shared `--loom-*` color tokens and works inside light and dark
+  `data-loom-theme` containers.
+
+### Error states
+
+| Situation | Rendered output |
+| --- | --- |
+| Missing asset identity or conflicting contract/classic asset props | `role="alert"` with an input explanation. |
+| Invalid contract or account address | `role="alert"` with a validation message. |
+| RPC or simulation failure | `role="alert"` with the simulation error. |
+| Read in progress | `role="status"`: `Loading token details…`. |
 
 ---
 

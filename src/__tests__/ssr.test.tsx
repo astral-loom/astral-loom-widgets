@@ -8,6 +8,7 @@ import { TransactionHistory } from '../components/TransactionHistory';
 import { QRPaymentRequest } from '../components/QRPaymentRequest';
 import { AssetBadge } from '../components/AssetBadge';
 import { SorobanContractUI } from '../components/SorobanContractUI';
+import { SacTokenCard } from '../components/SacTokenCard';
 import { AccountSignerEditor } from '../components/AccountSignerEditor';
 import { SignerProgressTracker } from '../components/SignerProgressTracker';
 import { LoomLocaleProvider } from '../i18n/LoomLocaleProvider';
@@ -60,6 +61,7 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
   { name: 'AssetBadge (native)', element: <AssetBadge assetCode="XLM" /> },
   { name: 'AssetBadge (issued)', element: <AssetBadge assetCode="USDC" issuer={ISSUER} /> },
   { name: 'SorobanContractUI', element: <SorobanContractUI contractId={CONTRACT_ID} /> },
+  { name: 'SacTokenCard', element: <SacTokenCard contractId={CONTRACT_ID} /> },
   {
     name: 'AccountSignerEditor',
     element: (

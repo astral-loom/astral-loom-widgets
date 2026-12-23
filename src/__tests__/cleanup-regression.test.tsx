@@ -64,6 +64,7 @@ import {
   BalanceCard,
   LoomThemeProvider,
   QRPaymentRequest,
+  SacTokenCard,
   SorobanContractUI,
   StellarErrorAlert,
   StellarPassphraseBadge,
@@ -291,6 +292,32 @@ const scenarios: Record<string, Scenario[]> = {
           minResourceFee: '100',
           transactionData: {},
           result: { retval: nativeToScVal(1, { type: 'u32' }), auth: [] },
+        });
+        await flushAsync();
+
+        expectNoPendingTimers();
+      },
+    },
+  ],
+
+  SacTokenCard: [
+    {
+      name: 'does not update state after unmounting during a read simulation',
+      run: async () => {
+        const simulation = deferred<unknown>();
+        state.simulate.mockReturnValue(simulation.promise);
+
+        const { unmount } = render(<SacTokenCard contractId={contractId} />);
+        await flushAsync();
+        expect(state.simulate).toHaveBeenCalledTimes(1);
+
+        unmount();
+        simulation.resolve({
+          id: '1',
+          latestLedger: 1,
+          minResourceFee: '100',
+          transactionData: {},
+          result: { retval: nativeToScVal('Test Token', { type: 'string' }), auth: [] },
         });
         await flushAsync();
 
