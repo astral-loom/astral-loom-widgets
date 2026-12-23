@@ -6,14 +6,24 @@ import {
   TransactionHistory,
   QRPaymentRequest,
   AssetBadge,
+  AssetSelector,
+  SessionTimeoutNotice,
+  ClaimableBalancesList,
+  LiquidityPoolCard,
   SorobanContractUI,
   AccountSignerEditor,
+  StellarErrorAlert,
+  StellarPassphraseBadge,
   SignerProgressTracker,
   EmbedGenerator,
   ContractMethodSelector,
   LoomLocaleProvider,
+  SorobanRestoreBanner,
+  SorobanAuthTree,
+  ScValTreeViewer,
+  TransactionSimulatorCard,
 } from '../../src/index';
-import { account, issuer, contract, envelope, fixtureNames } from './fixtures';
+import { account, issuer, contract, poolId, envelope, fixtureNames } from './fixtures';
 import './gallery.css';
 
 const noop = () => undefined;
@@ -28,6 +38,10 @@ const examples: Record<(typeof fixtureNames)[number], React.ReactElement> = {
   TransactionHistory: <TransactionHistory publicKey={account} horizonUrl={horizon} />,
   QRPaymentRequest: <QRPaymentRequest destination={account} amount="12.5" memo="Invoice 42" size={180} />,
   AssetBadge: <AssetBadge assetCode="USDC" issuer={issuer} />,
+  AssetSelector: <AssetSelector assets={[{ code: 'XLM' }, { code: 'USDC', issuer }]} onChange={noop} />,
+  SessionTimeoutNotice: <SessionTimeoutNotice reason="expired" onReconnect={noop} />,
+  ClaimableBalancesList: <ClaimableBalancesList publicKey={account} horizonUrl={horizon} />,
+  LiquidityPoolCard: <LiquidityPoolCard poolId={poolId} horizonUrl={horizon} userShares="10.0000000" />,
   SorobanContractUI: <SorobanContractUI contractId={contract} rpcUrl={rpc} initialMethod="balance" />,
   AccountSignerEditor: (
     <AccountSignerEditor
@@ -36,6 +50,8 @@ const examples: Record<(typeof fixtureNames)[number], React.ReactElement> = {
       onSubmit={noop}
     />
   ),
+  StellarErrorAlert: <StellarErrorAlert error={new Error('Fixture network error')} />,
+  StellarPassphraseBadge: <StellarPassphraseBadge network="testnet" />,
   SignerProgressTracker: (
     <SignerProgressTracker
       xdr={envelope('1')}
@@ -59,6 +75,10 @@ const examples: Record<(typeof fixtureNames)[number], React.ReactElement> = {
       <AssetBadge assetCode="XLM" />
     </LoomLocaleProvider>
   ),
+  SorobanRestoreBanner: <SorobanRestoreBanner minResourceFee="250000" archivedKeysCount={2} />,
+  SorobanAuthTree: <SorobanAuthTree entries={[]} network="testnet" />,
+  ScValTreeViewer: <ScValTreeViewer value="" />,
+  TransactionSimulatorCard: <TransactionSimulatorCard network="testnet" />,
 };
 
 // Match the public component-coverage convention used by the SSR test.
