@@ -575,6 +575,120 @@ Provides locale and translated messages to widgets.
 
 - `useLoomLocale()` reads the nearest provider's messages and formatters.
 
+---
+
+## `<SorobanRestoreBanner />`
+
+Accessible alert banner displaying Soroban state-archival restoration details
+and an optional restore action button when `simulateTransaction()` returns a
+restore preamble.
+
+```tsx
+<SorobanRestoreBanner
+  minResourceFee="2500000"
+  archivedKeysCount={3}
+  onRestore={handleRestore}
+/>
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `minResourceFee` | `string` | none | yes | Estimated restoration resource fee in stroops. |
+| `archivedKeysCount` | `number` | `undefined` | no | Optional count of archived ledger entries to restore. |
+| `onRestore` | `() => Promise<void>` | `undefined` | no | Async callback invoked when the user triggers restoration. |
+| `restoring` | `boolean` | `false` | no | External loading state disabling the restore button. |
+| `error` | `string \| null` | `null` | no | Optional error message displayed when restoration fails. |
+| `className` | `string` | `''` | no | Extra class names on the root element. |
+
+### Behavior
+
+- Formats `minResourceFee` from stroops to 7-decimal XLM using `BigInt` precision.
+- Disables the restore button and sets `aria-busy` while restoration is in progress.
+
+---
+
+## `<SorobanAuthTree />`
+
+Hierarchical WAI-ARIA tree visualizer for Soroban `SorobanAuthorizationEntry`
+invocations, credentials, BigInt-safe arguments, and nested `subInvocations`.
+
+```tsx
+<SorobanAuthTree entries={authEntries} network="testnet" />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `entries` | `(string \| xdr.SorobanAuthorizationEntry)[]` | none | yes | Base64 XDR strings or SDK `SorobanAuthorizationEntry` objects. |
+| `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `undefined` | no | Optional Stellar network badge shown in the header. |
+| `className` | `string` | `''` | no | Extra class names on the root element. |
+
+### Behavior
+
+- Displays `SourceAccount` vs `Address` credentials, signer address, nonce, and signature expiration ledger.
+- Supports keyboard tree navigation (`ArrowRight`, `ArrowLeft`, `ArrowDown`, `ArrowUp`, `Enter`, `Space`) and renders an empty state or alert for malformed entries.
+
+---
+
+## `<ScValTreeViewer />`
+
+Collapsible interactive tree inspector for arbitrarily nested Soroban
+`xdr.ScVal` values with BigInt 128/256-bit support, UTF-8 byte previews, and
+per-node copy buttons.
+
+```tsx
+<ScValTreeViewer value={scVal} defaultExpandDepth={2} showTypes maxDepth={12} />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `xdr.ScVal \| string` | none | yes | SDK `xdr.ScVal` instance or base64-encoded `ScVal` XDR string. |
+| `defaultExpandDepth` | `number` | `2` | no | Default depth to expand branches automatically. |
+| `showTypes` | `boolean` | `true` | no | Whether to display type badges next to each node. |
+| `maxDepth` | `number` | `12` | no | Maximum recursion depth before truncating nested values. |
+| `className` | `string` | `''` | no | Extra class names on the root element. |
+
+### Behavior
+
+- Supports all `ScVal` discriminants, Expand All / Collapse All toolbar actions, and WAI-ARIA keyboard tree navigation.
+- Renders an accessible alert for empty or malformed base64 XDR inputs.
+
+---
+
+## `<TransactionSimulatorCard />`
+
+Paste-any-XDR preflight simulator card for Stellar and Soroban transactions
+that validates base64 `TransactionEnvelope` XDR locally before invoking
+`rpc.Server.simulateTransaction()`.
+
+```tsx
+<TransactionSimulatorCard
+  network="testnet"
+  initialXdr={envelopeXdr}
+  onSimulationSuccess={(sim) => console.log(sim)}
+/>
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | none | yes | Target Stellar network preset. |
+| `rpcUrl` | `string` | `NETWORK_PRESETS[network].rpcUrl` | no | Optional custom Soroban RPC URL. |
+| `initialXdr` | `string` | `''` | no | Optional initial base64 `TransactionEnvelope` XDR string. |
+| `onSimulationSuccess` | `(sim: rpc.Api.SimulateTransactionSuccessResponse) => void` | `undefined` | no | Callback fired when simulation succeeds. |
+| `rpcServer` | `Pick<rpc.Server, 'simulateTransaction'>` | `undefined` | no | Optional injected Soroban RPC server instance. |
+| `className` | `string` | `''` | no | Extra class names on the root element. |
+
+### Behavior
+
+- Renders distinct accessible panels for validation errors, RPC errors, simulation errors, state-archival restore preambles (`<SorobanRestoreBanner />`), and simulation successes (`<ScValTreeViewer />` + `<SorobanAuthTree />` + diagnostic events).
+
  `fiatCurrency` `headingLevel` `hideZeroBalances` `horizonServer` `maxHeight` `onRowActivate` `priceProvider` `searchable` `showTrustlineLimits` `sortable` `virtualized`
 
 ---

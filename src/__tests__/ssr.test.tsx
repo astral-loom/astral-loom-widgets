@@ -10,7 +10,6 @@ import { AssetBadge } from '../components/AssetBadge';
 import { SorobanContractUI } from '../components/SorobanContractUI';
 import { AccountSignerEditor } from '../components/AccountSignerEditor';
 import { SignerProgressTracker } from '../components/SignerProgressTracker';
-import { ConfirmTransactionModal } from '../components/ConfirmTransactionModal';
 import { LoomLocaleProvider } from '../i18n/LoomLocaleProvider';
 import { EmbedGenerator } from '../components/EmbedGenerator';
 import { StellarErrorAlert } from '../components/StellarErrorAlert';
@@ -20,6 +19,11 @@ import { AssetSelector } from '../components/AssetSelector';
 import { SessionTimeoutNotice } from '../components/SessionTimeoutNotice';
 import { ClaimableBalancesList } from '../components/ClaimableBalancesList';
 import { LiquidityPoolCard } from '../components/LiquidityPoolCard';
+import { SorobanRestoreBanner } from '../components/SorobanRestoreBanner';
+import { SorobanAuthTree } from '../components/SorobanAuthTree';
+import { ScValTreeViewer } from '../components/ScValTreeViewer';
+import { TransactionSimulatorCard } from '../components/TransactionSimulatorCard';
+import { ConfirmTransactionModal } from '../components/ConfirmTransactionModal';
 
 /**
  * Valid StrKey values used across the SSR cases. They are hard-coded so the
@@ -89,18 +93,6 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
     ),
   },
   {
-    name: 'ConfirmTransactionModal',
-    element: (
-      <ConfirmTransactionModal
-        isOpen
-        xdr="not-valid-xdr"
-        network="testnet"
-        onConfirm={() => undefined}
-        onCancel={() => undefined}
-      />
-    ),
-  },
-  {
     name: 'LoomLocaleProvider',
     element: (
       <LoomLocaleProvider>
@@ -139,6 +131,34 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
   {
     name: 'LiquidityPoolCard',
     element: <LiquidityPoolCard poolId={'a'.repeat(64)} />,
+  },
+  {
+    name: 'SorobanRestoreBanner',
+    element: <SorobanRestoreBanner minResourceFee="250000" archivedKeysCount={2} />,
+  },
+  {
+    name: 'SorobanAuthTree',
+    element: <SorobanAuthTree entries={[]} network="testnet" />,
+  },
+  {
+    name: 'ScValTreeViewer',
+    element: <ScValTreeViewer value="" />,
+  },
+  {
+    name: 'TransactionSimulatorCard',
+    element: <TransactionSimulatorCard network="testnet" />,
+  },
+  {
+    name: 'ConfirmTransactionModal',
+    element: (
+      <ConfirmTransactionModal
+        isOpen
+        xdr="not-valid-xdr"
+        network="testnet"
+        onConfirm={() => undefined}
+        onCancel={() => undefined}
+      />
+    ),
   },
 ];
 
