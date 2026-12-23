@@ -359,6 +359,29 @@ balance and spender allowance using Soroban RPC read simulations.
 | RPC or simulation failure | `role="alert"` with the simulation error. |
 | Read in progress | `role="status"`: `Loading token details…`. |
 
+---
+
+## `<SignerProgressTracker />`
+
+Displays cryptographically verified signatures for a Stellar transaction and
+tracks their cumulative signer weight against the required threshold.
+
+```tsx
+<SignerProgressTracker
+  xdr={transactionXdr}
+  network="testnet"
+  signers={[
+    { key: alicePublicKey, weight: 2, label: 'Alice' },
+    { key: bobPublicKey, weight: 1, label: 'Bob' },
+  ]}
+  requiredWeight={3}
+  onSign={async () => signTransaction()}
+  onSubmit={async (signedXdr) => submitTransaction(signedXdr)}
+/>
+```
+
+### Props
+
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `xdr` | `string` | none | yes | Base64 transaction envelope, possibly partially signed. |
