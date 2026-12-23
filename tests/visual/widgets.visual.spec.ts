@@ -1,5 +1,5 @@
 import { test, expect, type Route } from '@playwright/test';
-import { account, issuer, balances, fees, timestamp, fixtureNames } from './fixtures';
+import { account, issuer, poolId, balances, fees, timestamp, fixtureNames } from './fixtures';
 
 const origin = 'http://127.0.0.1:4179';
 const horizon = 'https://horizon-testnet.stellar.org';
@@ -31,6 +31,33 @@ test('widget gallery snapshots and page overflow', async ({ page }, testInfo) =>
         ] } });
       }
       if (url.pathname.startsWith('/accounts/')) return respond(route, { id: account, account_id: account, sequence: '100', subentry_count: 1, num_sponsoring: 0, num_sponsored: 0, balances, signers: [], thresholds: { low_threshold: 1, med_threshold: 1, high_threshold: 1 }, flags: {}, _links: {} });
+      if (url.pathname === '/claimable_balances') {
+        return respond(route, {
+          _embedded: {
+            records: [
+              {
+                id: 'cb-1',
+                amount: '25.0000000',
+                asset: 'native',
+                last_modified_time: timestamp,
+                claimants: [{ destination: account, predicate: 'unconditional' }],
+              },
+            ],
+          },
+          _links: { next: { href: horizon + '/claimable_balances?cursor=1' }, prev: { href: horizon + '/claimable_balances' } },
+        });
+      }
+      if (url.pathname.startsWith('/liquidity_pools/')) {
+        return respond(route, {
+          id: poolId,
+          fee_bp: 30,
+          total_shares: '1000.0000000',
+          reserves: [
+            { asset: 'native', amount: '5000.0000000' },
+            { asset: 'USDC:' + issuer, amount: '600.0000000' },
+          ],
+        });
+      }
       if (url.pathname === '/fee_stats') return respond(route, fees);
       if (url.pathname === '/ledgers') return respond(route, { _embedded: { records: [{ sequence: 1000, base_reserve_in_stroops: 5000000 }] }, _links: { next: { href: horizon + '/ledgers?cursor=1000' }, prev: { href: horizon + '/ledgers' } } });
       if (url.pathname === '/trade_aggregations') return respond(route, { _embedded: { records: [{ timestamp: '1768478400000', open: '0.12', close: '0.13', base_volume: '1000' }] } });
