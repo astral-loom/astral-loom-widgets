@@ -14,23 +14,26 @@ export const envelope = (amount: string) => new TransactionBuilder(new Account(a
 }).addOperation(Operation.payment({ destination: issuer, asset: Asset.native(), amount }))
   .setTimebounds(0, 1800000000).build().toXDR();
 
-export const poolId = 'ab'.repeat(32);
-
+export const poolId = 'a'.repeat(64);
 export const fixtureNames = [
   'BalanceCard',
   'TransactionHistory',
   'QRPaymentRequest',
   'AssetBadge',
-  'SorobanContractUI',
-  'AccountSignerEditor',
-  'SignerProgressTracker',
-  'EmbedGenerator',
-  'ContractMethodSelector',
-  'LoomLocaleProvider',
   'AssetSelector',
   'SessionTimeoutNotice',
   'ClaimableBalancesList',
   'LiquidityPoolCard',
+  'SorobanContractUI',
+  'AccountSignerEditor',
   'StellarErrorAlert',
   'StellarPassphraseBadge',
+  'SignerProgressTracker',
+  'EmbedGenerator',
+  'ContractMethodSelector',
+  'LoomLocaleProvider',
+  'SorobanRestoreBanner',
+  'SorobanAuthTree',
+  'ScValTreeViewer',
+  'TransactionSimulatorCard',
 ] as const;
