@@ -1,0 +1,186 @@
+.loom-auth-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: var(--loom-radius, 10px);
+  background-color: var(--loom-bg, #ffffff);
+  color: var(--loom-text, #1a202c);
+  font-family: var(--loom-font, system-ui, sans-serif);
+  font-size: 0.85rem;
+}
+
+.loom-auth-tree-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--loom-border, #e2e8f0);
+}
+
+.loom-auth-tree-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.loom-auth-error {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background-color: var(--loom-danger-bg, #fee2e2);
+  color: var(--loom-danger, #b91c1c);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.loom-auth-root,
+.loom-auth-group {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.loom-auth-group {
+  padding-inline-start: 18px;
+  margin-inline-start: 10px;
+  border-inline-start: 1px solid var(--loom-border, #e2e8f0);
+}
+
+.loom-auth-entry-item,
+.loom-auth-item {
+  margin-block: 4px;
+  border-radius: 8px;
+}
+
+.loom-auth-entry-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background-color: var(--loom-surface, #f8fafc);
+  border: 1px solid var(--loom-border, #e2e8f0);
+}
+
+.loom-auth-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background-color: transparent;
+  color: var(--loom-text-muted, #64748b);
+  cursor: pointer;
+}
+
+.loom-auth-toggle:hover {
+  color: var(--loom-text, #1a202c);
+  background-color: var(--loom-bg, #ffffff);
+}
+
+.loom-auth-leaf-spacer {
+  display: inline-block;
+  width: 28px;
+  flex-shrink: 0;
+}
+
+.loom-auth-signer,
+.loom-auth-contract-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  color: var(--loom-text-muted, #64748b);
+  word-break: break-all;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.loom-auth-meta {
+  font-size: 0.78rem;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-auth-meta code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--loom-text, #1a202c);
+}
+
+.loom-auth-invocation-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  background-color: var(--loom-bg, #ffffff);
+}
+
+.loom-auth-invocation-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.loom-auth-fn-name {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 600;
+  color: var(--loom-accent, #4f46e5);
+}
+
+.loom-auth-sub-count {
+  font-size: 0.74rem;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background-color: var(--loom-surface, #f8fafc);
+  border: 1px solid var(--loom-border, #e2e8f0);
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-auth-args {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-inline-start: 36px;
+  font-size: 0.78rem;
+}
+
+.loom-auth-args-label {
+  font-weight: 600;
+  color: var(--loom-text-muted, #64748b);
+}
+
+.loom-auth-args-list {
+  margin: 0;
+  padding-inline-start: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.loom-auth-arg-item {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  word-break: break-all;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.loom-auth-tree :is(button, [role='treeitem']):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loom-auth-tree,
+  .loom-auth-tree * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
