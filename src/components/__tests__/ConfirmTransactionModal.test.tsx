@@ -22,7 +22,10 @@ function envelope(operations: ReturnType<typeof Operation.payment>[], infinite =
     networkPassphrase: Networks.TESTNET,
   });
   operations.forEach((operation) => builder.addOperation(operation));
-  return builder.setTimeout(infinite ? 0 : 300).build().toXDR();
+  return builder
+    .setTimeout(infinite ? 0 : 300)
+    .build()
+    .toXDR();
 }
 
 function mount(value: string, onConfirm = vi.fn(), onCancel = vi.fn()) {
