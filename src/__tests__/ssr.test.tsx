@@ -13,17 +13,7 @@ import { SignerProgressTracker } from '../components/SignerProgressTracker';
 import { LoomLocaleProvider } from '../i18n/LoomLocaleProvider';
 import { LoomThemeProvider } from '../theme/LoomThemeProvider';
 import { EmbedGenerator } from '../components/EmbedGenerator';
-import { StellarErrorAlert } from '../components/StellarErrorAlert';
-import { StellarPassphraseBadge } from '../components/StellarPassphraseBadge';
-import { ContractMethodSelector } from '../components/ContractMethodSelector';
-import { AssetSelector } from '../components/AssetSelector';
-import { SessionTimeoutNotice } from '../components/SessionTimeoutNotice';
-import { ClaimableBalancesList } from '../components/ClaimableBalancesList';
-import { LiquidityPoolCard } from '../components/LiquidityPoolCard';
-import { SorobanRestoreBanner } from '../components/SorobanRestoreBanner';
-import { SorobanAuthTree } from '../components/SorobanAuthTree';
-import { ScValTreeViewer } from '../components/ScValTreeViewer';
-import { TransactionSimulatorCard } from '../components/TransactionSimulatorCard';
+import { AddressInput } from '../components/AddressInput';
 
 /**
  * Valid StrKey values used across the SSR cases. They are hard-coded so the
@@ -35,6 +25,7 @@ const ISSUER = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
 
 /** Every prop set below is deliberately the smallest valid one for the widget. */
 const cases: Array<{ name: string; element: React.ReactElement }> = [
+  { name: 'AddressInput', element: <AddressInput value={PUBLIC_KEY} /> },
   { name: 'BalanceCard', element: <BalanceCard publicKey={PUBLIC_KEY} /> },
   { name: 'BalanceCard (missing key)', element: <BalanceCard publicKey="" /> },
   { name: 'BalanceCard (invalid key)', element: <BalanceCard publicKey="not-a-key" /> },

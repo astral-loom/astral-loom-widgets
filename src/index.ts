@@ -14,6 +14,7 @@ export * from './components/StellarErrorAlert';
 export * from './components/StellarPassphraseBadge';
 export * from './components/SignerProgressTracker';
 export * from './components/EmbedGenerator';
+export * from './components/AddressInput';
 export * from './embed/generateSnippet';
 export {
   LOOM_THEME_TOKENS,
