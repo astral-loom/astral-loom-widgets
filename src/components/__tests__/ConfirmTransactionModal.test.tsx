@@ -64,27 +64,26 @@ describe('ConfirmTransactionModal', () => {
 
   it('displays trustline and path payment fields including asset issuer', () => {
     const asset = new Asset('USDC', destination);
-    mount(
-      envelope([
-        Operation.changeTrust({ asset, limit: '100' }),
-        Operation.pathPaymentStrictSend({
-          sendAsset: Asset.native(),
-          sendAmount: '10',
-          destination,
-          destAsset: asset,
-          destMin: '5',
-          path: [],
-        }),
-        Operation.pathPaymentStrictReceive({
-          sendAsset: Asset.native(),
-          sendMax: '20',
-          destination,
-          destAsset: asset,
-          destAmount: '5',
-          path: [],
-        }),
-      ]),
-    );
+    const operations = [
+    Operation.changeTrust({ asset, limit: '100' }),
+    Operation.pathPaymentStrictSend({
+      sendAsset: Asset.native(),
+      sendAmount: '10',
+      destination,
+      destAsset: asset,
+      destMin: '5',
+      path: [],
+    }),
+    Operation.pathPaymentStrictReceive({
+      sendAsset: Asset.native(),
+      sendMax: '20',
+      destination,
+      destAsset: asset,
+      destAmount: '5',
+      path: [],
+    }),
+    ];
+    mount(envelope(operations));
     expect(screen.getByText('changeTrust')).toBeTruthy();
     expect(screen.getByText('pathPaymentStrictSend')).toBeTruthy();
     expect(screen.getByText('pathPaymentStrictReceive')).toBeTruthy();
@@ -123,8 +122,8 @@ describe('ConfirmTransactionModal', () => {
     const payment = Operation.payment({ destination, asset: Asset.native(), amount: '1' });
     mount(envelope([payment]), callback);
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
-    const pending = screen.getByRole('button', { name: 'Confirming…' }) as HTMLButtonElement;
-    expect(pending.disabled).toBe(true);
+    const pending = screen.getByRole('button', { name: 'Confirming…' });
+    expect(pending).toHaveProperty('disabled', true);
     fireEvent.click(pending);
     expect(callback).toHaveBeenCalledTimes(1);
     await act(async () => reject(new Error('failure')));

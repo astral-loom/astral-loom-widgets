@@ -21,7 +21,14 @@ jobs:
         run: npx vitest run src/components/__tests__/ConfirmTransactionModal.test.tsx
       - name: Modal formatting
         if: always()
-        run: npx prettier --check src/components/ConfirmTransactionModal.tsx src/components/__tests__/ConfirmTransactionModal.test.tsx
+        run: |
+          npx prettier --check src/components/ConfirmTransactionModal.tsx src/components/__tests__/ConfirmTransactionModal.test.tsx || {
+            for file in src/components/ConfirmTransactionModal.tsx src/components/__tests__/ConfirmTransactionModal.test.tsx; do
+              npx prettier "$file" > "$RUNNER_TEMP/modal-format.tsx"
+              diff -u "$file" "$RUNNER_TEMP/modal-format.tsx" || true
+            done
+            exit 1
+          }
       - name: Lint
         if: always()
         run: npm run lint

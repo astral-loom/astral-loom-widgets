@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { act, render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { act, render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { Keypair, StrKey, nativeToScVal } from '@stellar/stellar-sdk';
 
 const rpc = await vi.hoisted(async () => {
@@ -284,7 +284,7 @@ describe('SorobanContractUI accessibility', () => {
 
     const region = await screen.findByRole('region', { name: 'Simulation result' });
     expect(region.textContent).toContain('Simulation Success');
-    expect(document.activeElement).toBe(region);
+    await waitFor(() => expect(document.activeElement).toBe(region));
   });
 
   it('flags the form busy while simulating and announces it politely', async () => {
