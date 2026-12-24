@@ -55,3 +55,5 @@ export * from './components/SorobanRestoreBanner';
 export * from './components/SorobanAuthTree';
 export * from './components/ScValTreeViewer';
 export * from './components/TransactionSimulatorCard';
+export { AssetVerificationBadge, clearAssetVerificationCache } from './components/AssetVerificationBadge';
+export type { AssetVerificationBadgeProps, AssetVerificationResult, AssetVerificationFetch, UnverifiedReason } from './components/AssetVerificationBadge';
