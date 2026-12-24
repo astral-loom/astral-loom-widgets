@@ -156,6 +156,10 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
     name: 'TransactionSimulatorCard',
     element: <TransactionSimulatorCard network="testnet" />,
   },
+  {
+    name: 'AssetVerificationBadge',
+    element: <widgets.AssetVerificationBadge assetCode="USDC" issuer={PUBLIC_KEY} />,
+  },
 ];
 
 describe('server rendering (no browser globals)', () => {

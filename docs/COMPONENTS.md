@@ -754,6 +754,34 @@ it, with optional runtime `--loom-*` token overrides and a density hint.
 
  `fiatCurrency` `headingLevel` `hideZeroBalances` `horizonServer` `maxHeight` `onRowActivate` `priceProvider` `searchable` `showTrustlineLimits` `sortable` `virtualized`
 
-## AssetVerificationBadge
+## `<AssetVerificationBadge />`
 
-A pill that shows whether an asset issuer is verified. It checks that the issuer account on-chain home_domain points at a stellar.toml that lists the same code and issuer. Shows Verified (domain), Unverified or Native XLM. Results are cached by network:code:issuer and identical lookups share one request. Props: assetCode, issuer, network, horizonUrl, fetchFn, className.
+A pill that shows whether an asset issuer is who it claims to be. It only shows
+**Verified (domain)** when the issuer account's on-chain `home_domain` points at a
+`stellar.toml` that lists a `[[CURRENCIES]]` entry with the same code **and** the same issuer.
+Otherwise it shows **Unverified**, and the native asset shows **Native XLM**.
+
+```tsx
+<AssetVerificationBadge assetCode="USDC" issuer="G..." network="mainnet" />
+```
+
+| Prop        | Type                                              | Default     | Description                                                                 |
+| ----------- | ------------------------------------------------- | ----------- | --------------------------------------------------------------------------- |
+| `assetCode` | `string`                                          | required    | The asset code. `XLM` with no issuer is the native asset.                   |
+| `issuer`    | `string`                                          | none        | The issuer's public key. Omit for native XLM.                               |
+| `network`   | `NetworkName`                                     | `'testnet'` | The network whose Horizon is asked for the issuer account.                  |
+| `horizonUrl`| `string`                                          | preset      | Custom Horizon URL. Overrides the network preset.                           |
+| `fetchFn`   | `(input: string, init?: RequestInit) => Promise<Response>` | `fetch` | Replaces the global `fetch`, for tests, proxies or custom headers.   |
+| `className` | `string`                                          | none        | Extra CSS class for the pill.                                               |
+
+Behaviour:
+
+- A missing `home_domain`, a missing account, a failed `stellar.toml` request, or a
+  `stellar.toml` that does not list the exact code and issuer all render **Unverified**.
+- Results are cached in memory by `network:code:issuer`, and identical lookups made at the
+  same moment share one request. Network failures are not cached. `clearAssetVerificationCache()`
+  empties the cache.
+- `home_domain` is untrusted chain data: only a plain hostname is ever used to build a URL,
+  redirects are refused, and each request times out after eight seconds.
+- The state is always readable as text, never colour alone, and the pill is a polite
+  live region. Colours come from the `--loom-*` tokens, so light and dark themes work.
