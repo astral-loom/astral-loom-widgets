@@ -55,8 +55,37 @@ const HORIZON_URLS: Record<string, string> = {
 
 const REQUEST_TIMEOUT_MS = 8000;
 const MAX_TOML_CHARS = 512 * 1024;
-/** A plain hostname: no scheme, port, path, credentials or IP literal. */
-const DOMAIN_PATTERN = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/;
+/**
+ * A plain lowercase hostname: no scheme, port, path, credentials or IP literal. Checked with
+ * character loops instead of a regular expression so untrusted input cannot make it slow.
+ */
+function isValidHostname(domain: string): boolean {
+  if (domain.length === 0 || domain.length > 253) return false;
+  const labels = domain.split('.');
+  if (labels.length < 2) return false;
+  for (const label of labels) {
+    if (label.length === 0 || label.length > 63) return false;
+    if (label.startsWith('-') || label.endsWith('-')) return false;
+    for (let index = 0; index < label.length; index++) {
+      const code = label.charCodeAt(index);
+      const allowed = (code >= 97 && code <= 122) || (code >= 48 && code <= 57) || code === 45;
+      if (!allowed) return false;
+    }
+  }
+  const tld = labels[labels.length - 1] ?? '';
+  if (tld.length < 2) return false;
+  for (let index = 0; index < tld.length; index++) {
+    const code = tld.charCodeAt(index);
+    if (code < 97 || code > 122) return false;
+  }
+  return true;
+}
+
+function trimTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 47) end--;
+  return value.slice(0, end);
+}
 
 const REASON_TEXT: Record<UnverifiedReason, string> = {
   'invalid-issuer': 'No valid issuer was given for this asset.',
@@ -83,7 +112,7 @@ function defaultFetch(input: string, init?: RequestInit): Promise<Response> {
 
 function resolveBase(network: string, horizonUrl?: string): string {
   const url = horizonUrl?.trim() || HORIZON_URLS[network] || HORIZON_URLS.testnet || '';
-  return url.replace(/\/+$/, '');
+  return trimTrailingSlashes(url);
 }
 
 async function fetchText(
@@ -138,7 +167,7 @@ async function lookup({ assetCode, issuer, base, fetchFn }: LookupParams): Promi
 
   // The home domain is untrusted chain data: only a bare hostname may reach a URL.
   const domain = homeDomain.trim().toLowerCase();
-  if (!DOMAIN_PATTERN.test(domain)) return settled('invalid-home-domain');
+  if (!isValidHostname(domain)) return settled('invalid-home-domain');
 
   let toml: { status: number; text: string };
   try {
