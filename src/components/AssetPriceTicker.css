@@ -42,3 +42,8 @@
   color: var(--loom-text-muted, #64748b);
   font-size: 0.85rem;
 }
+
+:is(a, button, input, select, textarea):focus-visible {
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
+}

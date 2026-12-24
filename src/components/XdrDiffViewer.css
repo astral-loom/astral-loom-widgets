@@ -149,3 +149,8 @@
   white-space: nowrap;
   border: 0;
 }
+
+:is(a, button, input, select, textarea):focus-visible {
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
+}

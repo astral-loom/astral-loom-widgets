@@ -10,6 +10,8 @@ export * from './components/ClaimableBalancesList';
 export * from './components/LiquidityPoolCard';
 export * from './components/SorobanContractUI';
 export * from './components/AccountSignerEditor';
+export * from './components/AccountAvatar';
+export * from './components/SacTokenCard';
 export * from './components/StellarErrorAlert';
 export * from './components/StellarPassphraseBadge';
 export * from './components/SignerProgressTracker';

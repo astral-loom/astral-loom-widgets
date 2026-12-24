@@ -1,0 +1,43 @@
+.loom-account-avatar {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+
+.loom-account-avatar-background {
+  fill: var(--loom-surface, #f8fafc);
+  stroke: var(--loom-border, #e2e8f0);
+  stroke-width: 1;
+}
+
+.loom-account-avatar-muxed-mark {
+  fill: none;
+  stroke: var(--loom-text, #1a202c);
+  stroke-width: 1.2;
+  opacity: 0.65;
+}
+
+.loom-account-avatar-fallback {
+  fill: var(--loom-text-muted, #64748b);
+  font-family: var(--loom-font, system-ui, sans-serif);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.loom-account-avatar-badge circle {
+  fill: var(--loom-bg, #ffffff);
+  stroke: var(--loom-border, #e2e8f0);
+  stroke-width: 1;
+}
+
+.loom-account-avatar-badge text {
+  fill: var(--loom-text, #1a202c);
+  font-family: var(--loom-font, system-ui, sans-serif);
+  font-size: 7px;
+  font-weight: 700;
+}
+
+:is(a, button, input, select, textarea):focus-visible {
+  outline: var(--loom-focus-ring-width) solid var(--loom-focus-ring-color);
+  outline-offset: var(--loom-focus-ring-offset);
+}

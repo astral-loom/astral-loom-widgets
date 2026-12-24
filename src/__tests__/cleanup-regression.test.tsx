@@ -60,10 +60,12 @@ vi.mock('@stellar/stellar-sdk', async (importOriginal) => {
 
 import * as widgets from '../index';
 import {
+  AccountAvatar,
   AssetBadge,
   BalanceCard,
   LoomThemeProvider,
   QRPaymentRequest,
+  SacTokenCard,
   SorobanContractUI,
   StellarErrorAlert,
   StellarPassphraseBadge,
@@ -299,6 +301,32 @@ const scenarios: Record<string, Scenario[]> = {
     },
   ],
 
+  SacTokenCard: [
+    {
+      name: 'does not update state after unmounting during a read simulation',
+      run: async () => {
+        const simulation = deferred<unknown>();
+        state.simulate.mockReturnValue(simulation.promise);
+
+        const { unmount } = render(<SacTokenCard contractId={contractId} />);
+        await flushAsync();
+        expect(state.simulate).toHaveBeenCalledTimes(1);
+
+        unmount();
+        simulation.resolve({
+          id: '1',
+          latestLedger: 1,
+          minResourceFee: '100',
+          transactionData: {},
+          result: { retval: nativeToScVal('Test Token', { type: 'string' }), auth: [] },
+        });
+        await flushAsync();
+
+        expectNoPendingTimers();
+      },
+    },
+  ],
+
   QRPaymentRequest: [
     {
       name: 'mounts and unmounts a SEP-0007 request without scheduling timers',
@@ -327,6 +355,20 @@ const scenarios: Record<string, Scenario[]> = {
         );
         fireEvent.error(screen.getByRole('img', { name: 'AQUA' }));
         expect(container.querySelector('.loom-asset-icon-fallback')).toBeTruthy();
+
+        unmount();
+        expectNoPendingTimers();
+      },
+    },
+  ],
+  AccountAvatar: [
+    {
+      name: 'renders and unmounts without scheduling timers',
+      run: async () => {
+        const { unmount } = render(<AccountAvatar address={accountKey} />);
+        expect(
+          screen.getByRole('img', { name: `Stellar account avatar for ${accountKey}` }),
+        ).toBeTruthy();
 
         unmount();
         expectNoPendingTimers();
