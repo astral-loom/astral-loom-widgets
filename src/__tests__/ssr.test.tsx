@@ -169,23 +169,7 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
     element: <TransactionSimulatorCard network="testnet" />,
   },
   {
-    name: 'ConfirmTransactionModal',
-    element: (
-      <ConfirmTransactionModal
-        isOpen
-        xdr="not-valid-xdr"
-        network="testnet"
-        onConfirm={() => undefined}
-        onCancel={() => undefined}
-      />
-    ),
-  },
-  {
-    name: 'WalletConnectButton',
-    element: (
-      <WalletConnectButton adapter={{ connect: async () => '', getPublicKey: async () => null }} />
-    ),
-  },
+ param($m) $m.Groups[1].Value.TrimEnd() + "`n  },`n  {`n" + $m.Groups[2].Value.TrimEnd() + "`n"   },
 ];
 
 describe('server rendering (no browser globals)', () => {

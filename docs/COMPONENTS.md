@@ -855,3 +855,15 @@ A pill that shows whether an asset issuer is who it claims to be. It only shows 
 | horizonUrl | string | preset | Custom Horizon URL. Overrides the network preset. |
 | fetchFn | (input, init?) => Promise<Response> | fetch | Replaces the global fetch, for tests, proxies or custom headers. |
 | className | string | none | Extra CSS class for the pill. |
+## `<AssetVerificationBadge />`
+
+A pill that shows whether an asset issuer is who it claims to be. It only shows **Verified (domain)** when the issuer account's on-chain home_domain points at a stellar.toml that lists a [[CURRENCIES]] entry with the same code and the same issuer. Otherwise it shows **Unverified**, and the native asset shows **Native XLM**.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| assetCode | string | required | The asset code. XLM with no issuer is the native asset. |
+| issuer | string | none | The issuer's public key. Omit for native XLM. |
+| network | NetworkName | 'testnet' | The network whose Horizon is asked for the issuer account. |
+| horizonUrl | string | preset | Custom Horizon URL. Overrides the network preset. |
+| fetchFn | (input, init?) => Promise<Response> | fetch | Replaces the global fetch, for tests, proxies or custom headers. |
+| className | string | none | Extra CSS class for the pill. |
