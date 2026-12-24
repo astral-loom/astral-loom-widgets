@@ -11,6 +11,7 @@ import { SorobanContractUI } from '../components/SorobanContractUI';
 import { AccountSignerEditor } from '../components/AccountSignerEditor';
 import { SignerProgressTracker } from '../components/SignerProgressTracker';
 import { LoomLocaleProvider } from '../i18n/LoomLocaleProvider';
+import { LoomThemeProvider } from '../theme/LoomThemeProvider';
 import { EmbedGenerator } from '../components/EmbedGenerator';
 import { StellarErrorAlert } from '../components/StellarErrorAlert';
 import { StellarPassphraseBadge } from '../components/StellarPassphraseBadge';
@@ -98,6 +99,14 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
       <LoomLocaleProvider>
         <span className="loom-locale-child">hello</span>
       </LoomLocaleProvider>
+    ),
+  },
+  {
+    name: 'LoomThemeProvider',
+    element: (
+      <LoomThemeProvider theme="system">
+        <span className="loom-theme-child">hello</span>
+      </LoomThemeProvider>
     ),
   },
   {

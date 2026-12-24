@@ -32,6 +32,7 @@ export const fixtureNames = [
   'EmbedGenerator',
   'ContractMethodSelector',
   'LoomLocaleProvider',
+  'LoomThemeProvider',
   'SorobanRestoreBanner',
   'SorobanAuthTree',
   'ScValTreeViewer',

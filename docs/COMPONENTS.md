@@ -125,6 +125,9 @@ cursor-based pagination.
 | `horizonUrl` | `string` | `NETWORK_PRESETS[network].horizonUrl` | no | Overrides the Horizon endpoint. |
 | `limit` | `number` | `10` | no | Operations fetched per page; also drives the **Load More** cursor. |
 | `className` | `string` | `''` | no | Extra class names on the root `.loom-tx-history`. |
+| `expandableRows` | `boolean` | `false` | no | When true, adds a keyboard-accessible expand toggle per row showing transaction hash, counterparty, source account, asset issuer, paging token, memo, and copy actions. |
+| `enableExport` | `boolean` | `false` | no | When true, renders client-side **Export CSV** and **Export JSON** buttons for the currently loaded transactions. |
+| `exportFilename` | `string` | `stellar-transactions-<prefix>` | no | Optional base filename for CSV/JSON exports (extension is appended automatically and sanitized). |
 
 ### Behavior
 
@@ -171,9 +174,19 @@ Renders a SEP-0007 `web+stellar:pay` payment request as a scannable QR code.
 | `amount` | `string` | `undefined` | no | Positive decimal, max 7 decimal places. Omitted from the URI when absent. |
 | `assetCode` | `string` | `'XLM'` | no | Asset code; blank values fall back to `XLM`. |
 | `assetIssuer` | `string` | `undefined` | for non-native assets | Required (and `StrKey` validated) whenever `assetCode` is not native `XLM`. |
-| `memo` | `string` | `undefined` | no | Encoded as `memo_type=MEMO_TEXT`; rejected above 28 UTF-8 bytes. |
+| `memo` | `string` | `undefined` | no | Optional memo value; validated according to `memoType` (default `MEMO_TEXT`, max 28 UTF-8 bytes). |
+| `memoType` | `'MEMO_TEXT' \| 'MEMO_ID' \| 'MEMO_HASH' \| 'MEMO_RETURN'` | `'MEMO_TEXT'` | no | SEP-0007 memo type encoded as `memo_type` when `memo` is provided. |
+| `msg` | `string` | `undefined` | no | Optional human-readable payer message (max 300 characters per SEP-0007). |
+| `originDomain` | `string` | `undefined` | no | Optional SEP-0007 `origin_domain` (valid domain name, e.g. `pay.example.com`). |
+| `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `undefined` | no | Automatically attaches `network_passphrase` for non-mainnet networks per SEP-0007. |
+| `networkPassphrase` | `string` | `undefined` | no | Explicit `network_passphrase` override in the SEP-0007 URI. |
 | `size` | `number` | `200` | no | QR edge length in pixels. |
 | `className` | `string` | `''` | no | Extra class names on the root `.loom-qr-request`. |
+| `showCopyUri` | `boolean` | `false` | no | When true, renders a **Copy URI** button with live-region feedback. |
+| `showDownload` | `boolean` | `false` | no | When true, renders QR code download button(s) in the configured `downloadFormat`. |
+| `downloadFormat` | `'svg' \| 'png' \| 'both'` | `'svg'` | no | Graphic format(s) offered when `showDownload` is enabled. |
+| `showOpenWalletLink` | `boolean` | `false` | no | When true, renders an **Open in Wallet** `<a href={uri}>` link. |
+| `logoUrl` | `string` | `undefined` | no | Optional HTTPS or same-origin logo URL embedded in the center of the QR code (upgrades error correction to `H`). |
 
 ### Behavior
 
@@ -245,6 +258,9 @@ the decoded return value.
 | `initialMethod` | `string` | `''` | no | Prefills the method name input. |
 | `initialArgs` | `string` | `''` | no | Prefills the arguments input. |
 | `sorobanServer` | `rpc.Server` | none | no | Injected Soroban RPC client. |
+| `walletAdapter` | `SorobanWalletAdapter` | none | no | Optional wallet with `getPublicKey`, `connect`, and `signTransaction`. When supplied, a Simulate (read) / Execute (write) radio toggle is rendered; execute mode fetches the account with `getAccount`, simulates, assembles with `rpc.assembleTransaction`, signs via the adapter, submits with `sendTransaction`, and polls `getTransaction` until the receipt lands. Without it the widget stays in read-only simulation mode. |
+| `onTxConfirmed` | `(receipt: SorobanTxConfirmedReceipt) => void` | none | no | Called once with `{ hash, ledger, status, returnValue? }` after an executed invocation confirms on-chain. Not called for simulation-only runs or failed receipts. |
+| `initialMode` | `'simulate' \| 'execute'` | `'simulate'` | no | Initial toggle position when a `walletAdapter` is supplied. |
 | `className` | `string` | `''` | no | Extra class names on the root `.soroban-contract-ui`. |
 
 ### Behavior
@@ -258,6 +274,13 @@ the decoded return value.
   serialiser.
 - Both inputs are labelled with `useId()` ids, so the same markup renders on the
   server and on the client.
+- In execute mode the transaction is built from the wallet account returned by
+  `server.getAccount(publicKey)`, simulated, assembled with
+  `rpc.assembleTransaction`, signed with `walletAdapter.signTransaction(tx, network)`,
+  and submitted with `server.sendTransaction`. The widget then polls
+  `server.getTransaction(hash)` until the receipt is `SUCCESS` or `FAILED`,
+  showing the hash, ledger, and decoded return value. Unmounting or switching
+  contract/network aborts in-flight work and stops polling.
 
 ### Error states
 
@@ -268,6 +291,12 @@ the decoded return value.
 | Simulation error | Error box with the RPC error string |
 | Expired contract state | Error box naming the minimum restore fee in stroops |
 | Successful call | `<pre class="result-box">` with `Simulation Success:` and the decoded value |
+| Wallet connection failure | Error box: `Wallet connection failed` |
+| Wallet signing rejection | Error box: `Wallet rejected or failed to sign the transaction` |
+| Network rejects submission | Error box: `Transaction was rejected by the network` |
+| On-chain `FAILED` receipt | Error box: `Transaction failed on-chain`; `onTxConfirmed` is not called |
+| Confirmation timeout | Error box: `Timed out waiting for transaction confirmation` |
+| Confirmed execution | Result box with `Transaction confirmed`, hash, ledger, and decoded return value; `onTxConfirmed` fires once |
 
 ---
 
@@ -688,6 +717,40 @@ that validates base64 `TransactionEnvelope` XDR locally before invoking
 ### Behavior
 
 - Renders distinct accessible panels for validation errors, RPC errors, simulation errors, state-archival restore preambles (`<SorobanRestoreBanner />`), and simulation successes (`<ScValTreeViewer />` + `<SorobanAuthTree />` + diagnostic events).
+
+---
+
+## `<LoomThemeProvider />`
+
+Applies a light, dark, system, or high-contrast theme to every widget below
+it, with optional runtime `--loom-*` token overrides and a density hint.
+
+```tsx
+<LoomThemeProvider theme="system" density="comfortable" tokens={{ '--loom-accent': '#ff0066' }}>
+  <BalanceCard publicKey={publicKey} />
+</LoomThemeProvider>
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `children` | `React.ReactNode` | none | yes | Widgets themed by the provider. |
+| `theme` | `'light' \| 'dark' \| 'system' \| 'high-contrast'` | `'light'` | no | Theme applied via `data-loom-theme`; `system` follows `prefers-color-scheme` live. |
+| `tokens` | `Partial<Record<LoomThemeTokenName, string>>` | none | no | Runtime `--loom-*` overrides scoped to the provider wrapper; unknown keys and unsafe values are dropped. |
+| `density` | `'comfortable' \| 'compact'` | `'comfortable'` | no | Exposed as `data-loom-density` for host stylesheets. |
+| `className` | `string` | none | no | Extra class names on the provider wrapper. |
+
+### Behavior
+
+- Sets `data-loom-theme` (resolved) and `data-loom-density` on the wrapper.
+- Applies token overrides with `style.setProperty`, so no inline `style`
+  attribute is rendered and strict-CSP hosts keep working.
+- In `system` mode, listens to `prefers-color-scheme` changes and removes the
+  listener on unmount; without `window.matchMedia` it falls back to `light`.
+- `useLoomTheme()` reads the requested theme, resolved theme, density, and
+  applied tokens from the nearest provider.
+
 
  `fiatCurrency` `headingLevel` `hideZeroBalances` `horizonServer` `maxHeight` `onRowActivate` `priceProvider` `searchable` `showTrustlineLimits` `sortable` `virtualized`
 

@@ -24,11 +24,32 @@ export {
   sanitizeLoomThemeOverrides,
 } from './theme';
 export type { LoomThemeOverrides, LoomThemeToken } from './theme';
+export {
+  LOOM_THEME_TOKEN_MANIFEST,
+  LOOM_THEME_TOKEN_VALUES,
+  LOOM_LIGHT_THEME_TOKENS,
+  LOOM_DARK_THEME_TOKENS,
+  LOOM_HIGH_CONTRAST_THEME_TOKENS,
+  LOOM_SEMANTIC_TOKENS,
+  LOOM_LAYOUT_TOKENS,
+  isLoomThemeTokenName,
+} from './theme/tokens';
+export type { LoomThemeTokenName } from './theme/tokens';
 export { NETWORK_PRESETS, SIMULATION_SOURCE_ACCOUNT } from './network';
 export type { NetworkName, NetworkPreset } from './network';
+export {
+  neutralizeCsvFormula,
+  escapeCsvField,
+  serializeTransactionsToCsv,
+  serializeTransactionsToJson,
+  sanitizeExportFilename,
+  triggerBlobDownload,
+} from './utils/export';
+export type { ExportableTransactionRecord } from './utils/export';
 
 export * from './i18n/LoomLocaleProvider';
 export type { LoomMessages } from './i18n/defaultMessages';
+export * from './theme/LoomThemeProvider';
 export * from './components/ContractMethodSelector';
 export * from './components/SorobanRestoreBanner';
 export * from './components/SorobanAuthTree';

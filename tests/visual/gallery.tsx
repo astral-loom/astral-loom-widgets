@@ -18,6 +18,7 @@ import {
   EmbedGenerator,
   ContractMethodSelector,
   LoomLocaleProvider,
+  LoomThemeProvider,
   SorobanRestoreBanner,
   SorobanAuthTree,
   ScValTreeViewer,
@@ -91,6 +92,11 @@ const examples: Record<(typeof fixtureNames)[number], React.ReactElement> = {
     <LoomLocaleProvider locale="en-US">
       <AssetBadge assetCode="XLM" />
     </LoomLocaleProvider>
+  ),
+  LoomThemeProvider: (
+    <LoomThemeProvider theme={theme === 'high-contrast' ? 'high-contrast' : theme}>
+      <AssetBadge assetCode="XLM" />
+    </LoomThemeProvider>
   ),
   SorobanRestoreBanner: <SorobanRestoreBanner minResourceFee="250000" archivedKeysCount={2} />,
   SorobanAuthTree: <SorobanAuthTree entries={[]} network="testnet" />,
