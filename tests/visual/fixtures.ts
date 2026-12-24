@@ -37,4 +37,5 @@ export const fixtureNames = [
   'SorobanAuthTree',
   'ScValTreeViewer',
   'TransactionSimulatorCard',
+  'ConfirmTransactionModal',
 ] as const;

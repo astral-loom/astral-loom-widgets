@@ -24,6 +24,7 @@ import { SorobanRestoreBanner } from '../components/SorobanRestoreBanner';
 import { SorobanAuthTree } from '../components/SorobanAuthTree';
 import { ScValTreeViewer } from '../components/ScValTreeViewer';
 import { TransactionSimulatorCard } from '../components/TransactionSimulatorCard';
+import { ConfirmTransactionModal } from '../components/ConfirmTransactionModal';
 
 /**
  * Valid StrKey values used across the SSR cases. They are hard-coded so the
@@ -155,6 +156,18 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
   {
     name: 'TransactionSimulatorCard',
     element: <TransactionSimulatorCard network="testnet" />,
+  },
+  {
+    name: 'ConfirmTransactionModal',
+    element: (
+      <ConfirmTransactionModal
+        isOpen
+        xdr="not-valid-xdr"
+        network="testnet"
+        onConfirm={() => undefined}
+        onCancel={() => undefined}
+      />
+    ),
   },
 ];
 

@@ -55,3 +55,4 @@ export * from './components/SorobanRestoreBanner';
 export * from './components/SorobanAuthTree';
 export * from './components/ScValTreeViewer';
 export * from './components/TransactionSimulatorCard';
+export * from './components/ConfirmTransactionModal';

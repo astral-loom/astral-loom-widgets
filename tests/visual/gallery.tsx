@@ -23,6 +23,7 @@ import {
   SorobanAuthTree,
   ScValTreeViewer,
   TransactionSimulatorCard,
+  ConfirmTransactionModal,
 } from '../../src/index';
 import { account, issuer, contract, poolId, envelope, fixtureNames } from './fixtures';
 import './gallery.css';
@@ -33,6 +34,22 @@ const rpc = 'https://soroban-testnet.stellar.org';
 const requestedTheme = new URLSearchParams(location.search).get('theme');
 const theme = requestedTheme === 'dark' || requestedTheme === 'high-contrast' ? requestedTheme : 'light';
 document.documentElement.dataset.loomTheme = theme;
+
+function ModalFixture() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>Review transaction</button>
+      <ConfirmTransactionModal
+        isOpen={open}
+        xdr={envelope('12.5')}
+        network="testnet"
+        onConfirm={() => setOpen(false)}
+        onCancel={() => setOpen(false)}
+      />
+    </>
+  );
+}
 
 const examples: Record<(typeof fixtureNames)[number], React.ReactElement> = {
   BalanceCard: <BalanceCard publicKey={account} horizonUrl={horizon} />,
@@ -85,6 +102,7 @@ const examples: Record<(typeof fixtureNames)[number], React.ReactElement> = {
   SorobanAuthTree: <SorobanAuthTree entries={[]} network="testnet" />,
   ScValTreeViewer: <ScValTreeViewer value="" />,
   TransactionSimulatorCard: <TransactionSimulatorCard network="testnet" />,
+  ConfirmTransactionModal: <ModalFixture />,
 };
 
 // Match the public component-coverage convention used by the SSR test.
