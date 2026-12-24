@@ -3,6 +3,7 @@ import './styles/theme.css';
 export * from './components/BalanceCard';
 export * from './components/TransactionHistory';
 export * from './components/QRPaymentRequest';
+export * from './components/QRPaymentScanner';
 export * from './components/AssetBadge';
 export * from './components/AssetSelector';
 export * from './components/SessionTimeoutNotice';

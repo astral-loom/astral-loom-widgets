@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+﻿import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { StrKey } from '@stellar/stellar-sdk';
 import { TruncatedKey } from '../primitives';
 import './QRPaymentScanner.css';

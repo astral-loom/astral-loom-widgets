@@ -1,4 +1,4 @@
-.loom-qr-scanner {
+﻿.loom-qr-scanner {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -43,9 +43,7 @@
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .loom-qr-scanner-tab:hover:not(:disabled) {
@@ -128,8 +126,10 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-.loom-qr-scanner-input:focus,
-.loom-qr-scanner-file-input:focus,
+.loom-qr-scanner button:focus-visible,
+.loom-qr-scanner input:focus-visible,
+.loom-qr-scanner-input:focus-visible,
+.loom-qr-scanner-file-input:focus-visible,
 .loom-qr-scanner-tab:focus-visible,
 .loom-qr-scanner-btn:focus-visible,
 .loom-qr-scanner-clear:focus-visible {
