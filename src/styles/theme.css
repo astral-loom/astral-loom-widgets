@@ -15,24 +15,22 @@
   --loom-focus-ring-width: 2px;
   --loom-focus-ring-offset: 2px;
   --loom-focus-ring-color: #4f46e5;
-  --loom-pad-card: 1.25rem;
-  --loom-pad-row: 0.75rem;
-  --loom-font-size-base: 0.9375rem;
-  --loom-gap: 0.75rem;
-}
-
-[data-loom-density='comfortable'] {
-  --loom-pad-card: 1.25rem;
-  --loom-pad-row: 0.75rem;
-  --loom-font-size-base: 0.9375rem;
-  --loom-gap: 0.75rem;
-}
-
-[data-loom-density='compact'] {
-  --loom-pad-card: 0.75rem;
-  --loom-pad-row: 0.45rem;
-  --loom-font-size-base: 0.8125rem;
-  --loom-gap: 0.5rem;
+  --loom-warning: #92400e;
+  --loom-warning-bg: #fef3c7;
+  --loom-info: #1e40af;
+  --loom-info-bg: #dbeafe;
+  --loom-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --loom-shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
+  --loom-shadow-md: 0 4px 12px rgb(15 23 42 / 0.12);
+  --loom-space-1: 4px;
+  --loom-space-2: 8px;
+  --loom-space-3: 12px;
+  --loom-space-4: 16px;
+  --loom-space-5: 24px;
+  --loom-space-6: 32px;
+  --loom-radius-sm: 6px;
+  --loom-radius-md: 8px;
+  --loom-radius-lg: 14px;
 }
 
 :root, :host {
@@ -52,24 +50,22 @@
   --loom-focus-ring-width: 2px;
   --loom-focus-ring-offset: 2px;
   --loom-focus-ring-color: #4f46e5;
-  --loom-pad-card: 1.25rem;
-  --loom-pad-row: 0.75rem;
-  --loom-font-size-base: 0.9375rem;
-  --loom-gap: 0.75rem;
-}
-
-[data-loom-density='comfortable'] {
-  --loom-pad-card: 1.25rem;
-  --loom-pad-row: 0.75rem;
-  --loom-font-size-base: 0.9375rem;
-  --loom-gap: 0.75rem;
-}
-
-[data-loom-density='compact'] {
-  --loom-pad-card: 0.75rem;
-  --loom-pad-row: 0.45rem;
-  --loom-font-size-base: 0.8125rem;
-  --loom-gap: 0.5rem;
+  --loom-warning: #92400e;
+  --loom-warning-bg: #fef3c7;
+  --loom-info: #1e40af;
+  --loom-info-bg: #dbeafe;
+  --loom-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --loom-shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
+  --loom-shadow-md: 0 4px 12px rgb(15 23 42 / 0.12);
+  --loom-space-1: 4px;
+  --loom-space-2: 8px;
+  --loom-space-3: 12px;
+  --loom-space-4: 16px;
+  --loom-space-5: 24px;
+  --loom-space-6: 32px;
+  --loom-radius-sm: 6px;
+  --loom-radius-md: 8px;
+  --loom-radius-lg: 14px;
 }
 
 [data-loom-theme='dark'] {
@@ -87,6 +83,22 @@
   --loom-focus-ring-width: 2px;
   --loom-focus-ring-offset: 2px;
   --loom-focus-ring-color: #818cf8;
+  --loom-warning: #fbbf24;
+  --loom-warning-bg: #451a03;
+  --loom-info: #93c5fd;
+  --loom-info-bg: #172554;
+  --loom-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --loom-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --loom-shadow-md: 0 4px 12px rgb(0 0 0 / 0.5);
+  --loom-space-1: 4px;
+  --loom-space-2: 8px;
+  --loom-space-3: 12px;
+  --loom-space-4: 16px;
+  --loom-space-5: 24px;
+  --loom-space-6: 32px;
+  --loom-radius-sm: 6px;
+  --loom-radius-md: 8px;
+  --loom-radius-lg: 14px;
 }
 
 [data-loom-theme='dark'], :host([data-loom-theme='dark']) {
@@ -104,16 +116,32 @@
   --loom-focus-ring-width: 2px;
   --loom-focus-ring-offset: 2px;
   --loom-focus-ring-color: #818cf8;
+  --loom-warning: #fbbf24;
+  --loom-warning-bg: #451a03;
+  --loom-info: #93c5fd;
+  --loom-info-bg: #172554;
+  --loom-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --loom-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --loom-shadow-md: 0 4px 12px rgb(0 0 0 / 0.5);
+  --loom-space-1: 4px;
+  --loom-space-2: 8px;
+  --loom-space-3: 12px;
+  --loom-space-4: 16px;
+  --loom-space-5: 24px;
+  --loom-space-6: 32px;
+  --loom-radius-sm: 6px;
+  --loom-radius-md: 8px;
+  --loom-radius-lg: 14px;
 }
 [data-loom-theme='high-contrast'] {
   --loom-bg: #ffffff;
-  --loom-surface: #f8fafc;
+  --loom-surface: #ffffff;
   --loom-border: #000000;
   --loom-text: #000000;
   --loom-text-muted: #1f2937;
-  --loom-accent: #1d4ed8;
-  --loom-accent-hover: #1e40af;
-  --loom-success: #15803d;
+  --loom-accent: #1e40af;
+  --loom-accent-hover: #1e3a8a;
+  --loom-success: #14532d;
   --loom-success-bg: #dcfce7;
   --loom-danger: #7f1d1d;
   --loom-danger-bg: #fee2e2;
@@ -121,7 +149,23 @@
   --loom-font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --loom-focus-ring-width: 2px;
   --loom-focus-ring-offset: 2px;
-  --loom-focus-ring-color: #1d4ed8;
+  --loom-focus-ring-color: #1e40af;
+  --loom-warning: #78350f;
+  --loom-warning-bg: #fef3c7;
+  --loom-info: #1e3a8a;
+  --loom-info-bg: #dbeafe;
+  --loom-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --loom-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.25);
+  --loom-shadow-md: 0 4px 12px rgb(0 0 0 / 0.35);
+  --loom-space-1: 4px;
+  --loom-space-2: 8px;
+  --loom-space-3: 12px;
+  --loom-space-4: 16px;
+  --loom-space-5: 24px;
+  --loom-space-6: 32px;
+  --loom-radius-sm: 6px;
+  --loom-radius-md: 8px;
+  --loom-radius-lg: 14px;
 }
 
 /* Interactive Loom controls keep a minimum target even when a component is embedded
@@ -248,24 +292,22 @@
   --loom-focus-ring-width: 2px;
   --loom-focus-ring-offset: 2px;
   --loom-focus-ring-color: #4f46e5;
-  --loom-pad-card: 1.25rem;
-  --loom-pad-row: 0.75rem;
-  --loom-font-size-base: 0.9375rem;
-  --loom-gap: 0.75rem;
-}
-
-[data-loom-density='comfortable'] {
-  --loom-pad-card: 1.25rem;
-  --loom-pad-row: 0.75rem;
-  --loom-font-size-base: 0.9375rem;
-  --loom-gap: 0.75rem;
-}
-
-[data-loom-density='compact'] {
-  --loom-pad-card: 0.75rem;
-  --loom-pad-row: 0.45rem;
-  --loom-font-size-base: 0.8125rem;
-  --loom-gap: 0.5rem;
+  --loom-warning: #92400e;
+  --loom-warning-bg: #fef3c7;
+  --loom-info: #1e40af;
+  --loom-info-bg: #dbeafe;
+  --loom-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --loom-shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
+  --loom-shadow-md: 0 4px 12px rgb(15 23 42 / 0.12);
+  --loom-space-1: 4px;
+  --loom-space-2: 8px;
+  --loom-space-3: 12px;
+  --loom-space-4: 16px;
+  --loom-space-5: 24px;
+  --loom-space-6: 32px;
+  --loom-radius-sm: 6px;
+  --loom-radius-md: 8px;
+  --loom-radius-lg: 14px;
 }
 
 [data-loom-theme='dark'], :host([data-loom-theme='dark']) {
@@ -283,4 +325,89 @@
   --loom-focus-ring-width: 2px;
   --loom-focus-ring-offset: 2px;
   --loom-focus-ring-color: #818cf8;
+  --loom-warning: #fbbf24;
+  --loom-warning-bg: #451a03;
+  --loom-info: #93c5fd;
+  --loom-info-bg: #172554;
+  --loom-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --loom-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --loom-shadow-md: 0 4px 12px rgb(0 0 0 / 0.5);
+  --loom-space-1: 4px;
+  --loom-space-2: 8px;
+  --loom-space-3: 12px;
+  --loom-space-4: 16px;
+  --loom-space-5: 24px;
+  --loom-space-6: 32px;
+  --loom-radius-sm: 6px;
+  --loom-radius-md: 8px;
+  --loom-radius-lg: 14px;
+}
+
+@media (forced-colors: active) {
+  :root {
+    --loom-border: CanvasText;
+    --loom-focus-ring-color: Highlight;
+  }
+
+  [data-loom-theme='dark'] {
+    --loom-border: CanvasText;
+    --loom-focus-ring-color: Highlight;
+  }
+
+  [data-loom-theme='high-contrast'] {
+    --loom-border: CanvasText;
+    --loom-focus-ring-color: Highlight;
+  }
+
+  :is(
+      .loom-balance-card,
+      .loom-tx-history,
+      .loom-qr-request,
+      .soroban-contract-ui,
+      .loom-signer-editor,
+      .loom-method-selector
+    ) {
+    forced-color-adjust: auto;
+  }
+
+  :is(
+      .loom-balance-card,
+      .loom-tx-history,
+      .loom-qr-request,
+      .soroban-contract-ui,
+      .loom-signer-editor,
+      .loom-method-selector
+    )
+    :is(button, input, select, textarea, a[href], [role='button'], [role='option']) {
+    border: 1px solid ButtonText;
+  }
+
+  :is(
+      .loom-balance-card,
+      .loom-tx-history,
+      .loom-qr-request,
+      .soroban-contract-ui,
+      .loom-signer-editor,
+      .loom-method-selector
+    )
+    :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+:root,
+:host,
+[data-loom-density='comfortable'] {
+  --loom-pad-card: 1.25rem;
+  --loom-pad-row: 0.75rem;
+  --loom-font-size-base: 0.9375rem;
+  --loom-gap: 0.75rem;
+}
+
+[data-loom-density='compact'] {
+  --loom-pad-card: 0.75rem;
+  --loom-pad-row: 0.45rem;
+  --loom-font-size-base: 0.8125rem;
+  --loom-gap: 0.5rem;
 }

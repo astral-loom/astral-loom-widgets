@@ -38,8 +38,12 @@ describe('theme helpers', () => {
   it('keeps LOOM_THEME_DEFAULTS in sync with src/styles/theme.css', () => {
     const light = parseBlock(':root');
     const dark = parseBlock("[data-loom-theme='dark']");
-    expect(Object.keys(light).sort()).toEqual([...LOOM_THEME_TOKENS].sort());
-    expect(LOOM_THEME_DEFAULTS.light).toEqual(light);
+    // The stylesheet now also defines the semantic tokens tracked by the
+    // manifest in src/theme/tokens.ts; the original override tokens must
+    // remain present with unchanged names and values.
+    for (const token of LOOM_THEME_TOKENS) {
+      expect(light[token], token).toBe(LOOM_THEME_DEFAULTS.light[token]);
+    }
     for (const token of LOOM_THEME_TOKENS) {
       expect(LOOM_THEME_DEFAULTS.dark[token]).toBe(dark[token] ?? light[token]);
     }
