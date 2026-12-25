@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  formatAddressForScreenReader,
-  formatBalanceForScreenReader,
-} from '../a11y-format';
+import { formatAddressForScreenReader, formatBalanceForScreenReader } from '../a11y-format';
 
 describe('a11y-format', () => {
   describe('formatAddressForScreenReader', () => {
@@ -31,9 +28,7 @@ describe('a11y-format', () => {
       expect(formatBalanceForScreenReader('+10.0000000', 'XLM', 'incoming')).toBe(
         'Received 10 XLM',
       );
-      expect(formatBalanceForScreenReader('5.2500000', 'USDC', 'outgoing')).toBe(
-        'Sent 5.25 USDC',
-      );
+      expect(formatBalanceForScreenReader('5.2500000', 'USDC', 'outgoing')).toBe('Sent 5.25 USDC');
     });
   });
 });
