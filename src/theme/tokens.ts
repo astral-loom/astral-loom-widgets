@@ -72,6 +72,10 @@ export const LOOM_THEME_TOKEN_MANIFEST = [
   '--loom-focus-ring-width',
   '--loom-focus-ring-offset',
   '--loom-focus-ring-color',
+  '--loom-pad-card',
+  '--loom-pad-row',
+  '--loom-font-size-base',
+  '--loom-gap',
 ] as const;
 
 export type LoomThemeTokenName = (typeof LOOM_THEME_TOKEN_MANIFEST)[number];
@@ -110,6 +114,10 @@ export const LOOM_LIGHT_THEME_TOKENS: Readonly<Record<LoomThemeTokenName, string
   '--loom-focus-ring-width': '2px',
   '--loom-focus-ring-offset': '2px',
   '--loom-focus-ring-color': '#4f46e5',
+  '--loom-pad-card': '1.25rem',
+  '--loom-pad-row': '0.75rem',
+  '--loom-font-size-base': '0.9375rem',
+  '--loom-gap': '0.75rem',
 };
 
 /**

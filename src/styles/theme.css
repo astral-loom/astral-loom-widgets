@@ -15,6 +15,10 @@
   --loom-focus-ring-width: 2px;
   --loom-focus-ring-offset: 2px;
   --loom-focus-ring-color: #4f46e5;
+  --loom-pad-card: 1.25rem;
+  --loom-pad-row: 0.75rem;
+  --loom-font-size-base: 0.9375rem;
+  --loom-gap: 0.75rem;
   --loom-warning: #92400e;
   --loom-warning-bg: #fef3c7;
   --loom-info: #1e40af;
@@ -50,6 +54,10 @@
   --loom-focus-ring-width: 2px;
   --loom-focus-ring-offset: 2px;
   --loom-focus-ring-color: #4f46e5;
+  --loom-pad-card: 1.25rem;
+  --loom-pad-row: 0.75rem;
+  --loom-font-size-base: 0.9375rem;
+  --loom-gap: 0.75rem;
   --loom-warning: #92400e;
   --loom-warning-bg: #fef3c7;
   --loom-info: #1e40af;
@@ -292,6 +300,10 @@
   --loom-focus-ring-width: 2px;
   --loom-focus-ring-offset: 2px;
   --loom-focus-ring-color: #4f46e5;
+  --loom-pad-card: 1.25rem;
+  --loom-pad-row: 0.75rem;
+  --loom-font-size-base: 0.9375rem;
+  --loom-gap: 0.75rem;
   --loom-warning: #92400e;
   --loom-warning-bg: #fef3c7;
   --loom-info: #1e40af;
@@ -394,4 +406,20 @@
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }
+}
+
+:root,
+:host,
+[data-loom-density='comfortable'] {
+  --loom-pad-card: 1.25rem;
+  --loom-pad-row: 0.75rem;
+  --loom-font-size-base: 0.9375rem;
+  --loom-gap: 0.75rem;
+}
+
+[data-loom-density='compact'] {
+  --loom-pad-card: 0.75rem;
+  --loom-pad-row: 0.45rem;
+  --loom-font-size-base: 0.8125rem;
+  --loom-gap: 0.5rem;
 }
