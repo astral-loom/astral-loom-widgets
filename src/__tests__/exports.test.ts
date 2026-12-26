@@ -15,18 +15,9 @@ const pkg = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8')) as {
 };
 
 describe('package.json exports', () => {
-  it('declares all modular CSS subpath exports alongside styles.css', () => {
+  it('declares modular CSS subpath exports alongside styles.css', () => {
     expect(pkg.exports['./styles.css']).toBe('./dist/index.css');
     expect(pkg.exports['./styles/theme.css']).toBe('./dist/styles/theme.css');
-    expect(pkg.exports['./styles/BalanceCard.css']).toBe('./dist/styles/BalanceCard.css');
-    expect(pkg.exports['./styles/TransactionHistory.css']).toBe(
-      './dist/styles/TransactionHistory.css',
-    );
-    expect(pkg.exports['./styles/QRPaymentRequest.css']).toBe('./dist/styles/QRPaymentRequest.css');
-    expect(pkg.exports['./styles/AssetBadge.css']).toBe('./dist/styles/AssetBadge.css');
-    expect(pkg.exports['./styles/SorobanContractUI.css']).toBe(
-      './dist/styles/SorobanContractUI.css',
-    );
   });
 
   it('has matching source CSS files for every modular CSS export and dist files when built', () => {

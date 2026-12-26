@@ -22,12 +22,7 @@
     },
     "./styles.css": "./dist/index.css",
     "./tailwind-preset.css": "./dist/tailwind-preset.css",
-    "./styles/theme.css": "./dist/styles/theme.css",
-    "./styles/BalanceCard.css": "./dist/styles/BalanceCard.css",
-    "./styles/TransactionHistory.css": "./dist/styles/TransactionHistory.css",
-    "./styles/QRPaymentRequest.css": "./dist/styles/QRPaymentRequest.css",
-    "./styles/AssetBadge.css": "./dist/styles/AssetBadge.css",
-    "./styles/SorobanContractUI.css": "./dist/styles/SorobanContractUI.css"
+    "./styles/theme.css": "./dist/styles/theme.css"
   },
   "scripts": {
     "build": "tsup && tsc --emitDeclarationOnly",
