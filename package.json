@@ -21,7 +21,8 @@
       }
     },
     "./styles.css": "./dist/index.css",
-    "./tailwind-preset.css": "./dist/tailwind-preset.css"
+    "./tailwind-preset.css": "./dist/tailwind-preset.css",
+    "./styles/theme.css": "./dist/styles/theme.css"
   },
   "scripts": {
     "build": "tsup && tsc --emitDeclarationOnly",
