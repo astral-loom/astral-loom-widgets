@@ -25,6 +25,7 @@ import { SorobanAuthTree } from '../components/SorobanAuthTree';
 import { ScValTreeViewer } from '../components/ScValTreeViewer';
 import { TransactionSimulatorCard } from '../components/TransactionSimulatorCard';
 import { ConfirmTransactionModal } from '../components/ConfirmTransactionModal';
+import { WalletConnectButton } from '../components/WalletConnectButton';
 
 /**
  * Valid StrKey values used across the SSR cases. They are hard-coded so the
@@ -167,6 +168,12 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
         onConfirm={() => undefined}
         onCancel={() => undefined}
       />
+    ),
+  },
+  {
+    name: 'WalletConnectButton',
+    element: (
+      <WalletConnectButton adapter={{ connect: async () => '', getPublicKey: async () => null }} />
     ),
   },
 ];

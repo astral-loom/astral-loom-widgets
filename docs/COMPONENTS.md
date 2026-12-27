@@ -784,3 +784,30 @@ This is a preview, not a signature verifier or simulation engine. The network
 is selected by the application rather than encoded in the envelope; the host
 must sign the exact reviewed XDR on that network and independently validate
 authorization, contract effects and fees.
+
+---
+
+## `<WalletConnectButton />`
+
+Connect button for a wallet adapter (Freighter, xBull, Albedo wrappers, etc.).
+Restores an already-authorised session on mount and, once connected, shows the
+truncated public key with copy and disconnect actions.
+
+```tsx
+<WalletConnectButton adapter={adapter} onConnect={(key) => setKey(key)} />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `adapter` | `WalletAdapter` | none | yes | Object with `connect()`, `getPublicKey()` and optional `disconnect()`. |
+| `onConnect` | `(publicKey: string) => void` | `undefined` | no | Called after a successful connect or restored session. |
+| `onDisconnect` | `() => void` | `undefined` | no | Called after the user disconnects. |
+| `onError` | `(error: Error) => void` | `undefined` | no | Called with any error thrown by the adapter. |
+| `className` | `string` | `''` | no | Extra class names on the root `.loom-wallet`. |
+
+### Error states
+
+Adapter and clipboard failures are shown in an inline error box and passed to
+`onError`.
