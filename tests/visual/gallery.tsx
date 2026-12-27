@@ -24,6 +24,7 @@ import {
   ScValTreeViewer,
   TransactionSimulatorCard,
   ConfirmTransactionModal,
+  WalletConnectButton,
 } from '../../src/index';
 import { account, issuer, contract, poolId, envelope, fixtureNames } from './fixtures';
 import './gallery.css';
@@ -103,6 +104,9 @@ const examples: Record<(typeof fixtureNames)[number], React.ReactElement> = {
   ScValTreeViewer: <ScValTreeViewer value="" />,
   TransactionSimulatorCard: <TransactionSimulatorCard network="testnet" />,
   ConfirmTransactionModal: <ModalFixture />,
+  WalletConnectButton: (
+    <WalletConnectButton adapter={{ connect: async () => account, getPublicKey: async () => null }} />
+  ),
 };
 
 // Match the public component-coverage convention used by the SSR test.

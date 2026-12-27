@@ -38,4 +38,5 @@ export const fixtureNames = [
   'ScValTreeViewer',
   'TransactionSimulatorCard',
   'ConfirmTransactionModal',
+  'WalletConnectButton',
 ] as const;
