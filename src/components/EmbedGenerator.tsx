@@ -55,11 +55,15 @@ export function EmbedGenerator({
   const [copied, setCopied] = useState(false);
   const [copyStatusMessage, setCopyStatusMessage] = useState('');
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       if (copyTimerRef.current !== null) {
         clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
       }
     };
   }, []);
@@ -122,6 +126,8 @@ export function EmbedGenerator({
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(generatedCode);
       }
+      if (!mountedRef.current) return;
+
       setCopied(true);
       setCopyStatusMessage(
         `${codeFormat === 'jsx' ? 'React JSX' : 'HTML iframe'} code copied to clipboard.`,
@@ -130,7 +136,10 @@ export function EmbedGenerator({
         clearTimeout(copyTimerRef.current);
       }
       copyTimerRef.current = setTimeout(() => {
-        setCopied(false);
+        if (mountedRef.current) {
+          setCopied(false);
+        }
+        copyTimerRef.current = null;
       }, 2000);
     } catch {
       setCopied(false);

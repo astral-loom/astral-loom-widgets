@@ -2,10 +2,24 @@ import { cancelOnAbort, withExponentialRetry } from '../utils/retry';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Horizon, StrKey } from '@stellar/stellar-sdk';
 import { NETWORK_PRESETS, NetworkName } from '../network';
-import { EmptyState, Heading, Skeleton, StatusBadge, truncateKey } from '../primitives';
+import {
+  CopyButton,
+  EmptyState,
+  Heading,
+  LiveRegion,
+  Skeleton,
+  StatusBadge,
+  truncateKey,
+} from '../primitives';
 import type { HeadingLevel } from '../primitives';
 import { STELLAR_DECIMALS, formatStellarAmount } from '../utils/format';
 import { sanitizeDisplayText } from '../utils/sanitize';
+import {
+  sanitizeExportFilename,
+  serializeTransactionsToCsv,
+  serializeTransactionsToJson,
+  triggerBlobDownload,
+} from '../utils/export';
 import { VirtualList } from '../primitives/VirtualList';
 import { useLoomData } from '../data/LoomDataProvider';
 import {
@@ -49,6 +63,21 @@ export interface TransactionHistoryProps {
    * (roving tabindex), ArrowUp/ArrowDown/Home/End to move between rows, Enter/Space to activate.
    */
   onRowActivate?: (record: TransactionHistoryRecord) => void;
+  /**
+   * When true, renders a keyboard-accessible expand toggle per row revealing full
+   * transaction hash, counterparty address, asset issuer, paging token, memo, and
+   * operation metadata with copy actions.
+   */
+  expandableRows?: boolean;
+  /**
+   * When true, renders client-side Export CSV and Export JSON buttons for the
+   * currently loaded transaction records.
+   */
+  enableExport?: boolean;
+  /**
+   * Optional base filename used for CSV/JSON exports (extension is appended automatically).
+   */
+  exportFilename?: string;
 }
 
 export interface TransactionHistoryRecord {
@@ -59,31 +88,40 @@ export interface TransactionHistoryRecord {
   amount: string;
   asset: string;
   counterparty: string;
+  transactionHash?: string | undefined;
+  sourceAccount?: string | undefined;
+  pagingToken?: string | undefined;
+  assetIssuer?: string | undefined;
+  rawType?: string | undefined;
+  memo?: string | undefined;
+  memoType?: string | undefined;
 }
 
-interface ProcessedPayment {
-  id: string;
-  date: string;
-  type: string;
-  direction: 'in' | 'out' | 'neutral';
-  amount: string;
-  asset: string;
-  counterparty: string;
-}
+type ProcessedPayment = TransactionHistoryRecord;
 
 interface RawOperationRecord {
   id: string;
   created_at: string;
   type: string;
   source_account: string;
+  transaction_hash?: string;
+  paging_token?: string;
   to?: string;
   from?: string;
   amount?: string;
   asset_type?: string;
   asset_code?: string;
+  asset_issuer?: string;
   starting_balance?: string;
   funder?: string;
   account?: string;
+  memo?: string;
+  memo_type?: string;
+  transaction?: {
+    hash?: string;
+    memo?: string;
+    memo_type?: string;
+  };
 }
 
 interface OperationsPage {
@@ -150,6 +188,10 @@ function processOperations(records: RawOperationRecord[], publicKey: string): Pr
       counterparty = isFunder ? (op.account ?? '-') : (op.funder ?? op.source_account);
     }
 
+    const transactionHash = op.transaction_hash ?? op.transaction?.hash;
+    const memo = op.memo ?? op.transaction?.memo;
+    const memoType = op.memo_type ?? op.transaction?.memo_type;
+
     return {
       id: op.id,
       date,
@@ -158,14 +200,32 @@ function processOperations(records: RawOperationRecord[], publicKey: string): Pr
       amount,
       asset,
       counterparty,
+      transactionHash,
+      sourceAccount: op.source_account,
+      pagingToken: op.paging_token,
+      assetIssuer: op.asset_issuer,
+      rawType: op.type,
+      memo,
+      memoType,
     };
   });
 }
 
-function TableHead({ virtual }: { virtual: boolean }): React.ReactElement {
+function TableHead({
+  virtual,
+  expandable = false,
+}: {
+  virtual: boolean;
+  expandable?: boolean;
+}): React.ReactElement {
   return (
     <thead>
       <tr aria-rowindex={virtual ? 1 : undefined}>
+        {expandable && (
+          <th scope="col" className="loom-tx-expand-col">
+            <span className="loom-sr-only">Details</span>
+          </th>
+        )}
         <th scope="col">Date</th>
         <th scope="col">Type</th>
         <th scope="col">Counterparty</th>
@@ -182,11 +242,14 @@ interface TxRowProps {
   rowIndex?: number;
   interactive?: boolean;
   active?: boolean;
+  expandable?: boolean;
+  expanded?: boolean;
   refIndex?: number;
   registerRowRef?: (index: number, el: HTMLTableRowElement | null) => void;
   onFocus?: (() => void) | undefined;
   onKeyDown?: ((e: React.KeyboardEvent<HTMLTableRowElement>) => void) | undefined;
   onActivate?: (() => void) | undefined;
+  onToggleExpand?: ((id: string) => void) | undefined;
 }
 
 /**
@@ -200,9 +263,12 @@ const TxRow = React.memo(function TxRow({
   registerRowRef,
   interactive = false,
   active = false,
+  expandable = false,
+  expanded = false,
   onFocus,
   onKeyDown,
   onActivate,
+  onToggleExpand,
 }: TxRowProps): React.ReactElement {
   const rowRefCallback = React.useCallback(
     (el: HTMLTableRowElement | null) => {
@@ -211,53 +277,221 @@ const TxRow = React.memo(function TxRow({
     },
     [refIndex, registerRowRef],
   );
+
+  const detailId = `loom-tx-detail-${payment.id}`;
+  const columnCount = expandable ? COLUMN_COUNT + 1 : COLUMN_COUNT;
+  const sanitizedMemo = payment.memo ? sanitizeDisplayText(payment.memo) : '';
+
+  const handleRowClick = () => {
+    if (interactive) onActivate?.();
+    if (expandable) onToggleExpand?.(payment.id);
+  };
+
+  const handleRowKeyDown = (e: React.KeyboardEvent<HTMLTableRowElement>) => {
+    onKeyDown?.(e);
+    if (
+      expandable &&
+      !interactive &&
+      e.target === e.currentTarget &&
+      (e.key === 'Enter' || e.key === ' ')
+    ) {
+      e.preventDefault();
+      onToggleExpand?.(payment.id);
+    }
+  };
+
+  const handleToggleButtonClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    onToggleExpand?.(payment.id);
+  };
+
+  const rowClassName = [
+    interactive || expandable ? 'loom-tx-row-interactive' : '',
+    expanded ? 'loom-tx-row-expanded' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <tr
-      ref={rowRefCallback}
-      data-testid="tx-row"
-      aria-rowindex={rowIndex}
-      className={interactive ? 'loom-tx-row-interactive' : undefined}
-      tabIndex={interactive ? (active ? 0 : -1) : undefined}
-      onFocus={onFocus}
-      onKeyDown={onKeyDown}
-      onClick={onActivate}
-    >
-      <td>{payment.date}</td>
-      <td>
-        <StatusBadge
-          variant={
-            payment.direction === 'in'
-              ? 'success'
-              : payment.direction === 'out'
-                ? 'danger'
-                : 'neutral'
-          }
-          className={`loom-badge loom-badge-${payment.type.toLowerCase().replace(/\s+/g, '-')}`}
-        >
-          {renderTypeIcon(payment.type)}
-          <span>{payment.type}</span>
-        </StatusBadge>
-      </td>
-      <td title={payment.counterparty}>{truncateKey(payment.counterparty)}</td>
-      <td>{payment.asset}</td>
-      <td
-        className={
-          payment.direction === 'in'
-            ? 'loom-text-success'
-            : payment.direction === 'out'
-              ? 'loom-text-danger'
-              : ''
-        }
+    <>
+      <tr
+        ref={rowRefCallback}
+        data-testid="tx-row"
+        aria-rowindex={rowIndex}
+        className={rowClassName || undefined}
+        tabIndex={interactive ? (active ? 0 : -1) : undefined}
+        onFocus={onFocus}
+        onKeyDown={interactive || expandable ? handleRowKeyDown : undefined}
+        onClick={interactive || expandable ? handleRowClick : undefined}
       >
-        {payment.direction === 'in' ? '+' : ''}
-        {payment.direction === 'out' ? '-' : ''}
-        {payment.amount}
-      </td>
-    </tr>
+        {expandable && (
+          <td className="loom-tx-expand-cell">
+            <button
+              type="button"
+              className="loom-tx-expand-btn"
+              aria-expanded={expanded}
+              aria-controls={detailId}
+              aria-label={expanded ? 'Collapse transaction details' : 'Expand transaction details'}
+              onClick={handleToggleButtonClick}
+            >
+              <svg
+                className={`loom-tx-expand-icon ${expanded ? 'loom-tx-expand-icon--open' : ''}`.trim()}
+                viewBox="0 0 16 16"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="6 4 10 8 6 12" />
+              </svg>
+            </button>
+          </td>
+        )}
+        <td>{payment.date}</td>
+        <td>
+          <StatusBadge
+            variant={
+              payment.direction === 'in'
+                ? 'success'
+                : payment.direction === 'out'
+                  ? 'danger'
+                  : 'neutral'
+            }
+            className={`loom-badge loom-badge-${payment.type.toLowerCase().replace(/\s+/g, '-')}`}
+          >
+            {renderTypeIcon(payment.type)}
+            <span>{payment.type}</span>
+          </StatusBadge>
+        </td>
+        <td title={payment.counterparty}>{truncateKey(payment.counterparty)}</td>
+        <td>{payment.asset}</td>
+        <td
+          className={
+            payment.direction === 'in'
+              ? 'loom-text-success'
+              : payment.direction === 'out'
+                ? 'loom-text-danger'
+                : ''
+          }
+        >
+          {payment.direction === 'in' ? '+' : ''}
+          {payment.direction === 'out' ? '-' : ''}
+          {payment.amount}
+        </td>
+      </tr>
+      {expandable && expanded && (
+        <tr id={detailId} className="loom-tx-detail-row" data-testid="tx-detail-row">
+          <td colSpan={columnCount} className="loom-tx-detail-cell">
+            <div className="loom-tx-detail-panel">
+              <dl className="loom-tx-detail-grid">
+                <div className="loom-tx-detail-item">
+                  <dt className="loom-tx-detail-label">Transaction Hash</dt>
+                  <dd className="loom-tx-detail-value-row">
+                    <span className="loom-tx-detail-value">{payment.transactionHash || '—'}</span>
+                    {payment.transactionHash && (
+                      <CopyButton
+                        value={payment.transactionHash}
+                        label="Copy Hash"
+                        copiedLabel="Copied!"
+                        copySuccessStatus="Transaction hash copied to clipboard."
+                        ariaLabel="Copy transaction hash"
+                        className="loom-tx-detail-copy-btn"
+                      />
+                    )}
+                  </dd>
+                </div>
+
+                <div className="loom-tx-detail-item">
+                  <dt className="loom-tx-detail-label">Counterparty</dt>
+                  <dd className="loom-tx-detail-value-row">
+                    <span className="loom-tx-detail-value">{payment.counterparty}</span>
+                    {payment.counterparty && payment.counterparty !== '-' && (
+                      <CopyButton
+                        value={payment.counterparty}
+                        label="Copy Counterparty"
+                        copiedLabel="Copied!"
+                        copySuccessStatus="Counterparty address copied to clipboard."
+                        ariaLabel="Copy counterparty address"
+                        className="loom-tx-detail-copy-btn"
+                      />
+                    )}
+                  </dd>
+                </div>
+
+                {payment.sourceAccount && (
+                  <div className="loom-tx-detail-item">
+                    <dt className="loom-tx-detail-label">Source Account</dt>
+                    <dd className="loom-tx-detail-value-row">
+                      <span className="loom-tx-detail-value">{payment.sourceAccount}</span>
+                    </dd>
+                  </div>
+                )}
+
+                {payment.assetIssuer && (
+                  <div className="loom-tx-detail-item">
+                    <dt className="loom-tx-detail-label">Asset Issuer</dt>
+                    <dd className="loom-tx-detail-value-row">
+                      <span className="loom-tx-detail-value">{payment.assetIssuer}</span>
+                      <CopyButton
+                        value={payment.assetIssuer}
+                        label="Copy Issuer"
+                        copiedLabel="Copied!"
+                        copySuccessStatus="Asset issuer copied to clipboard."
+                        ariaLabel="Copy asset issuer"
+                        className="loom-tx-detail-copy-btn"
+                      />
+                    </dd>
+                  </div>
+                )}
+
+                {payment.pagingToken && (
+                  <div className="loom-tx-detail-item">
+                    <dt className="loom-tx-detail-label">Paging Token</dt>
+                    <dd className="loom-tx-detail-value-row">
+                      <span className="loom-tx-detail-value">{payment.pagingToken}</span>
+                    </dd>
+                  </div>
+                )}
+
+                <div className="loom-tx-detail-item">
+                  <dt className="loom-tx-detail-label">Operation</dt>
+                  <dd className="loom-tx-detail-value-row">
+                    <span className="loom-tx-detail-value">
+                      {payment.rawType ?? payment.type} (#{payment.id})
+                    </span>
+                  </dd>
+                </div>
+
+                {sanitizedMemo && (
+                  <div className="loom-tx-detail-item">
+                    <dt className="loom-tx-detail-label">
+                      Memo{payment.memoType ? ` (${payment.memoType})` : ''}
+                    </dt>
+                    <dd className="loom-tx-detail-value-row">
+                      <span className="loom-tx-detail-value">{sanitizedMemo}</span>
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+          </td>
+        </tr>
+      )}
+    </>
   );
 });
 
-function SpacerRow({ height }: { height: number }): React.ReactElement | null {
+function SpacerRow({
+  height,
+  colSpan = COLUMN_COUNT,
+}: {
+  height: number;
+  colSpan?: number;
+}): React.ReactElement | null {
   if (height <= 0) return null;
   return (
     <tr
@@ -267,7 +501,7 @@ function SpacerRow({ height }: { height: number }): React.ReactElement | null {
         if (el) el.style.height = `${height}px`;
       }}
     >
-      <td colSpan={COLUMN_COUNT} />
+      <td colSpan={colSpan} />
     </tr>
   );
 }
@@ -283,17 +517,33 @@ export function TransactionHistory({
   maxHeight = DEFAULT_TABLE_MAX_HEIGHT,
   headingLevel = 3,
   onRowActivate,
+  expandableRows = false,
+  enableExport = false,
+  exportFilename,
 }: TransactionHistoryProps): React.ReactElement {
   const [payments, setPayments] = useState<ProcessedPayment[]>([]);
+  const [announcement, setAnnouncement] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
   const nextPageRef = useRef<(() => Promise<OperationsPage>) | null>(null);
   const signalRef = useRef<AbortSignal | null>(null);
   const rowRefs = useRef<Array<HTMLTableRowElement | null>>([]);
   const registerRowRef = useCallback((index: number, el: HTMLTableRowElement | null) => {
     rowRefs.current[index] = el;
+  }, []);
+  const toggleRowExpanded = useCallback((id: string) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
   }, []);
   const [activeRow, setActiveRow] = useState(0);
   const loomData = useLoomData();
@@ -302,6 +552,8 @@ export function TransactionHistory({
 
   useEffect(() => {
     setLoadingMore(false);
+    setAnnouncement('');
+    setExpandedIds(new Set());
     nextPageRef.current = null;
 
     if (!publicKey) {
@@ -408,11 +660,15 @@ export function TransactionHistory({
     const signal = signalRef.current;
     if (!signal || !nextPageRef.current || loadingMore) return;
     setLoadingMore(true);
+    setAnnouncement('');
     try {
       const nextPage = await withExponentialRetry(nextPageRef.current, { signal });
       if (signal.aborted) return;
       const more = processOperations(nextPage.records, publicKey);
       setPayments((prev) => [...prev, ...more]);
+      setAnnouncement(
+        more.length === 1 ? '1 more transaction loaded' : `${more.length} more transactions loaded`,
+      );
       nextPageRef.current =
         typeof nextPage.next === 'function' ? nextPage.next.bind(nextPage) : null;
       setHasMore(nextPage.records.length === limit && nextPageRef.current !== null);
@@ -491,9 +747,52 @@ export function TransactionHistory({
     );
   }
 
+  const handleExportCsv = () => {
+    if (payments.length === 0) return;
+    const defaultBase = `stellar-transactions-${publicKey.slice(0, 8)}`;
+    const filename = sanitizeExportFilename(exportFilename, 'csv', defaultBase);
+    triggerBlobDownload(serializeTransactionsToCsv(payments), filename, 'text/csv;charset=utf-8');
+  };
+
+  const handleExportJson = () => {
+    if (payments.length === 0) return;
+    const defaultBase = `stellar-transactions-${publicKey.slice(0, 8)}`;
+    const filename = sanitizeExportFilename(exportFilename, 'json', defaultBase);
+    triggerBlobDownload(
+      serializeTransactionsToJson(payments),
+      filename,
+      'application/json;charset=utf-8',
+    );
+  };
+
+  const columnCount = expandableRows ? COLUMN_COUNT + 1 : COLUMN_COUNT;
+
   return (
     <div className={`loom-tx-history ${className}`.trim()}>
-      <Heading level={headingLevel}>Recent Transactions</Heading>
+      <div className="loom-tx-header">
+        <Heading level={headingLevel}>Recent Transactions</Heading>
+        {enableExport && (
+          <div className="loom-tx-export-actions">
+            <button
+              type="button"
+              className="loom-export-btn"
+              onClick={handleExportCsv}
+              disabled={payments.length === 0}
+            >
+              Export CSV
+            </button>
+            <button
+              type="button"
+              className="loom-export-btn"
+              onClick={handleExportJson}
+              disabled={payments.length === 0}
+            >
+              Export JSON
+            </button>
+          </div>
+        )}
+      </div>
+      <LiveRegion message={announcement} />
       {payments.length === 0 ? (
         <EmptyState as="p" className="loom-empty">
           No recent transactions found.
@@ -517,9 +816,9 @@ export function TransactionHistory({
                   <caption className="loom-sr-only">
                     Recent transactions for account {truncateKey(publicKey)}
                   </caption>
-                  <TableHead virtual />
+                  <TableHead virtual expandable={expandableRows} />
                   <tbody>
-                    <SpacerRow height={offsetBefore} />
+                    <SpacerRow height={offsetBefore} colSpan={columnCount} />
                     {payments.slice(start, end).map((payment, i) => {
                       const index = start + i;
                       return (
@@ -529,15 +828,18 @@ export function TransactionHistory({
                           rowIndex={index + 2}
                           interactive={interactive}
                           active={index === currentRow}
+                          expandable={expandableRows}
+                          expanded={expandableRows && expandedIds.has(payment.id)}
                           refIndex={index}
                           registerRowRef={registerRowRef}
                           onFocus={interactive ? () => setActiveRow(index) : undefined}
                           onKeyDown={interactive ? (e) => handleRowKeyDown(e, index) : undefined}
                           onActivate={interactive ? () => onRowActivate?.(payment) : undefined}
+                          onToggleExpand={expandableRows ? toggleRowExpanded : undefined}
                         />
                       );
                     })}
-                    <SpacerRow height={offsetAfter} />
+                    <SpacerRow height={offsetAfter} colSpan={columnCount} />
                   </tbody>
                 </table>
               )}
@@ -553,19 +855,22 @@ export function TransactionHistory({
                 <caption className="loom-sr-only">
                   Recent transactions for account {truncateKey(publicKey)}
                 </caption>
-                <TableHead virtual={false} />
+                <TableHead virtual={false} expandable={expandableRows} />
                 <tbody>
                   {payments.map((payment, index) => (
                     <TxRow
                       key={payment.id}
                       payment={payment}
+                      interactive={interactive}
+                      active={index === currentRow}
+                      expandable={expandableRows}
+                      expanded={expandableRows && expandedIds.has(payment.id)}
                       refIndex={index}
                       registerRowRef={registerRowRef}
-                      interactive={interactive}
-                      active={currentRow === index}
                       onFocus={interactive ? () => setActiveRow(index) : undefined}
                       onKeyDown={interactive ? (e) => handleRowKeyDown(e, index) : undefined}
                       onActivate={interactive ? () => onRowActivate?.(payment) : undefined}
+                      onToggleExpand={expandableRows ? toggleRowExpanded : undefined}
                     />
                   ))}
                 </tbody>

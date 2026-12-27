@@ -211,11 +211,14 @@ describe('TransactionHistory', () => {
     render(<TransactionHistory publicKey={myKey} limit={2} />);
 
     expect(await screen.findAllByTestId('tx-row')).toHaveLength(2);
+    const region = document.querySelector('[aria-live="polite"]');
+    expect(region?.textContent).toBe('');
     const loadMoreBtn = screen.getByRole('button', { name: 'Load More' });
     fireEvent.click(loadMoreBtn);
 
     await waitFor(() => {
       expect(screen.getAllByTestId('tx-row')).toHaveLength(3);
+      expect(region?.textContent).toBe('1 more transaction loaded');
     });
     expect(nextMock).toHaveBeenCalledTimes(1);
   });
@@ -339,5 +342,148 @@ describe('TransactionHistory accessibility', () => {
     expect(onRowActivate).toHaveBeenCalledTimes(2);
     expect(onRowActivate.mock.calls[0]?.[0]).toMatchObject({ id: 'b', amount: '2.0000000' });
     expect(onRowActivate.mock.calls[1]?.[0]).toMatchObject({ id: 'c', amount: '3.0000000' });
+  });
+});
+
+describe('TransactionHistory expandable rows (#101) and export (#102)', () => {
+  const issuerKey = Keypair.random().publicKey();
+  const txHash1 = 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90';
+  const txHash2 = 'ffeeddccbbaa99887766554433221100ffeeddccbbaa99887766554433221100';
+
+  const richRecords = [
+    {
+      id: 'op-101',
+      created_at: '2026-10-01T10:00:00Z',
+      type: 'payment',
+      source_account: otherKey,
+      from: otherKey,
+      to: myKey,
+      amount: '50.0000000',
+      asset_type: 'credit_alphanum4',
+      asset_code: 'USDC',
+      asset_issuer: issuerKey,
+      transaction_hash: txHash1,
+      paging_token: '1010001',
+      memo: 'Invoice #99',
+      memo_type: 'text',
+    },
+    {
+      id: 'op-102',
+      created_at: '2026-10-02T11:00:00Z',
+      type: 'payment',
+      source_account: myKey,
+      from: myKey,
+      to: otherKey,
+      amount: '12.5000000',
+      asset_type: 'native',
+      transaction_hash: txHash2,
+      paging_token: '1020002',
+      memo: '=CMD("evil")',
+      memo_type: 'text',
+    },
+  ];
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    horizon.reset();
+    horizon.operationsCall.mockResolvedValue({ records: richRecords });
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it('toggles individual row detail panels via click and keyboard and exposes copy actions', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+
+    render(<TransactionHistory publicKey={myKey} expandableRows />);
+    const rows = await screen.findAllByTestId('tx-row');
+    expect(rows).toHaveLength(2);
+    expect(screen.queryByTestId('tx-detail-row')).toBeNull();
+
+    const toggles = screen.getAllByRole('button', { name: 'Expand transaction details' });
+    expect(toggles).toHaveLength(2);
+    expect(toggles[0]?.getAttribute('aria-expanded')).toBe('false');
+    expect(toggles[0]?.getAttribute('aria-controls')).toBe('loom-tx-detail-op-101');
+
+    fireEvent.click(toggles[0] as HTMLElement);
+    expect(toggles[0]?.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getAllByTestId('tx-row')).toHaveLength(2);
+
+    const detailRow = screen.getByTestId('tx-detail-row');
+    expect(detailRow.textContent).toContain(txHash1);
+    expect(detailRow.textContent).toContain(otherKey);
+    expect(detailRow.textContent).toContain(issuerKey);
+    expect(detailRow.textContent).toContain('1010001');
+    expect(detailRow.textContent).toContain('Invoice #99');
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Copy transaction hash' }));
+    });
+    expect(writeText).toHaveBeenCalledWith(txHash1);
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Copy counterparty address' }));
+    });
+    expect(writeText).toHaveBeenCalledWith(otherKey);
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Copy asset issuer' }));
+    });
+    expect(writeText).toHaveBeenCalledWith(issuerKey);
+
+    // Toggle second row via keyboard Enter on the row element
+    fireEvent.keyDown(rows[1] as HTMLElement, { key: 'Enter' });
+    expect(screen.getAllByTestId('tx-detail-row')).toHaveLength(2);
+
+    // Collapse first row via Space
+    fireEvent.keyDown(rows[0] as HTMLElement, { key: ' ' });
+    expect(screen.getAllByTestId('tx-detail-row')).toHaveLength(1);
+    expect(screen.getByTestId('tx-detail-row').textContent).toContain(txHash2);
+  });
+
+  it('exports neutralized CSV and formatted JSON and revokes object URLs', async () => {
+    const capturedBlobs: Blob[] = [];
+    const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockImplementation((obj) => {
+      capturedBlobs.push(obj as Blob);
+      return `blob:test-${capturedBlobs.length}`;
+    });
+    const revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const downloadedNames: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      downloadedNames.push(this.download);
+    });
+
+    render(<TransactionHistory publicKey={myKey} enableExport exportFilename="treasury-q4" />);
+    await screen.findAllByTestId('tx-row');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Export CSV' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Export JSON' }));
+
+    expect(createObjectURL).toHaveBeenCalledTimes(2);
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:test-1');
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:test-2');
+    expect(downloadedNames).toEqual(['treasury-q4.csv', 'treasury-q4.json']);
+
+    const csvText = await capturedBlobs[0].text();
+    expect(csvText).toContain('ID,Date,Type,Direction,Asset,Amount,Counterparty');
+    expect(csvText).toContain(',50.0000000,');
+    expect(csvText).toContain(',-12.5000000,');
+    expect(csvText).toContain(`"'=CMD(""evil"")"`);
+
+    const jsonData = JSON.parse(await capturedBlobs[1].text()) as Array<{
+      id: string;
+      transactionHash: string;
+    }>;
+    expect(jsonData).toHaveLength(2);
+    expect(jsonData[0]?.transactionHash).toBe(txHash1);
+    expect(jsonData[1]?.transactionHash).toBe(txHash2);
   });
 });

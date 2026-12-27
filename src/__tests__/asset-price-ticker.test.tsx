@@ -66,7 +66,11 @@ describe('AssetPriceTicker', () => {
     render(<AssetPriceTicker baseAsset={{ code: 'XLM' }} counterAsset={USDC} />);
     expect(await screen.findByText('0.1024')).toBeTruthy();
     expect(screen.getByText(/▲ \+2\.40%/)).toBeTruthy();
-    expect(screen.getByText(/24h vol 1,500 XLM/)).toBeTruthy();
+    expect(
+      screen.getByText(
+        (_, element) => element?.textContent?.replace(/\s+/g, ' ').trim() === '24h vol 1,500 XLM',
+      ),
+    ).toBeTruthy();
   });
 
   it('shows No recent trades for zero-trade pairs', async () => {

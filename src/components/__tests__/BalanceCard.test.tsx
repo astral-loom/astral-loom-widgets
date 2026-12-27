@@ -116,11 +116,14 @@ describe('BalanceCard', () => {
     render(<BalanceCard publicKey={validKey} />);
 
     await screen.findByText('No balances found.');
+    const region = document.querySelector('[aria-live="polite"]');
+    expect(region?.textContent).toBe('');
     fireEvent.click(screen.getByRole('button', { name: 'Copy public key' }));
 
     await waitFor(() => {
       expect(writeText).toHaveBeenCalledWith(validKey);
       expect(screen.getByText('Copied!')).toBeTruthy();
+      expect(region?.textContent).toBe('Public key copied to clipboard');
     });
   });
 

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { act, render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { act, render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { Keypair, StrKey, nativeToScVal } from '@stellar/stellar-sdk';
 
 const rpc = await vi.hoisted(async () => {
@@ -103,6 +103,7 @@ describe('SorobanContractUI', () => {
     fireEvent.click(submitBtn);
 
     const resultBox = await screen.findByText(/123456789012345/);
+    expect(screen.getByRole('status').textContent).toBe('Simulation succeeded');
     expect(resultBox.textContent).toContain('Simulation Success:');
     expect(rpc.lastUrl).toBe('https://soroban-testnet.stellar.org');
 
@@ -129,6 +130,7 @@ describe('SorobanContractUI', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Simulate Invocation' }));
 
     expect((await screen.findByRole('alert')).textContent).toContain('HostError');
+    expect(screen.getByRole('status').textContent).toBe('Simulation failed');
     expect(rpc.lastUrl).toBe('https://mainnet.sorobanrpc.com');
 
     rpc.simulateTransaction.mockResolvedValueOnce({
@@ -282,7 +284,7 @@ describe('SorobanContractUI accessibility', () => {
 
     const region = await screen.findByRole('region', { name: 'Simulation result' });
     expect(region.textContent).toContain('Simulation Success');
-    expect(document.activeElement).toBe(region);
+    await waitFor(() => expect(document.activeElement).toBe(region));
   });
 
   it('flags the form busy while simulating and announces it politely', async () => {

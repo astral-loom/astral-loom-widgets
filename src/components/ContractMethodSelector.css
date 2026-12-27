@@ -1,0 +1,135 @@
+.loom-method-selector .loom-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.loom-method-selector {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--loom-text, #1a202c);
+  font-family: var(--loom-font, system-ui, sans-serif);
+}
+
+.loom-method-search {
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 28px;
+  min-height: 36px;
+  padding: 8px 10px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: 6px;
+  background: var(--loom-bg, #fff);
+  color: var(--loom-text, #1a202c);
+  font: inherit;
+}
+
+.loom-method-search:focus-visible,
+.loom-method-option:focus-visible {
+  outline: 2px solid var(--loom-accent, #4f46e5);
+  outline-offset: 2px;
+
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
+}
+
+.loom-method-listbox,
+.loom-method-options {
+  list-style: none;
+  min-width: 0;
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 0;
+  margin: 0;
+}
+
+.loom-method-group + .loom-method-group {
+  margin-top: 8px;
+}
+
+.loom-method-group-title {
+  margin: 0;
+  padding: 8px 10px 4px;
+  color: var(--loom-text-muted, #64748b);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.loom-method-options {
+  display: grid;
+  gap: 6px;
+}
+
+.loom-method-option {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--loom-border, #e2e8f0);
+  border-radius: 8px;
+  background: var(--loom-bg, #fff);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.loom-method-option--active,
+.loom-method-option:hover {
+  border-color: var(--loom-accent, #4f46e5);
+  background: var(--loom-surface, #f8fafc);
+}
+
+.loom-method-option--selected .loom-method-option-header code {
+  color: var(--loom-accent, #4f46e5);
+  font-weight: 700;
+}
+
+.loom-method-option-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.loom-method-count,
+.loom-method-param {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--loom-surface, #f8fafc);
+  color: var(--loom-text-muted, #64748b);
+  font-size: 0.75rem;
+}
+
+.loom-method-params {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.loom-method-doc {
+  margin: 6px 0 0;
+  color: var(--loom-text-muted, #64748b);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.loom-method-empty {
+  padding: 12px;
+  color: var(--loom-text-muted, #64748b);
+  font-size: 0.9rem;
+}
+
+.loom-method-selector :is(a, button, input, select, textarea):focus-visible {
+  outline: var(--loom-focus-ring-width, 2px) solid var(--loom-focus-ring-color, #4f46e5);
+  outline-offset: var(--loom-focus-ring-offset, 2px);
+}

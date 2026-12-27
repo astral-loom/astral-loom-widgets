@@ -62,8 +62,11 @@ import * as widgets from '../index';
 import {
   AssetBadge,
   BalanceCard,
+  LoomThemeProvider,
   QRPaymentRequest,
   SorobanContractUI,
+  StellarErrorAlert,
+  StellarPassphraseBadge,
   TransactionHistory,
 } from '../index';
 
@@ -327,6 +330,76 @@ const scenarios: Record<string, Scenario[]> = {
 
         unmount();
         expectNoPendingTimers();
+      },
+    },
+  ],
+
+  StellarErrorAlert: [
+    {
+      name: 'mounts and unmounts with retry and dismiss actions without scheduling timers',
+      run: async () => {
+        const { unmount } = render(
+          <StellarErrorAlert
+            error={new Error('boom')}
+            onRetry={() => undefined}
+            onDismiss={() => undefined}
+          />,
+        );
+        expect(screen.getByRole('alert')).toBeTruthy();
+
+        unmount();
+        expectNoPendingTimers();
+      },
+    },
+  ],
+
+  StellarPassphraseBadge: [
+    {
+      name: 'clears the copy reset timer when unmounted right after copying',
+      run: async () => {
+        mockClipboard(() => Promise.resolve());
+
+        const { unmount } = render(<StellarPassphraseBadge network="testnet" />);
+        fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Copy passphrase' }));
+        await flushAsync();
+        expect(screen.getByText('Copied!')).toBeTruthy();
+        expect(vi.getTimerCount()).toBe(1);
+
+        unmount();
+        expectNoPendingTimers();
+      },
+    },
+  ],
+
+  LoomThemeProvider: [
+    {
+      name: 'removes its matchMedia listener and leaves no timers on unmount in system mode',
+      run: async () => {
+        const removeEventListener = vi.fn();
+        const originalMatchMedia = window.matchMedia;
+        window.matchMedia = vi.fn().mockReturnValue({
+          matches: false,
+          media: '(prefers-color-scheme: dark)',
+          addEventListener: vi.fn(),
+          removeEventListener,
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        }) as typeof window.matchMedia;
+        try {
+          const { unmount } = render(
+            <LoomThemeProvider theme="system">
+              <span>child</span>
+            </LoomThemeProvider>,
+          );
+          await flushAsync();
+          unmount();
+          expect(removeEventListener).toHaveBeenCalled();
+          expectNoPendingTimers();
+        } finally {
+          window.matchMedia = originalMatchMedia;
+        }
       },
     },
   ],

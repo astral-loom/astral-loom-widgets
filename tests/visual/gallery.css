@@ -1,0 +1,44 @@
+body {
+  margin: 0;
+  background: var(--loom-bg);
+  color: var(--loom-text);
+  font-family: var(--loom-font);
+}
+[data-loom-theme='high-contrast'] {
+  --loom-bg: #000;
+  --loom-surface: #000;
+  --loom-border: #fff;
+  --loom-text: #fff;
+  --loom-text-muted: #fff;
+  --loom-accent: #ff0;
+  --loom-accent-hover: #ff0;
+  --loom-success: #0f0;
+  --loom-success-bg: #000;
+  --loom-danger: #ff8080;
+  --loom-danger-bg: #000;
+}
+.gallery {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1100px;
+  margin: auto;
+  padding: 12px;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.fixture {
+  min-width: 0;
+}
+.fixture > h2 {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+@media (min-width: 768px) {
+  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* The embed generator is a full workspace, not a compact card. */
+.fixture[data-testid='EmbedGenerator'] {
+  grid-column: 1 / -1;
+}
