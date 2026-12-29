@@ -23,6 +23,7 @@ import {
   SorobanAuthTree,
   ScValTreeViewer,
   TransactionSimulatorCard,
+  OfflineNotice,
   ConfirmTransactionModal,
   WalletConnectButton,
 } from '../../src/index';
@@ -103,6 +104,7 @@ const examples: Record<(typeof fixtureNames)[number], React.ReactElement> = {
   SorobanAuthTree: <SorobanAuthTree entries={[]} network="testnet" />,
   ScValTreeViewer: <ScValTreeViewer value="" />,
   TransactionSimulatorCard: <TransactionSimulatorCard network="testnet" />,
+  OfflineNotice: <OfflineNotice />,
   ConfirmTransactionModal: <ModalFixture />,
   WalletConnectButton: (
     <WalletConnectButton adapter={{ connect: async () => account, getPublicKey: async () => null }} />
