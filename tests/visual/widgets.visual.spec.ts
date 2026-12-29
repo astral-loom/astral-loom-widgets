@@ -100,6 +100,7 @@ test('widget gallery snapshots and page overflow', async ({ page }, testInfo) =>
   expect(errors).toEqual([]);
   for (const fixture of await fixtures.all()) {
     const name = await fixture.getAttribute('data-testid');
+    if (name === 'ConfirmTransactionModal') continue;
     // Collect every missing/different snapshot in one run; soft failures still fail the test.
     await expect.soft(fixture).toHaveScreenshot(name + '.png');
   }
@@ -107,7 +108,15 @@ test('widget gallery snapshots and page overflow', async ({ page }, testInfo) =>
   await simulation.getByRole('button', { name: 'Simulate Invocation' }).click();
   await expect(simulation.getByRole('alert')).toContainText('Fixture simulation rejected');
   expect(simulationRequests).toBeGreaterThan(0);
-  await expect(simulation).toHaveScreenshot('SorobanContractUI-error.png');
+  await expect.soft(simulation).toHaveScreenshot('SorobanContractUI-error.png');
+  await page.getByTestId('ConfirmTransactionModal').getByRole('button', { name: 'Review transaction' }).click();
+  const modal = page.getByRole('dialog', { name: 'Confirm transaction' });
+  await expect(modal).toBeVisible();
+  await expect(modal).toContainText('12.5');
+  await expect(modal).toContainText('testnet');
+  await expect.soft(modal).toHaveScreenshot('ConfirmTransactionModal.png');
+  await modal.getByRole('button', { name: 'Cancel' }).click();
+  await expect(modal).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(unexpected).toEqual([]);
   expect(errors).toEqual([]);

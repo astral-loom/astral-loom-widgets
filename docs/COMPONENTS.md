@@ -758,3 +758,61 @@ it, with optional runtime `--loom-*` token overrides and a density hint.
 
 
  `fiatCurrency` `headingLevel` `hideZeroBalances` `horizonServer` `maxHeight` `onRowActivate` `priceProvider` `searchable` `showTrustlineLimits` `sortable` `virtualized`
+
+---
+
+## `<ConfirmTransactionModal />`
+
+Preview a transaction envelope before asking a wallet to sign it. The dialog
+decodes the envelope using the selected network, shows the source and fee payer,
+maximum fee in XLM and stroops, expiration, and operation details.
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `isOpen` | `boolean` | required | Mounts the review dialog when true. |
+| `xdr` | `string` | required | Base64 transaction or fee-bump envelope. |
+| `network` | `NetworkName` | required | Application-selected network. |
+| `onConfirm` | `() => Promise<void> \| void` | required | Invoked after explicit confirmation. |
+| `onCancel` | `() => void` | required | Invoked by Cancel or Escape; host closes the dialog. |
+| `title` | `string` | Confirm transaction | Accessible dialog heading. |
+| `className` | `string` | empty | Additional dialog class names. |
+
+The Confirm action is disabled for malformed or expired envelopes. Account
+merges, master weight zero, infinite timeout and contract invocations require
+risk acknowledgement. The dialog traps keyboard focus, restores focus when
+closed and prevents duplicate confirmation while an action is pending. It
+uses the inherited theme tokens and respects reduced-motion preferences.
+
+This is a preview, not a signature verifier or simulation engine. The network
+is selected by the application rather than encoded in the envelope; the host
+must sign the exact reviewed XDR on that network and independently validate
+authorization, contract effects and fees.
+
+---
+
+## `<WalletConnectButton />`
+
+Connect button for a wallet adapter (Freighter, xBull, Albedo wrappers, etc.).
+Restores an already-authorised session on mount and, once connected, shows the
+truncated public key with copy and disconnect actions.
+
+```tsx
+<WalletConnectButton adapter={adapter} onConnect={(key) => setKey(key)} />
+```
+
+### Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `adapter` | `WalletAdapter` | none | yes | Object with `connect()`, `getPublicKey()` and optional `disconnect()`. |
+| `onConnect` | `(publicKey: string) => void` | `undefined` | no | Called after a successful connect or restored session. |
+| `onDisconnect` | `() => void` | `undefined` | no | Called after the user disconnects. |
+| `onError` | `(error: Error) => void` | `undefined` | no | Called with any error thrown by the adapter. |
+| `className` | `string` | `''` | no | Extra class names on the root `.loom-wallet`. |
+
+### Error states
+
+Adapter and clipboard failures are shown in an inline error box and passed to
+`onError`.
