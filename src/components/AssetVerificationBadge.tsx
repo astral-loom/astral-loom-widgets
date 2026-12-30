@@ -31,8 +31,7 @@ export type UnverifiedReason =
   | 'lookup-failed';
 
 export type AssetVerificationResult =
-  | { status: 'verified'; domain: string }
-  | { status: 'unverified'; reason: UnverifiedReason };
+  { status: 'verified'; domain: string } | { status: 'unverified'; reason: UnverifiedReason };
 
 interface Outcome {
   result: AssetVerificationResult;
