@@ -59,3 +59,25 @@ export * from './components/SorobanAuthTree';
 export * from './components/ScValTreeViewer';
 export * from './components/TransactionSimulatorCard';
 export * from './components/ConfirmTransactionModal';
+export { KeypairGeneratorWidget } from './components/KeypairGeneratorWidget';
+export type {
+  KeypairGeneratorWidgetProps,
+  KeypairGeneratorKeys,
+  KeypairNetwork,
+} from './components/KeypairGeneratorWidget';
+export { OrderbookViewer } from './components/OrderbookViewer';
+export type { OrderbookViewerProps, OrderbookAsset } from './components/OrderbookViewer';
+export { Sep7UriPreview } from './components/Sep7UriPreview';
+export type {
+  Sep7UriPreviewProps,
+  Sep7Request,
+  Sep7PayRequest,
+  Sep7TxRequest,
+} from './components/Sep7UriPreview';
+export { PaymentReceiptCard } from './components/PaymentReceiptCard';
+export type {
+  PaymentReceiptCardProps,
+  PaymentReceiptControlledProps,
+  PaymentReceiptLookupProps,
+  ReceiptStatus,
+} from './components/PaymentReceiptCard';

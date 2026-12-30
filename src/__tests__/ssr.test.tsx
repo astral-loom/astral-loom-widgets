@@ -37,7 +37,28 @@ const CONTRACT_ID = 'CADQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQP5KR';
 const ISSUER = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
 
 /** Every prop set below is deliberately the smallest valid one for the widget. */
+import {
+  KeypairGeneratorWidget,
+  OrderbookViewer,
+  PaymentReceiptCard,
+  Sep7UriPreview,
+} from '../index';
+
 const cases: Array<{ name: string; element: React.ReactElement }> = [
+  { name: 'KeypairGeneratorWidget', element: <KeypairGeneratorWidget /> },
+  {
+    name: 'OrderbookViewer (invalid asset, so no network)',
+    element: <OrderbookViewer selling={{ code: 'XLM' }} buying={{ code: 'USDC' }} />,
+  },
+  {
+    name: 'Sep7UriPreview',
+    element: <Sep7UriPreview uri={`web+stellar:pay?destination=${PUBLIC_KEY}&amount=1`} />,
+  },
+  { name: 'Sep7UriPreview (malformed)', element: <Sep7UriPreview uri="not a uri" /> },
+  {
+    name: 'PaymentReceiptCard (invalid hash)',
+    element: <PaymentReceiptCard txHash="not-a-hash" network="testnet" />,
+  },
   { name: 'BalanceCard', element: <BalanceCard publicKey={PUBLIC_KEY} /> },
   {
     name: 'BalanceCard (retryOnReconnect)',
