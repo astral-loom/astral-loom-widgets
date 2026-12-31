@@ -1,0 +1,21 @@
+@layer loom {
+  .loom-offline-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--loom-border, #e2e8f0);
+    border-radius: var(--loom-radius, 10px);
+    background-color: var(--loom-surface, #f8fafc);
+    color: var(--loom-text, #1a202c);
+    font-family: var(--loom-font, system-ui, sans-serif);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+
+  .loom-offline-notice__icon {
+    flex: none;
+    color: var(--loom-danger, #b91c1c);
+  }
+}

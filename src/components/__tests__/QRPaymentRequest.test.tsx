@@ -1,7 +1,8 @@
-import { describe, it, expect, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { act, fireEvent, render, screen, cleanup } from '@testing-library/react';
 import { Keypair } from '@stellar/stellar-sdk';
 import { QRPaymentRequest } from '../QRPaymentRequest';
+import { NETWORK_PRESETS } from '../../network';
 
 const validDest = Keypair.random().publicKey();
 const validIssuer = Keypair.random().publicKey();
@@ -81,5 +82,173 @@ describe('QRPaymentRequest', () => {
     expect(
       container.querySelector('[data-sep0007-uri]')?.getAttribute('data-sep0007-uri'),
     ).toContain(`memo=${encodeURIComponent(memo)}`);
+  });
+
+  describe('SEP-0007 memo types, msg, originDomain, and networkPassphrase (#105)', () => {
+    const validHexHash = 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90';
+    const validBase64Hash = Buffer.alloc(32, 7).toString('base64');
+
+    it('generates valid URIs for MEMO_ID, MEMO_HASH (hex & base64), and MEMO_RETURN', () => {
+      const { container: c1 } = render(
+        <QRPaymentRequest destination={validDest} memo="18446744073709551615" memoType="MEMO_ID" />,
+      );
+      const uri1 = c1.querySelector('.loom-qr-request')?.getAttribute('data-sep0007-uri') ?? '';
+      expect(uri1).toContain('memo=18446744073709551615');
+      expect(uri1).toContain('memo_type=MEMO_ID');
+      cleanup();
+
+      const { container: c2 } = render(
+        <QRPaymentRequest destination={validDest} memo={validHexHash} memoType="MEMO_HASH" />,
+      );
+      const uri2 = c2.querySelector('.loom-qr-request')?.getAttribute('data-sep0007-uri') ?? '';
+      expect(uri2).toContain(`memo=${validHexHash}`);
+      expect(uri2).toContain('memo_type=MEMO_HASH');
+      cleanup();
+
+      const { container: c3 } = render(
+        <QRPaymentRequest destination={validDest} memo={validBase64Hash} memoType="MEMO_RETURN" />,
+      );
+      const uri3 = c3.querySelector('.loom-qr-request')?.getAttribute('data-sep0007-uri') ?? '';
+      expect(uri3).toContain(`memo=${encodeURIComponent(validBase64Hash)}`);
+      expect(uri3).toContain('memo_type=MEMO_RETURN');
+    });
+
+    it('renders role="alert" for invalid MEMO_ID, MEMO_HASH, MEMO_RETURN, msg, and originDomain', () => {
+      for (const badId of ['-1', 'abc', '18446744073709551616']) {
+        render(<QRPaymentRequest destination={validDest} memo={badId} memoType="MEMO_ID" />);
+        expect(screen.getByRole('alert').textContent).toContain('MEMO_ID');
+        cleanup();
+      }
+
+      render(<QRPaymentRequest destination={validDest} memo="not-a-hash" memoType="MEMO_HASH" />);
+      expect(screen.getByRole('alert').textContent).toContain('MEMO_HASH');
+      cleanup();
+
+      render(<QRPaymentRequest destination={validDest} memo="abcd" memoType="MEMO_RETURN" />);
+      expect(screen.getByRole('alert').textContent).toContain('MEMO_RETURN');
+      cleanup();
+
+      render(<QRPaymentRequest destination={validDest} msg={'x'.repeat(301)} />);
+      expect(screen.getByRole('alert').textContent).toContain('300');
+      cleanup();
+
+      render(<QRPaymentRequest destination={validDest} originDomain="https://evil.example/path" />);
+      expect(screen.getByRole('alert').textContent).toContain('origin domain');
+    });
+
+    it('includes msg, origin_domain, and network_passphrase for non-mainnet networks', () => {
+      const { container: testnetView } = render(
+        <QRPaymentRequest
+          destination={validDest}
+          msg="Coffee payment"
+          originDomain="pay.stellar.org"
+          network="testnet"
+        />,
+      );
+      const testnetUri =
+        testnetView.querySelector('.loom-qr-request')?.getAttribute('data-sep0007-uri') ?? '';
+      const testnetParams = new URLSearchParams(testnetUri.split('?')[1]);
+      expect(testnetParams.get('msg')).toBe('Coffee payment');
+      expect(testnetParams.get('origin_domain')).toBe('pay.stellar.org');
+      expect(testnetParams.get('network_passphrase')).toBe(
+        NETWORK_PRESETS.testnet.networkPassphrase,
+      );
+      cleanup();
+
+      const { container: mainnetView } = render(
+        <QRPaymentRequest destination={validDest} network="mainnet" />,
+      );
+      const mainnetUri =
+        mainnetView.querySelector('.loom-qr-request')?.getAttribute('data-sep0007-uri') ?? '';
+      expect(mainnetUri).not.toContain('network_passphrase');
+    });
+  });
+
+  describe('Copy URI, SVG download, wallet link, and logo slot (#104)', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    });
+
+    it('copies the exact SEP-0007 URI with aria-live feedback and cleans up timers on unmount', async () => {
+      vi.useFakeTimers();
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText },
+        configurable: true,
+      });
+
+      const { container, unmount } = render(
+        <QRPaymentRequest destination={validDest} amount="10" showCopyUri />,
+      );
+      const expectedUri =
+        container.querySelector('.loom-qr-request')?.getAttribute('data-sep0007-uri') ?? '';
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Copy payment URI' }));
+      });
+      expect(writeText).toHaveBeenCalledWith(expectedUri);
+      expect(screen.getByRole('status').textContent).toContain('Payment URI copied');
+
+      unmount();
+      // Advancing timers after unmount must not trigger state updates or warnings
+      act(() => {
+        vi.advanceTimersByTime(5000);
+      });
+    });
+
+    it('downloads SVG with clean filename and revokes object URL, and renders wallet link', async () => {
+      const capturedBlobs: Blob[] = [];
+      const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockImplementation((obj) => {
+        capturedBlobs.push(obj as Blob);
+        return 'blob:qr-svg';
+      });
+      const revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+      let downloadedName = '';
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+        this: HTMLAnchorElement,
+      ) {
+        downloadedName = this.download;
+      });
+
+      const { container } = render(
+        <QRPaymentRequest destination={validDest} amount="5" showDownload showOpenWalletLink />,
+      );
+      const expectedUri =
+        container.querySelector('.loom-qr-request')?.getAttribute('data-sep0007-uri') ?? '';
+
+      const link = screen.getByRole('link', { name: 'Open in Wallet' });
+      expect(link.getAttribute('href')).toBe(expectedUri);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Download SVG' }));
+      expect(createObjectURL).toHaveBeenCalledTimes(1);
+      expect(revokeObjectURL).toHaveBeenCalledWith('blob:qr-svg');
+      expect(downloadedName).toMatch(/^stellar-payment-[A-Z0-9]+\.svg$/);
+      expect(await capturedBlobs[0].text()).toContain('<svg');
+    });
+
+    it('upgrades error correction to H for valid logoUrl and rejects unsafe schemes', () => {
+      const { container: validView } = render(
+        <QRPaymentRequest destination={validDest} logoUrl="https://example.com/logo.png" />,
+      );
+      expect(validView.querySelector('.loom-qr-request')?.getAttribute('data-qr-level')).toBe('H');
+      expect(validView.querySelector('svg image')).not.toBeNull();
+      cleanup();
+
+      for (const unsafeUrl of [
+        'javascript:alert(1)',
+        'data:text/html,<script>alert(1)</script>',
+        'data:image/svg+xml;base64,PHN2Zz4=',
+      ]) {
+        const { container } = render(
+          <QRPaymentRequest destination={validDest} logoUrl={unsafeUrl} />,
+        );
+        expect(container.querySelector('.loom-qr-request')?.getAttribute('data-qr-level')).toBe(
+          'M',
+        );
+        expect(container.querySelector('svg image')).toBeNull();
+        cleanup();
+      }
+    });
   });
 });

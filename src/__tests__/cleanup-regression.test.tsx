@@ -60,9 +60,13 @@ vi.mock('@stellar/stellar-sdk', async (importOriginal) => {
 
 import * as widgets from '../index';
 import {
+  AccountAvatar,
   AssetBadge,
   BalanceCard,
+  LoomThemeProvider,
+  OfflineNotice,
   QRPaymentRequest,
+  SacTokenCard,
   SorobanContractUI,
   StellarErrorAlert,
   StellarPassphraseBadge,
@@ -298,6 +302,32 @@ const scenarios: Record<string, Scenario[]> = {
     },
   ],
 
+  SacTokenCard: [
+    {
+      name: 'does not update state after unmounting during a read simulation',
+      run: async () => {
+        const simulation = deferred<unknown>();
+        state.simulate.mockReturnValue(simulation.promise);
+
+        const { unmount } = render(<SacTokenCard contractId={contractId} />);
+        await flushAsync();
+        expect(state.simulate).toHaveBeenCalledTimes(1);
+
+        unmount();
+        simulation.resolve({
+          id: '1',
+          latestLedger: 1,
+          minResourceFee: '100',
+          transactionData: {},
+          result: { retval: nativeToScVal('Test Token', { type: 'string' }), auth: [] },
+        });
+        await flushAsync();
+
+        expectNoPendingTimers();
+      },
+    },
+  ],
+
   QRPaymentRequest: [
     {
       name: 'mounts and unmounts a SEP-0007 request without scheduling timers',
@@ -326,6 +356,20 @@ const scenarios: Record<string, Scenario[]> = {
         );
         fireEvent.error(screen.getByRole('img', { name: 'AQUA' }));
         expect(container.querySelector('.loom-asset-icon-fallback')).toBeTruthy();
+
+        unmount();
+        expectNoPendingTimers();
+      },
+    },
+  ],
+  AccountAvatar: [
+    {
+      name: 'renders and unmounts without scheduling timers',
+      run: async () => {
+        const { unmount } = render(<AccountAvatar address={accountKey} />);
+        expect(
+          screen.getByRole('img', { name: `Stellar account avatar for ${accountKey}` }),
+        ).toBeTruthy();
 
         unmount();
         expectNoPendingTimers();
@@ -364,6 +408,51 @@ const scenarios: Record<string, Scenario[]> = {
         await flushAsync();
         expect(screen.getByText('Copied!')).toBeTruthy();
         expect(vi.getTimerCount()).toBe(1);
+
+        unmount();
+        expectNoPendingTimers();
+      },
+    },
+  ],
+
+  LoomThemeProvider: [
+    {
+      name: 'removes its matchMedia listener and leaves no timers on unmount in system mode',
+      run: async () => {
+        const removeEventListener = vi.fn();
+        const originalMatchMedia = window.matchMedia;
+        window.matchMedia = vi.fn().mockReturnValue({
+          matches: false,
+          media: '(prefers-color-scheme: dark)',
+          addEventListener: vi.fn(),
+          removeEventListener,
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        }) as typeof window.matchMedia;
+        try {
+          const { unmount } = render(
+            <LoomThemeProvider theme="system">
+              <span>child</span>
+            </LoomThemeProvider>,
+          );
+          await flushAsync();
+          unmount();
+          expect(removeEventListener).toHaveBeenCalled();
+          expectNoPendingTimers();
+        } finally {
+          window.matchMedia = originalMatchMedia;
+        }
+      },
+    },
+  ],
+
+  OfflineNotice: [
+    {
+      name: 'mounts and unmounts without scheduling timers',
+      run: async () => {
+        const { unmount } = render(<OfflineNotice />);
+        expect(screen.getByRole('status')).toBeTruthy();
 
         unmount();
         expectNoPendingTimers();

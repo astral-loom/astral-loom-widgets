@@ -1,0 +1,28 @@
+.loom-confirm-transaction {
+  box-sizing: border-box;
+  width: min(42rem, calc(100% - 2rem));
+  max-height: 88vh;
+  overflow: auto;
+  padding: 1.25rem;
+  border: 1px solid var(--loom-border);
+  border-radius: var(--loom-radius);
+  background: var(--loom-bg);
+  color: var(--loom-text);
+  font-family: var(--loom-font);
+  overflow-wrap: anywhere;
+}
+.loom-confirm-transaction::backdrop { background: rgb(0 0 0 / 65%); }
+.loom-confirm-transaction dl { margin: .75rem 0; }
+.loom-confirm-transaction dt { font-weight: 600; }
+.loom-confirm-transaction dd { margin: 0 0 .5rem; }
+.loom-confirm-transaction ol > li { padding: .75rem; margin: .5rem 0; background: var(--loom-surface); border: 1px solid var(--loom-border); border-radius: var(--loom-radius); }
+.loom-confirm-network { display: inline-block; padding: .25rem .5rem; border: 1px solid var(--loom-border); border-radius: var(--loom-radius); }
+.loom-confirm-warning, .loom-confirm-transaction > [role='alert'] { border: 2px solid var(--loom-danger); padding: .75rem; background: var(--loom-danger-bg); color: var(--loom-danger); border-radius: var(--loom-radius); }
+.loom-confirm-warning label { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
+.loom-confirm-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.loom-confirm-transaction button { min-height: 44px; padding: .5rem 1rem; border: 1px solid var(--loom-border); border-radius: var(--loom-radius); background: var(--loom-surface); color: var(--loom-text); font: inherit; cursor: pointer; }
+.loom-confirm-transaction button:disabled { opacity: .55; cursor: not-allowed; }
+.loom-confirm-transaction :is(button, input):focus-visible { outline: var(--loom-focus-ring-width, 3px) solid var(--loom-focus-ring-color, var(--loom-accent)); outline-offset: var(--loom-focus-ring-offset, 3px); }
+.loom-confirm-spinner { display: inline-block; width: 1em; height: 1em; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; margin-inline-end: .5em; animation: loom-confirm-spin 1s linear infinite; }
+@keyframes loom-confirm-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .loom-confirm-spinner { animation: none; } }
