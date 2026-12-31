@@ -252,12 +252,15 @@ export function AssetVerificationBadge({
     };
   }, [lookupKey, code, issuerKey, base]);
 
-  const rootClass = `loom-asset-badge ${className}`.trim();
+  const rootClass = `loom-asset-verification-badge ${className}`.trim();
 
   if (isNative) {
     return (
-      <span className={`${rootClass} loom-asset-badge--native`} title="Native Stellar asset">
-        <span className="loom-asset-badge-icon" aria-hidden="true">
+      <span
+        className={`${rootClass} loom-asset-verification-badge--native`}
+        title="Native Stellar asset"
+      >
+        <span className="loom-asset-verification-badge-icon" aria-hidden="true">
           {'\u2605'}
         </span>
         <span>Native XLM</span>
@@ -275,12 +278,12 @@ export function AssetVerificationBadge({
   if (result === undefined) {
     return (
       <span
-        className={`${rootClass} loom-asset-badge--checking`}
+        className={`${rootClass} loom-asset-verification-badge--checking`}
         role="status"
         aria-busy="true"
         title="Checking the issuer home domain"
       >
-        <span className="loom-asset-badge-icon" aria-hidden="true">
+        <span className="loom-asset-verification-badge-icon" aria-hidden="true">
           {'\u2026'}
         </span>
         <span>Checking...</span>
@@ -291,11 +294,11 @@ export function AssetVerificationBadge({
   if (result.status === 'verified') {
     return (
       <span
-        className={`${rootClass} loom-asset-badge--verified`}
+        className={`${rootClass} loom-asset-verification-badge--verified`}
         role="status"
         title={`The home domain ${result.domain} lists ${code} issued by ${issuerKey}`}
       >
-        <span className="loom-asset-badge-icon" aria-hidden="true">
+        <span className="loom-asset-verification-badge-icon" aria-hidden="true">
           {'\u2713'}
         </span>
         <span>{`Verified (${result.domain})`}</span>
@@ -305,11 +308,11 @@ export function AssetVerificationBadge({
 
   return (
     <span
-      className={`${rootClass} loom-asset-badge--unverified`}
+      className={`${rootClass} loom-asset-verification-badge--unverified`}
       role="status"
       title={REASON_TEXT[result.reason]}
     >
-      <span className="loom-asset-badge-icon" aria-hidden="true">
+      <span className="loom-asset-verification-badge-icon" aria-hidden="true">
         {'!'}
       </span>
       <span>Unverified</span>
