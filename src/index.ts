@@ -10,11 +10,16 @@ export * from './components/ClaimableBalancesList';
 export * from './components/LiquidityPoolCard';
 export * from './components/SorobanContractUI';
 export * from './components/AccountSignerEditor';
+export * from './components/AccountAvatar';
+export * from './components/SacTokenCard';
 export * from './components/StellarErrorAlert';
 export * from './components/StellarPassphraseBadge';
 export * from './components/SignerProgressTracker';
 export * from './components/EmbedGenerator';
 export * from './components/AddressInput';
+export * from './components/WalletConnectButton';
+export * from './components/OfflineNotice';
+export { useOnlineStatus } from './hooks/useOnlineStatus';
 export * from './embed/generateSnippet';
 export {
   LOOM_THEME_TOKENS,
@@ -56,3 +61,36 @@ export * from './components/SorobanRestoreBanner';
 export * from './components/SorobanAuthTree';
 export * from './components/ScValTreeViewer';
 export * from './components/TransactionSimulatorCard';
+export * from './components/ConfirmTransactionModal';
+export {
+  AssetVerificationBadge,
+  clearAssetVerificationCache,
+} from './components/AssetVerificationBadge';
+export type {
+  AssetVerificationBadgeProps,
+  AssetVerificationResult,
+  AssetVerificationFetch,
+  UnverifiedReason,
+} from './components/AssetVerificationBadge';
+export { KeypairGeneratorWidget } from './components/KeypairGeneratorWidget';
+export type {
+  KeypairGeneratorWidgetProps,
+  KeypairGeneratorKeys,
+  KeypairNetwork,
+} from './components/KeypairGeneratorWidget';
+export { OrderbookViewer } from './components/OrderbookViewer';
+export type { OrderbookViewerProps, OrderbookAsset } from './components/OrderbookViewer';
+export { Sep7UriPreview } from './components/Sep7UriPreview';
+export type {
+  Sep7UriPreviewProps,
+  Sep7Request,
+  Sep7PayRequest,
+  Sep7TxRequest,
+} from './components/Sep7UriPreview';
+export { PaymentReceiptCard } from './components/PaymentReceiptCard';
+export type {
+  PaymentReceiptCardProps,
+  PaymentReceiptControlledProps,
+  PaymentReceiptLookupProps,
+  ReceiptStatus,
+} from './components/PaymentReceiptCard';

@@ -2,6 +2,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { Keypair } from '@stellar/stellar-sdk';
 
+/** The card formats with the runtime locale, so derive expectations the same way. */
+const usd = (n: number) =>
+  new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(n);
+
 const state = vi.hoisted(() => ({
   horizonUrl: '',
   callMock: vi.fn(),
@@ -67,7 +71,7 @@ describe('PortfolioSummaryCard', () => {
     render(<PortfolioSummaryCard publicKey={validKey} priceProvider={priceProvider} />);
 
     // 100 XLM at 0.5 plus 50 USDC at 1 is 100 USD, split evenly.
-    expect(await screen.findByText('$100.00')).toBeTruthy();
+    expect(await screen.findByText(usd(100))).toBeTruthy();
     expect(screen.getByText('Total portfolio value:')).toBeTruthy();
     expect(screen.getByText('XLM is 50.0% of the portfolio.')).toBeTruthy();
     expect(screen.getByText('USDC is 50.0% of the portfolio.')).toBeTruthy();
@@ -141,7 +145,7 @@ describe('PortfolioSummaryCard', () => {
 
     render(<PortfolioSummaryCard publicKey={validKey} priceProvider={priceProvider} />);
 
-    expect(await screen.findByText('$100.00')).toBeTruthy();
+    expect(await screen.findByText(usd(100))).toBeTruthy();
     expect(screen.getByText(/not counted in the total/)).toBeTruthy();
     expect(screen.getByText('USDC')).toBeTruthy();
     expect(screen.queryByText(/USDC is/)).toBeNull();

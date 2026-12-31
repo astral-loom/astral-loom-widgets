@@ -30,6 +30,8 @@ import {
   ReceiveIcon,
   SendIcon,
 } from './StatusIcons';
+import { OfflineNotice } from './OfflineNotice';
+import { useOnlineStatus, useReconnectRetry } from '../hooks/useOnlineStatus';
 import './TransactionHistory.css';
 
 export interface TransactionHistoryProps {
@@ -78,6 +80,8 @@ export interface TransactionHistoryProps {
    * Optional base filename used for CSV/JSON exports (extension is appended automatically).
    */
   exportFilename?: string;
+  /** Refetch automatically when the browser comes back online after a failed request. */
+  retryOnReconnect?: boolean;
 }
 
 export interface TransactionHistoryRecord {
@@ -520,6 +524,7 @@ export function TransactionHistory({
   expandableRows = false,
   enableExport = false,
   exportFilename,
+  retryOnReconnect = false,
 }: TransactionHistoryProps): React.ReactElement {
   const [payments, setPayments] = useState<ProcessedPayment[]>([]);
   const [announcement, setAnnouncement] = useState('');
@@ -549,6 +554,8 @@ export function TransactionHistory({
   const loomData = useLoomData();
   const cache = loomData?.cache;
   const staleTimeMs = loomData?.staleTimeMs;
+  const online = useOnlineStatus();
+  const reloadKey = useReconnectRetry(retryOnReconnect, error !== null);
 
   useEffect(() => {
     setLoadingMore(false);
@@ -654,7 +661,7 @@ export function TransactionHistory({
       controller.abort();
       signalRef.current = null;
     };
-  }, [publicKey, network, horizonUrl, horizonServer, limit, cache, staleTimeMs]);
+  }, [publicKey, network, horizonUrl, horizonServer, limit, cache, staleTimeMs, reloadKey]);
 
   const handleLoadMore = async () => {
     const signal = signalRef.current;
@@ -733,6 +740,7 @@ export function TransactionHistory({
     return (
       <div className={`loom-tx-history loom-loading ${className}`.trim()}>
         <Heading level={headingLevel}>Recent Transactions</Heading>
+        {!online && <OfflineNotice />}
         <Skeleton label="Loading transaction history..." />
       </div>
     );
@@ -741,6 +749,7 @@ export function TransactionHistory({
   if (error) {
     return (
       <EmptyState variant="error" className={`loom-tx-history loom-error ${className}`.trim()}>
+        {!online && <OfflineNotice />}
         <ErrorIcon />
         <span>Error: {error}</span>
       </EmptyState>
@@ -792,6 +801,7 @@ export function TransactionHistory({
           </div>
         )}
       </div>
+      {!online && <OfflineNotice />}
       <LiveRegion message={announcement} />
       {payments.length === 0 ? (
         <EmptyState as="p" className="loom-empty">

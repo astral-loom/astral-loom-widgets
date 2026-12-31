@@ -23,27 +23,65 @@ import {
   SorobanAuthTree,
   ScValTreeViewer,
   TransactionSimulatorCard,
+  OfflineNotice,
+  ConfirmTransactionModal,
+  WalletConnectButton,
+  AssetVerificationBadge,
+  AccountAvatar,
+  SacTokenCard,
+  KeypairGeneratorWidget,
+  OrderbookViewer,
+  Sep7UriPreview,
+  PaymentReceiptCard,
+  AddressInput,
 } from '../../src/index';
-import { account, issuer, contract, poolId, envelope, fixtureNames } from './fixtures';
+import { account, issuer, contract, poolId, envelope, timestamp, fixtureNames } from './fixtures';
 import './gallery.css';
 
 const noop = () => undefined;
 const horizon = 'https://horizon-testnet.stellar.org';
 const rpc = 'https://soroban-testnet.stellar.org';
 const requestedTheme = new URLSearchParams(location.search).get('theme');
-const theme = requestedTheme === 'dark' || requestedTheme === 'high-contrast' ? requestedTheme : 'light';
+const theme =
+  requestedTheme === 'dark' || requestedTheme === 'high-contrast' ? requestedTheme : 'light';
 document.documentElement.dataset.loomTheme = theme;
+
+function ModalFixture() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Review transaction
+      </button>
+      <ConfirmTransactionModal
+        isOpen={open}
+        xdr={envelope('12.5')}
+        network="testnet"
+        onConfirm={() => setOpen(false)}
+        onCancel={() => setOpen(false)}
+      />
+    </>
+  );
+}
 
 const examples: Record<(typeof fixtureNames)[number], React.ReactElement> = {
   BalanceCard: <BalanceCard publicKey={account} horizonUrl={horizon} />,
   TransactionHistory: <TransactionHistory publicKey={account} horizonUrl={horizon} />,
-  QRPaymentRequest: <QRPaymentRequest destination={account} amount="12.5" memo="Invoice 42" size={180} />,
+  QRPaymentRequest: (
+    <QRPaymentRequest destination={account} amount="12.5" memo="Invoice 42" size={180} />
+  ),
   AssetBadge: <AssetBadge assetCode="USDC" issuer={issuer} />,
-  AssetSelector: <AssetSelector assets={[{ code: 'XLM' }, { code: 'USDC', issuer }]} onChange={noop} />,
+  AssetSelector: (
+    <AssetSelector assets={[{ code: 'XLM' }, { code: 'USDC', issuer }]} onChange={noop} />
+  ),
   SessionTimeoutNotice: <SessionTimeoutNotice reason="expired" onReconnect={noop} />,
   ClaimableBalancesList: <ClaimableBalancesList publicKey={account} horizonUrl={horizon} />,
-  LiquidityPoolCard: <LiquidityPoolCard poolId={poolId} horizonUrl={horizon} userShares="10.0000000" />,
-  SorobanContractUI: <SorobanContractUI contractId={contract} rpcUrl={rpc} initialMethod="balance" />,
+  LiquidityPoolCard: (
+    <LiquidityPoolCard poolId={poolId} horizonUrl={horizon} userShares="10.0000000" />
+  ),
+  SorobanContractUI: (
+    <SorobanContractUI contractId={contract} rpcUrl={rpc} initialMethod="balance" />
+  ),
   AccountSignerEditor: (
     <AccountSignerEditor
       currentSigners={[{ key: issuer, weight: 1 }]}
@@ -57,11 +95,16 @@ const examples: Record<(typeof fixtureNames)[number], React.ReactElement> = {
     <SignerProgressTracker
       xdr={envelope('1')}
       network="testnet"
-      signers={[{ key: account, weight: 1, label: 'Treasurer' }, { key: issuer, weight: 1, label: 'Director' }]}
+      signers={[
+        { key: account, weight: 1, label: 'Treasurer' },
+        { key: issuer, weight: 1, label: 'Director' },
+      ]}
       requiredWeight={2}
     />
   ),
-  EmbedGenerator: <EmbedGenerator initialWidget="AssetBadge" initialTheme={theme === 'dark' ? 'dark' : 'light'} />,
+  EmbedGenerator: (
+    <EmbedGenerator initialWidget="AssetBadge" initialTheme={theme === 'dark' ? 'dark' : 'light'} />
+  ),
   ContractMethodSelector: (
     <ContractMethodSelector
       methods={[
@@ -85,6 +128,46 @@ const examples: Record<(typeof fixtureNames)[number], React.ReactElement> = {
   SorobanAuthTree: <SorobanAuthTree entries={[]} network="testnet" />,
   ScValTreeViewer: <ScValTreeViewer value="" />,
   TransactionSimulatorCard: <TransactionSimulatorCard network="testnet" />,
+  OfflineNotice: <OfflineNotice />,
+  ConfirmTransactionModal: <ModalFixture />,
+  WalletConnectButton: (
+    <WalletConnectButton
+      adapter={{ connect: async () => account, getPublicKey: async () => null }}
+    />
+  ),
+  AssetVerificationBadge: <AssetVerificationBadge assetCode="XLM" />,
+  AccountAvatar: <AccountAvatar address={account} size={48} />,
+  SacTokenCard: <SacTokenCard contractId={contract} rpcUrl={rpc} />,
+  KeypairGeneratorWidget: <KeypairGeneratorWidget network="testnet" />,
+  OrderbookViewer: (
+    <OrderbookViewer
+      selling={{ code: 'XLM' }}
+      buying={{ code: 'USDC', issuer }}
+      horizonUrl={horizon}
+      limit={3}
+    />
+  ),
+  Sep7UriPreview: (
+    <Sep7UriPreview
+      uri={`web+stellar:pay?destination=${account}&amount=12.5&memo=Invoice+42&network_passphrase=Test+SDF+Network+%3B+September+2015`}
+      network="testnet"
+    />
+  ),
+  PaymentReceiptCard: (
+    <PaymentReceiptCard
+      hash={'b'.repeat(64)}
+      status="success"
+      network="testnet"
+      from={account}
+      to={issuer}
+      amount="12.5000000"
+      assetCode="XLM"
+      feeStroops="100"
+      ledger={1000}
+      timestamp={timestamp}
+    />
+  ),
+  AddressInput: <AddressInput value={account} label="Recipient address" />,
 };
 
 // Match the public component-coverage convention used by the SSR test.
