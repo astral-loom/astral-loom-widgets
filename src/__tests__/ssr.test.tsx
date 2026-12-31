@@ -6,6 +6,7 @@ import * as widgets from '../index';
 import { BalanceCard } from '../components/BalanceCard';
 import { TransactionHistory } from '../components/TransactionHistory';
 import { QRPaymentRequest } from '../components/QRPaymentRequest';
+import { QRPaymentScanner } from '../components/QRPaymentScanner';
 import { AssetBadge } from '../components/AssetBadge';
 import { SorobanContractUI } from '../components/SorobanContractUI';
 import { SacTokenCard } from '../components/SacTokenCard';
@@ -221,6 +222,10 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
   {
     name: 'AssetVerificationBadge (issued)',
     element: <AssetVerificationBadge assetCode="USDC" issuer={ISSUER} />,
+  },
+  {
+    name: 'QRPaymentScanner',
+    element: <QRPaymentScanner onScan={() => undefined} defaultMode="paste" />,
   },
 ];
 

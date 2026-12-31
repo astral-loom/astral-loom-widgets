@@ -1044,3 +1044,21 @@ Printable payment receipt with Copy hash, a Stellar Expert link and print styles
 | `className`  | Extra CSS class on the root element.                                               |
 
 In controlled mode the receipt fields (`amount`, `assetCode`, `assetIssuer`, `feeStroops`, `from`, `hash`, `ledger`, `memo`, `status`, `timestamp`, `to`) are passed as props. A 404 or network error in lookup mode renders an error card.
+
+---
+
+## `<QRPaymentScanner />`
+
+SEP-0007 QR code scanner and URI parser widget supporting live camera scanning (via `BarcodeDetector` or a pluggable `decoder`), image upload, and paste-URI fallback.
+
+### Props
+
+| Prop          | Type                                      | Default                            | Description                                                                                 |
+| ------------- | ----------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------- |
+| `onScan`      | `(request: ParsedSep0007Request) => void` | required                           | Invoked when a valid SEP-0007 `pay` or `tx` URI is scanned, uploaded, or pasted.            |
+| `onError`     | `(message: string) => void`               | `undefined`                        | Invoked when camera access, QR decoding, or SEP-0007 validation fails.                      |
+| `decoder`     | `QRDecoder`                               | `undefined`                        | Optional pluggable QR decoder used when `BarcodeDetector` is unavailable or to override it. |
+| `autoStart`   | `boolean`                                 | `false`                            | Automatically start the camera when mounted in camera mode.                                 |
+| `stopOnScan`  | `boolean`                                 | `true`                             | Stop the camera stream automatically after a valid scan.                                    |
+| `defaultMode` | `'camera' \| 'upload' \| 'paste'`         | `'camera'` (or `'paste'` fallback) | Initial input mode.                                                                         |
+| `className`   | `string`                                  | `''`                               | Extra CSS class on the root `.loom-qr-scanner` container.                                   |

@@ -74,4 +74,5 @@ export const fixtureNames = [
   'Sep7UriPreview',
   'PaymentReceiptCard',
   'AddressInput',
+  'QRPaymentScanner',
 ] as const;
