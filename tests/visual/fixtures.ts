@@ -69,4 +69,8 @@ export const fixtureNames = [
   'AssetVerificationBadge',
   'AccountAvatar',
   'SacTokenCard',
+  'KeypairGeneratorWidget',
+  'OrderbookViewer',
+  'Sep7UriPreview',
+  'PaymentReceiptCard',
 ] as const;

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Added KeypairGeneratorWidget, OrderbookViewer, Sep7UriPreview and PaymentReceiptCard.
+
 ### Added
 
 - `<AssetVerificationBadge />` verifies an asset issuer via its on-chain `home_domain` and `stellar.toml` (closes #78).

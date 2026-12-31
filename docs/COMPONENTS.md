@@ -86,13 +86,13 @@ no network requests.
 
 ### Props
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `address` | `string` | none | yes | A valid Stellar account (`G...`), contract (`C...`), or muxed account (`M...`) StrKey. |
-| `size` | `number` | `40` | no | Width and height in pixels. |
-| `shape` | `'circle' \| 'rounded' \| 'square'` | `'circle'` | no | Outer SVG silhouette. |
-| `showTypeBadge` | `boolean` | `true` | no | Show a `G`, `C`, or `M` address-type badge. |
-| `className` | `string` | `''` | no | Extra class names on the SVG element. |
+| Prop            | Type                                | Default    | Required | Description                                                                            |
+| --------------- | ----------------------------------- | ---------- | -------- | -------------------------------------------------------------------------------------- |
+| `address`       | `string`                            | none       | yes      | A valid Stellar account (`G...`), contract (`C...`), or muxed account (`M...`) StrKey. |
+| `size`          | `number`                            | `40`       | no       | Width and height in pixels.                                                            |
+| `shape`         | `'circle' \| 'rounded' \| 'square'` | `'circle'` | no       | Outer SVG silhouette.                                                                  |
+| `showTypeBadge` | `boolean`                           | `true`     | no       | Show a `G`, `C`, or `M` address-type badge.                                            |
+| `className`     | `string`                            | `''`       | no       | Extra class names on the SVG element.                                                  |
 
 ### Behavior
 
@@ -358,16 +358,16 @@ balance and spender allowance using Soroban RPC read simulations.
 
 ### Props
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `contractId` | `string` | none | one of `contractId` or `assetCode` | Existing SAC contract address, validated with `StrKey.isValidContract`. |
-| `assetCode` | `string` | none | one of `contractId` or `assetCode` | Classic Stellar asset code. Use `XLM` without an issuer for the native asset. |
-| `assetIssuer` | `string` | none | no | Issuer for a classic credit asset; required unless the asset is native XLM. |
-| `accountAddress` | `string` | none | no | Stellar public key. When set, simulates `balance(address)`. |
-| `spenderAddress` | `string` | none | no | Stellar public key. With `accountAddress`, simulates `allowance(accountAddress, spenderAddress)`. |
-| `network` | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'` | no | Selects the SAC ID derivation passphrase and RPC endpoint. |
-| `rpcUrl` | `string` | `NETWORK_PRESETS[network].rpcUrl` | no | Overrides the Soroban RPC endpoint. |
-| `className` | `string` | `''` | no | Extra class names on the root `.loom-sac-token-card`. |
+| Prop             | Type                                    | Default                           | Required                           | Description                                                                                       |
+| ---------------- | --------------------------------------- | --------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `contractId`     | `string`                                | none                              | one of `contractId` or `assetCode` | Existing SAC contract address, validated with `StrKey.isValidContract`.                           |
+| `assetCode`      | `string`                                | none                              | one of `contractId` or `assetCode` | Classic Stellar asset code. Use `XLM` without an issuer for the native asset.                     |
+| `assetIssuer`    | `string`                                | none                              | no                                 | Issuer for a classic credit asset; required unless the asset is native XLM.                       |
+| `accountAddress` | `string`                                | none                              | no                                 | Stellar public key. When set, simulates `balance(address)`.                                       |
+| `spenderAddress` | `string`                                | none                              | no                                 | Stellar public key. With `accountAddress`, simulates `allowance(accountAddress, spenderAddress)`. |
+| `network`        | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'`                       | no                                 | Selects the SAC ID derivation passphrase and RPC endpoint.                                        |
+| `rpcUrl`         | `string`                                | `NETWORK_PRESETS[network].rpcUrl` | no                                 | Overrides the Soroban RPC endpoint.                                                               |
+| `className`      | `string`                                | `''`                              | no                                 | Extra class names on the root `.loom-sac-token-card`.                                             |
 
 ### Behavior
 
@@ -384,12 +384,12 @@ balance and spender allowance using Soroban RPC read simulations.
 
 ### Error states
 
-| Situation | Rendered output |
-| --- | --- |
-| Missing asset identity or conflicting contract/classic asset props | `role="alert"` with an input explanation. |
-| Invalid contract or account address | `role="alert"` with a validation message. |
-| RPC or simulation failure | `role="alert"` with the simulation error. |
-| Read in progress | `role="status"`: `Loading token details…`. |
+| Situation                                                          | Rendered output                            |
+| ------------------------------------------------------------------ | ------------------------------------------ |
+| Missing asset identity or conflicting contract/classic asset props | `role="alert"` with an input explanation.  |
+| Invalid contract or account address                                | `role="alert"` with a validation message.  |
+| RPC or simulation failure                                          | `role="alert"` with the simulation error.  |
+| Read in progress                                                   | `role="status"`: `Loading token details…`. |
 
 ---
 
@@ -943,3 +943,62 @@ A pill that shows whether an asset issuer is who it claims to be. It only shows 
 | `horizonUrl` | `string`                              | preset      | Custom Horizon URL. Overrides the network preset.                  |
 | `fetchFn`    | `(input, init?) => Promise<Response>` | `fetch`     | Replaces the global `fetch`, for tests, proxies or custom headers. |
 | `className`  | `string`                              | none        | Extra CSS class for the pill.                                      |
+
+---
+
+## `<KeypairGeneratorWidget />`
+
+Testnet/Futurenet keypair generator. The secret key is masked until revealed, and Friendbot funding is one click. Mainnet is refused.
+
+| Prop               | Description                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| `network`          | `testnet` (default) or `futurenet`. `mainnet` renders an alert and generates nothing. |
+| `onAccountReady`   | Called with the generated keys once the account is funded.                            |
+| `showSecretToggle` | Show the reveal toggle for the secret key (default `true`).                           |
+| `className`        | Extra CSS class on the root element.                                                  |
+
+---
+
+## `<OrderbookViewer />`
+
+Live SDEX bid/ask table with cumulative depth bars, mid price and spread in basis points. One-sided and empty books are handled, and each price level is a button when `onSelectPrice` is set.
+
+| Prop                | Description                                                              |
+| ------------------- | ------------------------------------------------------------------------ |
+| `selling`           | Asset being sold: `{ code, issuer? }`. Non-native assets need an issuer. |
+| `buying`            | Asset being bought, same shape.                                          |
+| `network`           | Network preset used to pick Horizon (default `testnet`).                 |
+| `horizonUrl`        | Horizon base URL override.                                               |
+| `limit`             | Levels per side to request.                                              |
+| `refreshIntervalMs` | Polling interval in milliseconds; timers are cleared on unmount.         |
+| `onSelectPrice`     | Called with the price of the level the user picks.                       |
+| `className`         | Extra CSS class on the root element.                                     |
+
+---
+
+## `<Sep7UriPreview />`
+
+Security preview for `web+stellar:pay` and `web+stellar:tx` links. It flags unsigned requests and network passphrase mismatches, and shows a `role="alert"` card for a malformed link. The signature is not verified in the browser, and the card says so.
+
+| Prop        | Description                                                 |
+| ----------- | ----------------------------------------------------------- |
+| `uri`       | The SEP-0007 link to decode.                                |
+| `network`   | Network the app is on, compared with the link's passphrase. |
+| `onApprove` | Called with the parsed request when the user approves.      |
+| `onReject`  | Called when the user rejects the request.                   |
+| `className` | Extra CSS class on the root element.                        |
+
+---
+
+## `<PaymentReceiptCard />`
+
+Printable payment receipt with Copy hash, a Stellar Expert link and print styles. Pass the receipt fields directly (controlled), or pass `txHash` and `network` to look the transaction up on Horizon.
+
+| Prop         | Description                                                                        |
+| ------------ | ---------------------------------------------------------------------------------- |
+| `txHash`     | 64-character transaction hash for lookup mode. It is validated before any request. |
+| `network`    | Network of the receipt or the lookup.                                              |
+| `horizonUrl` | Horizon base URL override for lookup mode.                                         |
+| `className`  | Extra CSS class on the root element.                                               |
+
+In controlled mode the receipt fields (`amount`, `assetCode`, `assetIssuer`, `feeStroops`, `from`, `hash`, `ledger`, `memo`, `status`, `timestamp`, `to`) are passed as props. A 404 or network error in lookup mode renders an error card.

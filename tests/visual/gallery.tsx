@@ -29,8 +29,12 @@ import {
   AssetVerificationBadge,
   AccountAvatar,
   SacTokenCard,
+  KeypairGeneratorWidget,
+  OrderbookViewer,
+  Sep7UriPreview,
+  PaymentReceiptCard,
 } from '../../src/index';
-import { account, issuer, contract, poolId, envelope, fixtureNames } from './fixtures';
+import { account, issuer, contract, poolId, envelope, timestamp, fixtureNames } from './fixtures';
 import './gallery.css';
 
 const noop = () => undefined;
@@ -133,6 +137,35 @@ const examples: Record<(typeof fixtureNames)[number], React.ReactElement> = {
   AssetVerificationBadge: <AssetVerificationBadge assetCode="XLM" />,
   AccountAvatar: <AccountAvatar address={account} size={48} />,
   SacTokenCard: <SacTokenCard contractId={contract} rpcUrl={rpc} />,
+  KeypairGeneratorWidget: <KeypairGeneratorWidget network="testnet" />,
+  OrderbookViewer: (
+    <OrderbookViewer
+      selling={{ code: 'XLM' }}
+      buying={{ code: 'USDC', issuer }}
+      horizonUrl={horizon}
+      limit={3}
+    />
+  ),
+  Sep7UriPreview: (
+    <Sep7UriPreview
+      uri={`web+stellar:pay?destination=${account}&amount=12.5&memo=Invoice+42&network_passphrase=Test+SDF+Network+%3B+September+2015`}
+      network="testnet"
+    />
+  ),
+  PaymentReceiptCard: (
+    <PaymentReceiptCard
+      hash={'b'.repeat(64)}
+      status="success"
+      network="testnet"
+      from={account}
+      to={issuer}
+      amount="12.5000000"
+      assetCode="XLM"
+      feeStroops="100"
+      ledger={1000}
+      timestamp={timestamp}
+    />
+  ),
 };
 
 // Match the public component-coverage convention used by the SSR test.
