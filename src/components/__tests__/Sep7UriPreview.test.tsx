@@ -116,4 +116,72 @@ describe('Sep7UriPreview', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reject' }));
     expect(onReject).toHaveBeenCalledTimes(1);
   });
+
+  it('validates memo types, memo lengths, numeric IDs, and issued asset fields', () => {
+    const cases: Array<[string, RegExp]> = [
+      [payUri({ memo: 'hi', memo_type: 'MEMO_BOGUS' }), /memo type must be/i],
+      [payUri({ memo: 'a'.repeat(29), memo_type: 'MEMO_TEXT' }), /longer than 28 bytes/i],
+      [payUri({ memo: 'not-a-number', memo_type: 'MEMO_ID' }), /unsigned 64-bit/i],
+      [
+        payUri({ asset_code: 'BAD_ASSET_CODE_TOO_LONG', asset_issuer: ISSUER }),
+        /asset code is not valid/i,
+      ],
+      [payUri({ asset_code: 'USDC' }), /asset issuer is missing/i],
+    ];
+    for (const [uri, expected] of cases) {
+      const { unmount } = render(<Sep7UriPreview uri={uri} />);
+      expect(screen.getByRole('alert').textContent).toMatch(expected);
+      unmount();
+    }
+  });
+
+  it('renders fee-bump transactions, bounded time ranges, callback, unknown networks, and error dismissal', () => {
+    const innerTx = new TransactionBuilder(new Account(ACCOUNT, '1'), {
+      fee: '100',
+      networkPassphrase: Networks.TESTNET,
+    })
+      .addOperation(
+        Operation.payment({ destination: DESTINATION, asset: Asset.native(), amount: '5' }),
+      )
+      .addOperation(
+        Operation.payment({ destination: DESTINATION, asset: Asset.native(), amount: '2' }),
+      )
+      .setTimebounds(1700000000, 1800000000)
+      .build();
+    const feeBump = TransactionBuilder.buildFeeBumpTransaction(
+      ISSUER,
+      '200',
+      innerTx,
+      Networks.TESTNET,
+    );
+    const uri = `web+stellar:tx?${new URLSearchParams({
+      xdr: feeBump.toXDR(),
+      network_passphrase: Networks.TESTNET,
+      callback: 'url:https://callback.example/submit',
+    }).toString()}`;
+
+    render(<Sep7UriPreview uri={uri} network="testnet" />);
+    expect(screen.getByText('Fee source')).toBeTruthy();
+    expect(screen.getByText('2 operations: payment, payment')).toBeTruthy();
+    expect(screen.getByText('Yes, this wraps another transaction')).toBeTruthy();
+    expect(screen.getByText(/Valid from 2023-11-14/)).toBeTruthy();
+    expect(screen.getByText('url:https://callback.example/submit')).toBeTruthy();
+
+    cleanup();
+
+    render(
+      <Sep7UriPreview
+        uri={payUri({ network_passphrase: 'Custom Private Network ; 2026' })}
+        network="testnet"
+      />,
+    );
+    expect(screen.getByText('an unknown network')).toBeTruthy();
+
+    cleanup();
+
+    const onReject = vi.fn();
+    render(<Sep7UriPreview uri="https://invalid.example" onReject={onReject} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(onReject).toHaveBeenCalledTimes(1);
+  });
 });

@@ -10,6 +10,8 @@ export * from './components/ClaimableBalancesList';
 export * from './components/LiquidityPoolCard';
 export * from './components/SorobanContractUI';
 export * from './components/AccountSignerEditor';
+export * from './components/AccountAvatar';
+export * from './components/SacTokenCard';
 export * from './components/StellarErrorAlert';
 export * from './components/StellarPassphraseBadge';
 export * from './components/SignerProgressTracker';
@@ -59,6 +61,16 @@ export * from './components/SorobanAuthTree';
 export * from './components/ScValTreeViewer';
 export * from './components/TransactionSimulatorCard';
 export * from './components/ConfirmTransactionModal';
+export {
+  AssetVerificationBadge,
+  clearAssetVerificationCache,
+} from './components/AssetVerificationBadge';
+export type {
+  AssetVerificationBadgeProps,
+  AssetVerificationResult,
+  AssetVerificationFetch,
+  UnverifiedReason,
+} from './components/AssetVerificationBadge';
 export { KeypairGeneratorWidget } from './components/KeypairGeneratorWidget';
 export type {
   KeypairGeneratorWidgetProps,

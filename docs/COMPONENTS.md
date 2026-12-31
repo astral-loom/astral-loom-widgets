@@ -7,8 +7,14 @@ import {
   BalanceCard,
   TransactionHistory,
   QRPaymentRequest,
+import {
+  BalanceCard,
+  TransactionHistory,
+  QRPaymentRequest,
   AssetBadge,
   SorobanContractUI,
+  SacTokenCard,
+  AccountAvatar,
   ContractMethodSelector,
   StellarErrorAlert,
   StellarPassphraseBadge,
@@ -68,6 +74,38 @@ Interactive widget embed & code generator workspace supporting live prop configu
 
 ---
 
+## `<AccountAvatar />`
+
+Renders a deterministic geometric SVG identicon for a Stellar account, Soroban
+contract, or muxed account address. The graphic is generated locally and makes
+no network requests.
+
+```tsx
+<AccountAvatar address={publicKey} size={48} shape="rounded" />
+```
+
+### Props
+
+| Prop            | Type                                | Default    | Required | Description                                                                            |
+| --------------- | ----------------------------------- | ---------- | -------- | -------------------------------------------------------------------------------------- |
+| `address`       | `string`                            | none       | yes      | A valid Stellar account (`G...`), contract (`C...`), or muxed account (`M...`) StrKey. |
+| `size`          | `number`                            | `40`       | no       | Width and height in pixels.                                                            |
+| `shape`         | `'circle' \| 'rounded' \| 'square'` | `'circle'` | no       | Outer SVG silhouette.                                                                  |
+| `showTypeBadge` | `boolean`                           | `true`     | no       | Show a `G`, `C`, or `M` address-type badge.                                            |
+| `className`     | `string`                            | `''`       | no       | Extra class names on the SVG element.                                                  |
+
+### Behavior
+
+- The same valid address always produces the same mirrored pattern on the
+  server and client. Accounts, contracts, and muxed accounts use distinct
+  geometric marks as well as a type badge by default.
+- Invalid keys render an accessible question-mark fallback labelled
+  `Invalid Stellar address`.
+- Background, border, fallback, and badge colors use `--loom-*` theme tokens.
+  The SVG is self-contained and does not request external images.
+
+---
+
 ## `<BalanceCard />`
 
 Live account balances from Horizon, with `StrKey` validation and
@@ -86,15 +124,6 @@ copy-to-clipboard on the truncated public key.
 | `horizonUrl`       | `string`                                | `NETWORK_PRESETS[network].horizonUrl` | no       | Overrides the Horizon endpoint (local standalone nodes, private Horizon).          |
 | `className`        | `string`                                | `''`                                  | no       | Extra class names on the root `.loom-balance-card`.                                |
 | `retryOnReconnect` | `boolean`                               | `false`                               | no       | Refetch once when the browser comes back online after a failed request.            |
-
----
-
-| Prop         | Type                                    | Default                               | Required | Description                                                                          |
-| ------------ | --------------------------------------- | ------------------------------------- | -------- | ------------------------------------------------------------------------------------ |
-| `publicKey`  | `string`                                | none                                  | yes      | Stellar account (`Gâ€¦`, 56 chars). Validated with `StrKey.isValidEd25519PublicKey`. |
-| `network`    | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'`                           | no       | Selects the Horizon endpoint from `NETWORK_PRESETS`.                                 |
-| `horizonUrl` | `string`                                | `NETWORK_PRESETS[network].horizonUrl` | no       | Overrides the Horizon endpoint (local standalone nodes, private Horizon).            |
-| `className`  | `string`                                | `''`                                  | no       | Extra class names on the root `.loom-balance-card`.                                  |
 
 ### Behavior
 
@@ -115,15 +144,6 @@ copy-to-clipboard on the truncated public key.
 | Horizon request failed | `role="alert"` with the Horizon error message.                                                                          |
 | Empty account          | Neutral `No balances found.` status row.                                                                                |
 | Browser offline        | `<OfflineNotice />` (`role="status"`) above the content; it uses `--loom-*` tokens so it follows light and dark themes. |
-
----
-
-| Situation              | Rendered output                                   |
-| ---------------------- | ------------------------------------------------- |
-| No `publicKey`         | `role="alert"`: `No Stellar public key provided.` |
-| Malformed key          | `role="alert"`: `Invalid Stellar public key.`     |
-| Horizon request failed | `role="alert"` with the Horizon error message.    |
-| Empty account          | Neutral `No balances found.` status row.          |
 
 ---
 
@@ -149,19 +169,6 @@ cursor-based pagination.
 | `enableExport`     | `boolean`                               | `false`                               | no       | When true, renders client-side **Export CSV** and **Export JSON** buttons for the currently loaded transactions.                                                        |
 | `exportFilename`   | `string`                                | `stellar-transactions-<prefix>`       | no       | Optional base filename for CSV/JSON exports (extension is appended automatically and sanitized).                                                                        |
 | `retryOnReconnect` | `boolean`                               | `false`                               | no       | Refetch once when the browser comes back online after a failed request.                                                                                                 |
-
----
-
-| Prop             | Type                                    | Default                               | Required | Description                                                                                                                                                             |
-| ---------------- | --------------------------------------- | ------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `publicKey`      | `string`                                | none                                  | yes      | Stellar account (`Gâ€¦`, 56 chars). Validated with `StrKey`.                                                                                                            |
-| `network`        | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'`                           | no       | Selects the Horizon endpoint.                                                                                                                                           |
-| `horizonUrl`     | `string`                                | `NETWORK_PRESETS[network].horizonUrl` | no       | Overrides the Horizon endpoint.                                                                                                                                         |
-| `limit`          | `number`                                | `10`                                  | no       | Operations fetched per page; also drives the **Load More** cursor.                                                                                                      |
-| `className`      | `string`                                | `''`                                  | no       | Extra class names on the root `.loom-tx-history`.                                                                                                                       |
-| `expandableRows` | `boolean`                               | `false`                               | no       | When true, adds a keyboard-accessible expand toggle per row showing transaction hash, counterparty, source account, asset issuer, paging token, memo, and copy actions. |
-| `enableExport`   | `boolean`                               | `false`                               | no       | When true, renders client-side **Export CSV** and **Export JSON** buttons for the currently loaded transactions.                                                        |
-| `exportFilename` | `string`                                | `stellar-transactions-<prefix>`       | no       | Optional base filename for CSV/JSON exports (extension is appended automatically and sanitized).                                                                        |
 
 ### Behavior
 
@@ -204,7 +211,7 @@ Renders a SEP-0007 `web+stellar:pay` payment request as a scannable QR code.
 
 | Prop                 | Type                                                       | Default       | Required              | Description                                                                                                      |
 | -------------------- | ---------------------------------------------------------- | ------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `destination`        | `string`                                                   | none          | yes                   | Receiving account (`Gâ€¦`). Invalid keys render an error instead of a QR.                                        |
+| `destination`        | `string`                                                   | none          | yes                   | Receiving account (`G…`). Invalid keys render an error instead of a QR.                                          |
 | `amount`             | `string`                                                   | `undefined`   | no                    | Positive decimal, max 7 decimal places. Omitted from the URI when absent.                                        |
 | `assetCode`          | `string`                                                   | `'XLM'`       | no                    | Asset code; blank values fall back to `XLM`.                                                                     |
 | `assetIssuer`        | `string`                                                   | `undefined`   | for non-native assets | Required (and `StrKey` validated) whenever `assetCode` is not native `XLM`.                                      |
@@ -253,7 +260,7 @@ Compact asset label for native XLM or an issued asset.
 
 | Prop        | Type                   | Default     | Required | Description                                                                          |
 | ----------- | ---------------------- | ----------- | -------- | ------------------------------------------------------------------------------------ |
-| `assetCode` | `string`               | none        | yes      | Displayed asset code (`XLM`, `USDC`, â€¦).                                           |
+| `assetCode` | `string`               | none        | yes      | Displayed asset code (`XLM`, `USDC`, …).                                             |
 | `issuer`    | `string`               | `undefined` | no       | Issuer public key, truncated to `GABC...WXYZ`. Omit for native XLM.                  |
 | `iconUrl`   | `string`               | `undefined` | no       | Optional asset icon; falls back to the inline SVG / letter tile if it fails to load. |
 | `size`      | `'sm' \| 'md' \| 'lg'` | `'md'`      | no       | Badge density.                                                                       |
@@ -285,7 +292,7 @@ the decoded return value.
 
 | Prop            | Type                                           | Default                           | Required | Description                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | --------------- | ---------------------------------------------- | --------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `contractId`    | `string`                                       | none                              | yes      | Soroban contract (`Câ€¦`, 56 chars). Validated with `StrKey.isValidContract`.                                                                                                                                                                                                                                                                                                                                                     |
+| `contractId`    | `string`                                       | none                              | yes      | Soroban contract (`C…`, 56 chars). Validated with `StrKey.isValidContract`.                                                                                                                                                                                                                                                                                                                                                       |
 | `network`       | `'mainnet' \| 'testnet' \| 'futurenet'`        | `'testnet'`                       | no       | Supplies the RPC endpoint and the network passphrase used to build the simulation transaction.                                                                                                                                                                                                                                                                                                                                    |
 | `rpcUrl`        | `string`                                       | `NETWORK_PRESETS[network].rpcUrl` | no       | Overrides the Soroban RPC endpoint.                                                                                                                                                                                                                                                                                                                                                                                               |
 | `headingLevel`  | `number`                                       | `3`                               | no       | Heading level for the contract title.                                                                                                                                                                                                                                                                                                                                                                                             |
@@ -334,23 +341,74 @@ the decoded return value.
 
 ---
 
+## `<SacTokenCard />`
+
+Displays Stellar Asset Contract metadata and, when requested, an account's
+balance and spender allowance using Soroban RPC read simulations.
+
+```tsx
+<SacTokenCard
+  assetCode="USDC"
+  assetIssuer={issuer}
+  accountAddress={account}
+  spenderAddress={spender}
+  network="testnet"
+/>
+```
+
+### Props
+
+| Prop             | Type                                    | Default                           | Required                           | Description                                                                                       |
+| ---------------- | --------------------------------------- | --------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `contractId`     | `string`                                | none                              | one of `contractId` or `assetCode` | Existing SAC contract address, validated with `StrKey.isValidContract`.                           |
+| `assetCode`      | `string`                                | none                              | one of `contractId` or `assetCode` | Classic Stellar asset code. Use `XLM` without an issuer for the native asset.                     |
+| `assetIssuer`    | `string`                                | none                              | no                                 | Issuer for a classic credit asset; required unless the asset is native XLM.                       |
+| `accountAddress` | `string`                                | none                              | no                                 | Stellar public key. When set, simulates `balance(address)`.                                       |
+| `spenderAddress` | `string`                                | none                              | no                                 | Stellar public key. With `accountAddress`, simulates `allowance(accountAddress, spenderAddress)`. |
+| `network`        | `'mainnet' \| 'testnet' \| 'futurenet'` | `'testnet'`                       | no                                 | Selects the SAC ID derivation passphrase and RPC endpoint.                                        |
+| `rpcUrl`         | `string`                                | `NETWORK_PRESETS[network].rpcUrl` | no                                 | Overrides the Soroban RPC endpoint.                                                               |
+| `className`      | `string`                                | `''`                              | no                                 | Extra class names on the root `.loom-sac-token-card`.                                             |
+
+### Behavior
+
+- Classic assets derive their deterministic SAC address through
+  `Asset.contractId()` for the selected network.
+- Reads `name()`, `symbol()`, `decimals()`, and the optional balance and
+  allowance methods with Soroban `rpc.Server` simulations.
+- Formats `i128` amounts with integer-only `BigInt` decimal scaling and the
+  on-chain decimals value.
+- Simulations are cancelled on unmount or when relevant props change. Status
+  and error messages use live/alert regions for assistive technology.
+- Uses the shared `--loom-*` color tokens and works inside light and dark
+  `data-loom-theme` containers.
+
+### Error states
+
+| Situation                                                          | Rendered output                            |
+| ------------------------------------------------------------------ | ------------------------------------------ |
+| Missing asset identity or conflicting contract/classic asset props | `role="alert"` with an input explanation.  |
+| Invalid contract or account address                                | `role="alert"` with a validation message.  |
+| RPC or simulation failure                                          | `role="alert"` with the simulation error.  |
+| Read in progress                                                   | `role="status"`: `Loading token details…`. |
+
+---
+
 ## `<SignerProgressTracker />`
 
-Shows which signers have signed a (partially signed) transaction envelope, the
-cumulative weight against the required threshold, and hands the XDR off for
-co-signing or submission.
+Displays cryptographically verified signatures for a Stellar transaction and
+tracks their cumulative signer weight against the required threshold.
 
 ```tsx
 <SignerProgressTracker
-  xdr={partialXdr}
+  xdr={transactionXdr}
   network="testnet"
   signers={[
-    { key: 'G...', weight: 1, label: 'Treasurer' },
-    { key: 'G...', weight: 1, label: 'Director' },
+    { key: alicePublicKey, weight: 2, label: 'Alice' },
+    { key: bobPublicKey, weight: 1, label: 'Bob' },
   ]}
-  requiredWeight={2}
-  onSign={async () => setPartialXdr(await wallet.sign(partialXdr))}
-  onSubmit={(signedXdr) => submitToHorizon(signedXdr)}
+  requiredWeight={3}
+  onSign={async () => signTransaction()}
+  onSubmit={async (signedXdr) => submitTransaction(signedXdr)}
 />
 ```
 
@@ -868,6 +926,23 @@ truncated public key with copy and disconnect actions.
 
 Adapter and clipboard failures are shown in an inline error box and passed to
 `onError`.
+
+---
+
+## `<AssetVerificationBadge />`
+
+A pill that shows whether an asset issuer is who it claims to be. It only shows **Verified (domain)** when the issuer account's on-chain `home_domain` points at a `stellar.toml` that lists a `[[CURRENCIES]]` entry with the same code and the same issuer. Otherwise it shows **Unverified**, and the native asset shows **Native XLM**.
+
+### Props
+
+| Prop         | Type                                  | Default     | Description                                                        |
+| ------------ | ------------------------------------- | ----------- | ------------------------------------------------------------------ |
+| `assetCode`  | `string`                              | required    | The asset code. `XLM` with no issuer is the native asset.          |
+| `issuer`     | `string`                              | none        | The issuer's public key. Omit for native XLM.                      |
+| `network`    | `NetworkName`                         | `'testnet'` | The network whose Horizon is asked for the issuer account.         |
+| `horizonUrl` | `string`                              | preset      | Custom Horizon URL. Overrides the network preset.                  |
+| `fetchFn`    | `(input, init?) => Promise<Response>` | `fetch`     | Replaces the global `fetch`, for tests, proxies or custom headers. |
+| `className`  | `string`                              | none        | Extra CSS class for the pill.                                      |
 
 ---
 
