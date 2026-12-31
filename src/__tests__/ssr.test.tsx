@@ -12,6 +12,7 @@ import { SacTokenCard } from '../components/SacTokenCard';
 import { AccountSignerEditor } from '../components/AccountSignerEditor';
 import { SignerProgressTracker } from '../components/SignerProgressTracker';
 import { LoomLocaleProvider } from '../i18n/LoomLocaleProvider';
+import { LoomThemeProvider } from '../theme/LoomThemeProvider';
 import { EmbedGenerator } from '../components/EmbedGenerator';
 import { AccountAvatar } from '../components/AccountAvatar';
 import { StellarErrorAlert } from '../components/StellarErrorAlert';
@@ -21,6 +22,14 @@ import { AssetSelector } from '../components/AssetSelector';
 import { SessionTimeoutNotice } from '../components/SessionTimeoutNotice';
 import { ClaimableBalancesList } from '../components/ClaimableBalancesList';
 import { LiquidityPoolCard } from '../components/LiquidityPoolCard';
+import { SorobanRestoreBanner } from '../components/SorobanRestoreBanner';
+import { SorobanAuthTree } from '../components/SorobanAuthTree';
+import { ScValTreeViewer } from '../components/ScValTreeViewer';
+import { TransactionSimulatorCard } from '../components/TransactionSimulatorCard';
+import { ConfirmTransactionModal } from '../components/ConfirmTransactionModal';
+import { WalletConnectButton } from '../components/WalletConnectButton';
+import { OfflineNotice } from '../components/OfflineNotice';
+import { AssetVerificationBadge } from '../components/AssetVerificationBadge';
 
 /**
  * Valid StrKey values used across the SSR cases. They are hard-coded so the
@@ -33,6 +42,15 @@ const ISSUER = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
 /** Every prop set below is deliberately the smallest valid one for the widget. */
 const cases: Array<{ name: string; element: React.ReactElement }> = [
   { name: 'BalanceCard', element: <BalanceCard publicKey={PUBLIC_KEY} /> },
+  {
+    name: 'BalanceCard (retryOnReconnect)',
+    element: <BalanceCard publicKey={PUBLIC_KEY} retryOnReconnect />,
+  },
+  {
+    name: 'TransactionHistory (retryOnReconnect)',
+    element: <TransactionHistory publicKey={PUBLIC_KEY} retryOnReconnect />,
+  },
+  { name: 'OfflineNotice', element: <OfflineNotice /> },
   { name: 'BalanceCard (missing key)', element: <BalanceCard publicKey="" /> },
   { name: 'BalanceCard (invalid key)', element: <BalanceCard publicKey="not-a-key" /> },
   { name: 'TransactionHistory', element: <TransactionHistory publicKey={PUBLIC_KEY} /> },
@@ -100,6 +118,14 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
     ),
   },
   {
+    name: 'LoomThemeProvider',
+    element: (
+      <LoomThemeProvider theme="system">
+        <span className="loom-theme-child">hello</span>
+      </LoomThemeProvider>
+    ),
+  },
+  {
     name: 'EmbedGenerator',
     element: <EmbedGenerator initialWidget="AssetBadge" initialTheme="dark" />,
   },
@@ -130,6 +156,48 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
   {
     name: 'LiquidityPoolCard',
     element: <LiquidityPoolCard poolId={'a'.repeat(64)} />,
+  },
+  {
+    name: 'SorobanRestoreBanner',
+    element: <SorobanRestoreBanner minResourceFee="250000" archivedKeysCount={2} />,
+  },
+  {
+    name: 'SorobanAuthTree',
+    element: <SorobanAuthTree entries={[]} network="testnet" />,
+  },
+  {
+    name: 'ScValTreeViewer',
+    element: <ScValTreeViewer value="" />,
+  },
+  {
+    name: 'TransactionSimulatorCard',
+    element: <TransactionSimulatorCard network="testnet" />,
+  },
+  {
+    name: 'ConfirmTransactionModal',
+    element: (
+      <ConfirmTransactionModal
+        isOpen
+        xdr="not-valid-xdr"
+        network="testnet"
+        onConfirm={() => undefined}
+        onCancel={() => undefined}
+      />
+    ),
+  },
+  {
+    name: 'WalletConnectButton',
+    element: (
+      <WalletConnectButton adapter={{ connect: async () => '', getPublicKey: async () => null }} />
+    ),
+  },
+  {
+    name: 'AssetVerificationBadge (native)',
+    element: <AssetVerificationBadge assetCode="XLM" />,
+  },
+  {
+    name: 'AssetVerificationBadge (issued)',
+    element: <AssetVerificationBadge assetCode="USDC" issuer={ISSUER} />,
   },
 ];
 

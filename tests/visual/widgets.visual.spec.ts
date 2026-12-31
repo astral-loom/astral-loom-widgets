@@ -1,5 +1,5 @@
 import { test, expect, type Route } from '@playwright/test';
-import { account, issuer, balances, fees, timestamp, fixtureNames } from './fixtures';
+import { account, issuer, poolId, balances, fees, timestamp, fixtureNames } from './fixtures';
 
 const origin = 'http://127.0.0.1:4179';
 const horizon = 'https://horizon-testnet.stellar.org';
@@ -31,6 +31,33 @@ test('widget gallery snapshots and page overflow', async ({ page }, testInfo) =>
         ] } });
       }
       if (url.pathname.startsWith('/accounts/')) return respond(route, { id: account, account_id: account, sequence: '100', subentry_count: 1, num_sponsoring: 0, num_sponsored: 0, balances, signers: [], thresholds: { low_threshold: 1, med_threshold: 1, high_threshold: 1 }, flags: {}, _links: {} });
+      if (url.pathname === '/claimable_balances') {
+        return respond(route, {
+          _embedded: {
+            records: [
+              {
+                id: 'cb-1',
+                amount: '25.0000000',
+                asset: 'native',
+                last_modified_time: timestamp,
+                claimants: [{ destination: account, predicate: 'unconditional' }],
+              },
+            ],
+          },
+          _links: { next: { href: horizon + '/claimable_balances?cursor=1' }, prev: { href: horizon + '/claimable_balances' } },
+        });
+      }
+      if (url.pathname.startsWith('/liquidity_pools/')) {
+        return respond(route, {
+          id: poolId,
+          fee_bp: 30,
+          total_shares: '1000.0000000',
+          reserves: [
+            { asset: 'native', amount: '5000.0000000' },
+            { asset: 'USDC:' + issuer, amount: '600.0000000' },
+          ],
+        });
+      }
       if (url.pathname === '/fee_stats') return respond(route, fees);
       if (url.pathname === '/ledgers') return respond(route, { _embedded: { records: [{ sequence: 1000, base_reserve_in_stroops: 5000000 }] }, _links: { next: { href: horizon + '/ledgers?cursor=1000' }, prev: { href: horizon + '/ledgers' } } });
       if (url.pathname === '/trade_aggregations') return respond(route, { _embedded: { records: [{ timestamp: '1768478400000', open: '0.12', close: '0.13', base_volume: '1000' }] } });
@@ -56,7 +83,11 @@ test('widget gallery snapshots and page overflow', async ({ page }, testInfo) =>
   const theme = testInfo.project.name.replace(/-(desktop|mobile)$/, '');
   await page.goto('/tests/visual/?theme=' + theme);
   const fixtures = page.locator('.fixture');
-  await expect(fixtures).toHaveCount(fixtureNames.length);
+  try {
+    await expect(fixtures).toHaveCount(fixtureNames.length);
+  } catch (error) {
+    throw new Error('Visual gallery did not render. Browser errors: ' + errors.join('; '), { cause: error });
+  }
   for (const name of fixtureNames) await expect(page.getByTestId(name)).toBeVisible();
   await expect(page.getByTestId('BalanceCard')).toContainText('1250.5000000');
   await expect(page.getByTestId('TransactionHistory')).toContainText('12.5000000');
@@ -69,13 +100,23 @@ test('widget gallery snapshots and page overflow', async ({ page }, testInfo) =>
   expect(errors).toEqual([]);
   for (const fixture of await fixtures.all()) {
     const name = await fixture.getAttribute('data-testid');
-    await expect(fixture).toHaveScreenshot(name + '.png');
+    if (name === 'ConfirmTransactionModal') continue;
+    // Collect every missing/different snapshot in one run; soft failures still fail the test.
+    await expect.soft(fixture).toHaveScreenshot(name + '.png');
   }
   const simulation = page.getByTestId('SorobanContractUI');
   await simulation.getByRole('button', { name: 'Simulate Invocation' }).click();
   await expect(simulation.getByRole('alert')).toContainText('Fixture simulation rejected');
   expect(simulationRequests).toBeGreaterThan(0);
-  await expect(simulation).toHaveScreenshot('SorobanContractUI-error.png');
+  await expect.soft(simulation).toHaveScreenshot('SorobanContractUI-error.png');
+  await page.getByTestId('ConfirmTransactionModal').getByRole('button', { name: 'Review transaction' }).click();
+  const modal = page.getByRole('dialog', { name: 'Confirm transaction' });
+  await expect(modal).toBeVisible();
+  await expect(modal).toContainText('12.5');
+  await expect(modal).toContainText('testnet');
+  await expect.soft(modal).toHaveScreenshot('ConfirmTransactionModal.png');
+  await modal.getByRole('button', { name: 'Cancel' }).click();
+  await expect(modal).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(unexpected).toEqual([]);
   expect(errors).toEqual([]);

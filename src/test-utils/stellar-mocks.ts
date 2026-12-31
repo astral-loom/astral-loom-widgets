@@ -159,12 +159,18 @@ export function createRpcMock() {
     /** URL passed to the most recently constructed `rpc.Server`. */
     lastUrl: '',
     simulateTransaction: vi.fn(),
+    getAccount: vi.fn(),
+    sendTransaction: vi.fn(),
+    getTransaction: vi.fn(),
     getEvents: vi.fn(),
     getLedgerEntries: vi.fn(),
     Server: undefined as unknown as new (url: string) => object,
     reset() {
       mock.lastUrl = '';
       mock.simulateTransaction.mockReset();
+      mock.getAccount.mockReset();
+      mock.sendTransaction.mockReset();
+      mock.getTransaction.mockReset();
       mock.getEvents.mockReset();
       mock.getLedgerEntries.mockReset();
     },
@@ -175,6 +181,15 @@ export function createRpcMock() {
     }
     simulateTransaction(tx: unknown) {
       return mock.simulateTransaction(tx);
+    }
+    getAccount(address: string) {
+      return mock.getAccount(address);
+    }
+    sendTransaction(tx: unknown) {
+      return mock.sendTransaction(tx);
+    }
+    getTransaction(hash: string) {
+      return mock.getTransaction(hash);
     }
     getEvents(request: unknown) {
       return mock.getEvents(request);

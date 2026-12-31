@@ -112,6 +112,42 @@
   .soroban-contract-ui .loom-icon-success {
     color: var(--loom-success, #15803d);
   }
+
+  .soroban-contract-ui .mode-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--loom-text-muted, #64748b);
+  }
+
+  .soroban-contract-ui .mode-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+
+  .soroban-contract-ui .mode-options label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--loom-text, #1a202c);
+    cursor: pointer;
+  }
+
+  .soroban-contract-ui .mode-options input {
+    width: auto;
+    margin: 0;
+    accent-color: var(--loom-accent, #4f46e5);
+  }
+
+  .soroban-contract-ui .tx-status {
+    margin-top: 12px;
+    font-size: 0.82rem;
+    color: var(--loom-text-muted, #64748b);
+    overflow-wrap: anywhere;
+  }
 }
 
 .soroban-contract-ui input:focus-visible,
