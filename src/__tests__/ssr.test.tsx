@@ -27,6 +27,7 @@ import { TransactionSimulatorCard } from '../components/TransactionSimulatorCard
 import { ConfirmTransactionModal } from '../components/ConfirmTransactionModal';
 import { WalletConnectButton } from '../components/WalletConnectButton';
 import { OfflineNotice } from '../components/OfflineNotice';
+import { AssetVerificationBadge } from '../components/AssetVerificationBadge';
 
 /**
  * Valid StrKey values used across the SSR cases. They are hard-coded so the
@@ -169,7 +170,31 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
     element: <TransactionSimulatorCard network="testnet" />,
   },
   {
- param($m) $m.Groups[1].Value.TrimEnd() + "`n  },`n  {`n" + $m.Groups[2].Value.TrimEnd() + "`n"   },
+    name: 'ConfirmTransactionModal',
+    element: (
+      <ConfirmTransactionModal
+        isOpen
+        xdr="not-valid-xdr"
+        network="testnet"
+        onConfirm={() => undefined}
+        onCancel={() => undefined}
+      />
+    ),
+  },
+  {
+    name: 'WalletConnectButton',
+    element: (
+      <WalletConnectButton adapter={{ connect: async () => '', getPublicKey: async () => null }} />
+    ),
+  },
+  {
+    name: 'AssetVerificationBadge (native)',
+    element: <AssetVerificationBadge assetCode="XLM" />,
+  },
+  {
+    name: 'AssetVerificationBadge (issued)',
+    element: <AssetVerificationBadge assetCode="USDC" issuer={ISSUER} />,
+  },
 ];
 
 describe('server rendering (no browser globals)', () => {

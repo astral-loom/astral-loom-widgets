@@ -26,6 +26,7 @@ import {
   OfflineNotice,
   ConfirmTransactionModal,
   WalletConnectButton,
+  AssetVerificationBadge,
 } from '../../src/index';
 import { account, issuer, contract, poolId, envelope, fixtureNames } from './fixtures';
 import './gallery.css';
@@ -34,14 +35,17 @@ const noop = () => undefined;
 const horizon = 'https://horizon-testnet.stellar.org';
 const rpc = 'https://soroban-testnet.stellar.org';
 const requestedTheme = new URLSearchParams(location.search).get('theme');
-const theme = requestedTheme === 'dark' || requestedTheme === 'high-contrast' ? requestedTheme : 'light';
+const theme =
+  requestedTheme === 'dark' || requestedTheme === 'high-contrast' ? requestedTheme : 'light';
 document.documentElement.dataset.loomTheme = theme;
 
 function ModalFixture() {
   const [open, setOpen] = React.useState(false);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)}>Review transaction</button>
+      <button type="button" onClick={() => setOpen(true)}>
+        Review transaction
+      </button>
       <ConfirmTransactionModal
         isOpen={open}
         xdr={envelope('12.5')}
@@ -56,13 +60,21 @@ function ModalFixture() {
 const examples: Record<(typeof fixtureNames)[number], React.ReactElement> = {
   BalanceCard: <BalanceCard publicKey={account} horizonUrl={horizon} />,
   TransactionHistory: <TransactionHistory publicKey={account} horizonUrl={horizon} />,
-  QRPaymentRequest: <QRPaymentRequest destination={account} amount="12.5" memo="Invoice 42" size={180} />,
+  QRPaymentRequest: (
+    <QRPaymentRequest destination={account} amount="12.5" memo="Invoice 42" size={180} />
+  ),
   AssetBadge: <AssetBadge assetCode="USDC" issuer={issuer} />,
-  AssetSelector: <AssetSelector assets={[{ code: 'XLM' }, { code: 'USDC', issuer }]} onChange={noop} />,
+  AssetSelector: (
+    <AssetSelector assets={[{ code: 'XLM' }, { code: 'USDC', issuer }]} onChange={noop} />
+  ),
   SessionTimeoutNotice: <SessionTimeoutNotice reason="expired" onReconnect={noop} />,
   ClaimableBalancesList: <ClaimableBalancesList publicKey={account} horizonUrl={horizon} />,
-  LiquidityPoolCard: <LiquidityPoolCard poolId={poolId} horizonUrl={horizon} userShares="10.0000000" />,
-  SorobanContractUI: <SorobanContractUI contractId={contract} rpcUrl={rpc} initialMethod="balance" />,
+  LiquidityPoolCard: (
+    <LiquidityPoolCard poolId={poolId} horizonUrl={horizon} userShares="10.0000000" />
+  ),
+  SorobanContractUI: (
+    <SorobanContractUI contractId={contract} rpcUrl={rpc} initialMethod="balance" />
+  ),
   AccountSignerEditor: (
     <AccountSignerEditor
       currentSigners={[{ key: issuer, weight: 1 }]}
@@ -76,11 +88,16 @@ const examples: Record<(typeof fixtureNames)[number], React.ReactElement> = {
     <SignerProgressTracker
       xdr={envelope('1')}
       network="testnet"
-      signers={[{ key: account, weight: 1, label: 'Treasurer' }, { key: issuer, weight: 1, label: 'Director' }]}
+      signers={[
+        { key: account, weight: 1, label: 'Treasurer' },
+        { key: issuer, weight: 1, label: 'Director' },
+      ]}
       requiredWeight={2}
     />
   ),
-  EmbedGenerator: <EmbedGenerator initialWidget="AssetBadge" initialTheme={theme === 'dark' ? 'dark' : 'light'} />,
+  EmbedGenerator: (
+    <EmbedGenerator initialWidget="AssetBadge" initialTheme={theme === 'dark' ? 'dark' : 'light'} />
+  ),
   ContractMethodSelector: (
     <ContractMethodSelector
       methods={[
@@ -107,8 +124,11 @@ const examples: Record<(typeof fixtureNames)[number], React.ReactElement> = {
   OfflineNotice: <OfflineNotice />,
   ConfirmTransactionModal: <ModalFixture />,
   WalletConnectButton: (
-    <WalletConnectButton adapter={{ connect: async () => account, getPublicKey: async () => null }} />
+    <WalletConnectButton
+      adapter={{ connect: async () => account, getPublicKey: async () => null }}
+    />
   ),
+  AssetVerificationBadge: <AssetVerificationBadge assetCode="XLM" />,
 };
 
 // Match the public component-coverage convention used by the SSR test.
