@@ -27,6 +27,7 @@
 | `<AssetBadge />` | Displays native XLM (inline SVG) or issued assets with truncated issuer keys, anti-spoofing native detection, and graceful icon fallbacks. |
 | `<PaymentForm />` | Send-payment composer with `G...`/`M...` destination validation, asset selection, 7-decimal amount and spendable-balance checks, reserve-aware XLM **Max**, and text/id/hash/return memo support. |
 | `<SorobanContractUI />` | Interactive form for simulating Soroban smart contract calls with typed arguments (`address:`, `symbol:`, `u32:`, `i128:`, etc.), `scValToNative` BigInt-safe decoding, and restore detection. |
+| `<SacTokenCard />` | Reads SAC token metadata and optional account balance / spender allowance through Soroban RPC, deriving contract IDs for native XLM and classic issued assets and formatting balances exactly with `BigInt`. |
 | `<PortfolioDashboard />` | Watch-only, multi-account dashboard: a keyboard-accessible account switcher over a responsive grid of `<BalanceCard />`, `<TransactionHistory />` and a toggleable `<QRPaymentRequest />` receive drawer. |
 | `<SorobanStorageViewer />` | Inspects instance, persistent, and temporary contract storage entries via Soroban RPC `getLedgerEntries`, with decoded values, TTL progress, and remaining ledgers/days until archival. |
 | `<AmountInput />` | Precision-safe amount field with 7-decimal enforcement, BigInt min/max validation, a Max button, asset badge, and live fiat preview. |

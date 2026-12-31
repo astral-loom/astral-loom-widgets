@@ -27,6 +27,8 @@ import {
   ConfirmTransactionModal,
   WalletConnectButton,
   AssetVerificationBadge,
+  AccountAvatar,
+  SacTokenCard,
 } from '../../src/index';
 import { account, issuer, contract, poolId, envelope, fixtureNames } from './fixtures';
 import './gallery.css';
@@ -129,6 +131,8 @@ const examples: Record<(typeof fixtureNames)[number], React.ReactElement> = {
     />
   ),
   AssetVerificationBadge: <AssetVerificationBadge assetCode="XLM" />,
+  AccountAvatar: <AccountAvatar address={account} size={48} />,
+  SacTokenCard: <SacTokenCard contractId={contract} rpcUrl={rpc} />,
 };
 
 // Match the public component-coverage convention used by the SSR test.

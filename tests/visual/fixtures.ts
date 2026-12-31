@@ -67,4 +67,6 @@ export const fixtureNames = [
   'ConfirmTransactionModal',
   'WalletConnectButton',
   'AssetVerificationBadge',
+  'AccountAvatar',
+  'SacTokenCard',
 ] as const;
