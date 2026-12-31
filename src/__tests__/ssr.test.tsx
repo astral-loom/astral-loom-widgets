@@ -27,6 +27,7 @@ import { TransactionSimulatorCard } from '../components/TransactionSimulatorCard
 import { ConfirmTransactionModal } from '../components/ConfirmTransactionModal';
 import { WalletConnectButton } from '../components/WalletConnectButton';
 import { OfflineNotice } from '../components/OfflineNotice';
+import { AssetVerificationBadge } from '../components/AssetVerificationBadge';
 
 /**
  * Valid StrKey values used across the SSR cases. They are hard-coded so the
@@ -185,6 +186,14 @@ const cases: Array<{ name: string; element: React.ReactElement }> = [
     element: (
       <WalletConnectButton adapter={{ connect: async () => '', getPublicKey: async () => null }} />
     ),
+  },
+  {
+    name: 'AssetVerificationBadge (native)',
+    element: <AssetVerificationBadge assetCode="XLM" />,
+  },
+  {
+    name: 'AssetVerificationBadge (issued)',
+    element: <AssetVerificationBadge assetCode="USDC" issuer={ISSUER} />,
   },
 ];
 
