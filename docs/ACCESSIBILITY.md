@@ -1,4 +1,4 @@
-﻿# Accessibility
+# Accessibility
 
 ## Motion preferences
 

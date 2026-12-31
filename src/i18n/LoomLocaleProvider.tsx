@@ -1,4 +1,4 @@
-﻿import React, { createContext, useContext, useMemo } from 'react';
+import React, { createContext, useContext, useMemo } from 'react';
 import { defaultMessages, LoomMessages } from './defaultMessages';
 export type { LoomMessages } from './defaultMessages';
 
