@@ -34,6 +34,7 @@ import {
   Sep7UriPreview,
   PaymentReceiptCard,
   AddressInput,
+  QRPaymentScanner,
 } from '../../src/index';
 import { account, issuer, contract, poolId, envelope, timestamp, fixtureNames } from './fixtures';
 import './gallery.css';
@@ -168,6 +169,7 @@ const examples: Record<(typeof fixtureNames)[number], React.ReactElement> = {
     />
   ),
   AddressInput: <AddressInput value={account} label="Recipient address" />,
+  QRPaymentScanner: <QRPaymentScanner onScan={noop} defaultMode="paste" />,
 };
 
 // Match the public component-coverage convention used by the SSR test.
