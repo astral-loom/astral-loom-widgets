@@ -14,6 +14,7 @@ import { SignerProgressTracker } from '../components/SignerProgressTracker';
 import { LoomLocaleProvider } from '../i18n/LoomLocaleProvider';
 import { LoomThemeProvider } from '../theme/LoomThemeProvider';
 import { EmbedGenerator } from '../components/EmbedGenerator';
+import { AddressInput } from '../components/AddressInput';
 import { AccountAvatar } from '../components/AccountAvatar';
 import { StellarErrorAlert } from '../components/StellarErrorAlert';
 import { StellarPassphraseBadge } from '../components/StellarPassphraseBadge';
@@ -48,6 +49,7 @@ import {
 } from '../index';
 
 const cases: Array<{ name: string; element: React.ReactElement }> = [
+  { name: 'AddressInput', element: <AddressInput value={PUBLIC_KEY} /> },
   { name: 'KeypairGeneratorWidget', element: <KeypairGeneratorWidget /> },
   {
     name: 'OrderbookViewer (invalid asset, so no network)',
