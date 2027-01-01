@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { createRoot } from 'react-dom/client';
 import * as widgets from '../../src/index';
 import {
@@ -6,6 +6,7 @@ import {
   TransactionHistory,
   QRPaymentRequest,
   AssetBadge,
+  AssetVerificationBadge,
   AssetSelector,
   SessionTimeoutNotice,
   ClaimableBalancesList,
@@ -26,7 +27,6 @@ import {
   OfflineNotice,
   ConfirmTransactionModal,
   WalletConnectButton,
-  AssetVerificationBadge,
   AccountAvatar,
   SacTokenCard,
   KeypairGeneratorWidget,
@@ -72,6 +72,14 @@ const examples: Record<(typeof fixtureNames)[number], React.ReactElement> = {
     <QRPaymentRequest destination={account} amount="12.5" memo="Invoice 42" size={180} />
   ),
   AssetBadge: <AssetBadge assetCode="USDC" issuer={issuer} />,
+  AssetVerificationBadge: (
+    <AssetVerificationBadge
+      assetCode="USDC"
+      issuer={issuer}
+      network="testnet"
+      horizonUrl={horizon}
+    />
+  ),
   AssetSelector: (
     <AssetSelector assets={[{ code: 'XLM' }, { code: 'USDC', issuer }]} onChange={noop} />
   ),
@@ -136,7 +144,6 @@ const examples: Record<(typeof fixtureNames)[number], React.ReactElement> = {
       adapter={{ connect: async () => account, getPublicKey: async () => null }}
     />
   ),
-  AssetVerificationBadge: <AssetVerificationBadge assetCode="XLM" />,
   AccountAvatar: <AccountAvatar address={account} size={48} />,
   SacTokenCard: <SacTokenCard contractId={contract} rpcUrl={rpc} />,
   KeypairGeneratorWidget: <KeypairGeneratorWidget network="testnet" />,

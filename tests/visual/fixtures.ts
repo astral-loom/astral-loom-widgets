@@ -46,6 +46,7 @@ export const fixtureNames = [
   'TransactionHistory',
   'QRPaymentRequest',
   'AssetBadge',
+  'AssetVerificationBadge',
   'AssetSelector',
   'SessionTimeoutNotice',
   'ClaimableBalancesList',
