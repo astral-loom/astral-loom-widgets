@@ -1,0 +1,15 @@
+.loom-soroban { display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem; border-radius: 12px; background: var(--loom-surface, #ffffff); color: var(--loom-text, #111827); border: 1px solid var(--loom-border, #e5e7eb); }
+[data-loom-theme='dark'] .loom-soroban { background: var(--loom-surface-dark, #1f2937); color: var(--loom-text-dark, #f9fafb); border-color: var(--loom-border-dark, #374151); }
+.loom-soroban__header { display: flex; align-items: center; gap: 0.5rem; }
+.loom-soroban__title { margin: 0; font-size: 1.125rem; }
+.loom-soroban__loading { font-size: 0.75rem; opacity: 0.7; }
+.loom-soroban__error { color: var(--loom-danger, #dc2626); margin: 0; }
+.loom-soroban__search, .loom-soroban__manual input, .loom-soroban__field input { padding: 0.5rem; border-radius: 8px; border: 1px solid var(--loom-border, #d1d5db); background: var(--loom-input-bg, #f9fafb); color: inherit; }
+.loom-soroban__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.loom-soroban__method { width: 100%; text-align: left; padding: 0.5rem; border-radius: 8px; border: 1px solid var(--loom-border, #e5e7eb); background: transparent; color: inherit; cursor: pointer; }
+.loom-soroban__method.is-active { background: var(--loom-accent, #6366f1); color: #fff; }
+.loom-soroban__form { display: flex; flex-direction: column; gap: 0.5rem; }
+.loom-soroban__field { display: flex; flex-direction: column; gap: 0.25rem; }
+.loom-soroban__doc { margin: 0; font-size: 0.875rem; opacity: 0.8; }
+.loom-soroban__simulate { align-self: flex-start; padding: 0.5rem 1rem; border-radius: 8px; border: none; background: var(--loom-accent, #6366f1); color: #fff; cursor: pointer; }
+.loom-soroban__result { margin: 0; padding: 0.5rem; border-radius: 8px; background: var(--loom-muted, #f3f4f6); overflow-x: auto; font-size: 0.875rem; }
