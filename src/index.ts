@@ -95,3 +95,7 @@ export type {
   PaymentReceiptLookupProps,
   ReceiptStatus,
 } from './components/PaymentReceiptCard';
+
+export { SwapWidget } from './components/SwapWidget';
+export { SorobanContractExplorer } from './components/SorobanContractExplorer';
+export { parseContractSpec } from './utils/contract-spec';
